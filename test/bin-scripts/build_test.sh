@@ -22,6 +22,20 @@ test_build_ruby_without_a_build_task_says_so() {
   assert_output "no rake build task; skipping"
 }
 
+test_build_ruby_fails_with_rake_status_when_rake_cannot_run() {
+  repo ruby
+  rake_fails 7 "rake aborted!"
+  run bin/build
+  assert_status 7
+}
+
+test_build_ruby_shows_rake_stderr_when_rake_cannot_run() {
+  repo ruby
+  rake_fails 7 "rake aborted!"
+  run bin/build
+  assert_output "rake aborted!"
+}
+
 test_build_ts_runs_vite_build() {
   repo ts
   file vite.config.ts

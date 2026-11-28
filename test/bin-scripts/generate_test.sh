@@ -41,6 +41,20 @@ test_generate_ts_says_there_is_no_rake() {
   assert_output "no Gemfile, so no rake generate task; nothing to do"
 }
 
+test_generate_fails_with_rake_status_when_rake_cannot_run() {
+  repo ruby
+  rake_fails 7 "rake aborted!"
+  run bin/generate
+  assert_status 7
+}
+
+test_generate_shows_rake_stderr_when_rake_cannot_run() {
+  repo ruby
+  rake_fails 7 "rake aborted!"
+  run bin/generate
+  assert_output "rake aborted!"
+}
+
 test_generate_fails_when_rake_fails() {
   repo ruby
   rake_tasks generate

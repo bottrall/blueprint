@@ -48,6 +48,20 @@ test_docs_ts_says_there_is_no_rake() {
   assert_output "no Gemfile, so no rake docs task; nothing to do"
 }
 
+test_docs_fails_with_rake_status_when_rake_cannot_run() {
+  repo ruby
+  rake_fails 7 "rake aborted!"
+  run bin/docs
+  assert_status 7
+}
+
+test_docs_shows_rake_stderr_when_rake_cannot_run() {
+  repo ruby
+  rake_fails 7 "rake aborted!"
+  run bin/docs
+  assert_output "rake aborted!"
+}
+
 test_docs_fails_when_rake_fails() {
   repo ruby
   rake_tasks docs
