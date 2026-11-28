@@ -1,13 +1,19 @@
 #!/usr/bin/env bash
 # Stands in for bundle and pnpm: records each command line in $STUB_LOG, lists
-# $STUB_RAKE_TASKS for `bundle exec rake -P`, and exits 1 when the command line
-# matches one of the newline-separated globs in $STUB_FAIL.
+# $STUB_RAKE_TASKS for `bundle exec rake -P` (or, when $STUB_RAKE_FAIL is
+# "status message", prints the message to stderr and exits with the status),
+# and exits 1 when the command line matches one of the newline-separated globs
+# in $STUB_FAIL.
 set -euo pipefail
 
 line=$(basename "$0")
 if (($#)); then line+=$(printf ' %q' "$@"); fi
 
 if [[ $line == "bundle exec rake -P" ]]; then
+  if [[ -n ${STUB_RAKE_FAIL:-} ]]; then
+    echo "${STUB_RAKE_FAIL#* }" >&2
+    exit "${STUB_RAKE_FAIL%% *}"
+  fi
   for task in ${STUB_RAKE_TASKS:-}; do echo "rake $task"; done
   exit 0
 fi

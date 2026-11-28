@@ -21,7 +21,7 @@ repo() {
   cp "$HERE/stub" "$WORK/stubs/pnpm"
   export PATH="$WORK/stubs:$PATH"
   export STUB_LOG="$WORK/repos/$TEST_NAME.calls"
-  export STUB_RAKE_TASKS="" STUB_FAIL=""
+  export STUB_RAKE_TASKS="" STUB_RAKE_FAIL="" STUB_FAIL=""
   : >"$STUB_LOG"
 }
 
@@ -33,6 +33,10 @@ file() {
 
 # rake_tasks task...: the tasks `bundle exec rake -P` lists.
 rake_tasks() { export STUB_RAKE_TASKS="$*"; }
+
+# rake_fails status message: `bundle exec rake -P` prints message to stderr and
+# exits with status.
+rake_fails() { export STUB_RAKE_FAIL="$1 $2"; }
 
 # fails glob...: stub commands matching any glob exit 1.
 fails() {
