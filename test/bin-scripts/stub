@@ -5,7 +5,8 @@
 # and exits 1 when the command line matches one of the newline-separated globs
 # in $STUB_FAIL. The linters' file lists print $STUB_RUBY_FILES (RuboCop's
 # default config), $STUB_RUBOCOP_FILES (the repo's) and $STUB_OXLINT_FILES,
-# and aren't recorded.
+# and aren't recorded. Each variable named in $STUB_ENV that's set is recorded
+# as NAME=value before the command.
 set -euo pipefail
 
 line=$(basename "$0")
@@ -26,7 +27,11 @@ case $line in
   "pnpm exec oxlint --debug=files") files=${STUB_OXLINT_FILES:-} ;;
   *)
     files=""
-    echo "$line" >>"$STUB_LOG"
+    env=""
+    for name in ${STUB_ENV:-}; do
+      if [[ -n ${!name+set} ]]; then env+="$name=${!name} "; fi
+    done
+    echo "$env$line" >>"$STUB_LOG"
     ;;
 esac
 for file in $files; do echo "$file"; done

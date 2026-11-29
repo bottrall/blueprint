@@ -25,7 +25,7 @@ repo() {
   export PATH="$WORK/stubs:$PATH"
   export STUB_LOG="$WORK/repos/$TEST_NAME.calls"
   export STUB_RAKE_TASKS="" STUB_RAKE_FAIL="" STUB_FAIL=""
-  export STUB_RUBY_FILES="" STUB_RUBOCOP_FILES="" STUB_OXLINT_FILES=""
+  export STUB_RUBY_FILES="" STUB_RUBOCOP_FILES="" STUB_OXLINT_FILES="" STUB_ENV=""
   : >"$STUB_LOG"
 }
 
@@ -59,6 +59,10 @@ rubocop_files() { export STUB_RUBOCOP_FILES="$*"; }
 
 # oxlint_files file...: the files oxlint lints.
 oxlint_files() { export STUB_OXLINT_FILES="$*"; }
+
+# stub_env name...: the stubs record these variables, when set, before each
+# command line.
+stub_env() { export STUB_ENV="$*"; }
 
 # rake_fails status message: `bundle exec rake -P` prints message to stderr and
 # exits with status.
