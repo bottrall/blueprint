@@ -41,6 +41,12 @@ describe RuboCop::Cop::Bottrall::HeaderComment do
     assert_equal [1], offense_lines(source)
   end
 
+  it 'flags a header on a method whose body has a block with no parameters' do
+    source = "# The API rejects an empty list.\ndef run(&)\n  step1\n  step2\n  step3\n  wrap { call(&) }\nend\n"
+
+    assert_equal [1], offense_lines(source)
+  end
+
   it "flags a header above the method's @rbs block" do
     assert_equal [1], offense_lines(method_of(4, header: "# The API rejects an empty list.\n# @rbs return: void\n"))
   end

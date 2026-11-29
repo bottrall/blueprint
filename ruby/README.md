@@ -18,7 +18,7 @@ The shared Ruby style for bottrall projects, as a [RuboCop](https://rubocop.org)
   - `Bottrall/NoMocking`: no `stub`, no `Minitest::Mock`, and (for code under `OwnedNamespaces`) no methods patched in with `define_singleton_method` / `define_method`. Inject a real lightweight fake instead. Only checks test files (`**/test/**/*`, `**/*_test.rb`).
   - `Bottrall/NoTestComments`: no prose comments in a test file (`**/*_test.rb`): the test's name or an assertion message carries it.
   - `Bottrall/RequireDisableReason`: every `rubocop:disable` / `rubocop:todo` ends with `-- <reason>`, and so does every SimpleCov coverage exclusion: a `# simplecov:disable`, inline or opening a block, and the `# :nocov:` that opens a block (SimpleCov 1 deprecates `:nocov:` for `simplecov:disable`, but still honours it).
-  - `Bottrall/RequireTestFile`: a file in `lib/` (`**/lib/**/*.rb`) that defines a method (`def x` or `def self.x`) has a test file, mapped as for `Bottrall/TestOrder`: `lib/x/y.rb` is tested by `test/x/y_test.rb`, beside the same `lib/`. A file that only holds constants, `Data.define` records, `require`s and module or class declarations is exempt. The offence names the test file to add.
+  - `Bottrall/RequireTestFile`: a file in `lib/` (`**/lib/**/*.rb`) that defines a method (`def x` or `def self.x`) has a test file, mapped as for `Bottrall/TestOrder`: `lib/x/y.rb` is tested by `test/x/y_test.rb`, beside the same `lib/`. A file that only holds constants, `Data.define` records, `require`s and module or class declarations is exempt, and so is a file in a `lib/` inside a `test/` directory of the project (`test/fixtures/x/lib/y.rb`), which holds fixtures. The offence names the test file to add.
   - `Bottrall/TestOrder`: a test file's `describe '#method'` and `describe '.method'` blocks follow the order its source defines those methods in. The source of `test/x/y_test.rb` is `lib/x/y.rb`, beside the same `test/` directory, so `skyward-orm/test/…` maps to `skyward-orm/lib/…`; a test file with no source is skipped. A `def self.x`, a `def x` inside `class << self`, or a `def x` in a module that `extend self`s, is `.x`; any other `def` is `#x`. A `describe` that names no method in the source is ignored.
 
 The three comment cops judge prose only. They leave alone magic comments, the shebang, rbs-inline's `#:`, `#[...]` and `#|` annotations, any comment starting with an `@` tag (`# @rbs`, and Steep's `# @dynamic` and `# @type`), the indented and blank lines that continue an annotation (an `@rbs!` body, a multi-line `#:` method type), and `rubocop:`, `steep:` and `:nocov:`-style directives.
@@ -86,7 +86,7 @@ Bottrall/NoMocking:
 |---|---|
 | `bin/setup` | Install dependencies |
 | `bin/test [paths] [minitest flags]` | Run the tests |
-| `bin/lint [--fix] [paths]` | Lint the gem with its own plugin and `config/base.yml` |
+| `bin/lint [--fix] [paths]` | Lint the gem with its own plugin and `config/base.yml`, then lint `templates/ruby`, its placeholders filled, with this gem; `--fix` and `paths` apply to the gem only |
 | `bin/build` | Build the gem into `pkg/`, install it into an empty `GEM_HOME`, and check it loads |
 | `bin/check` | `bin/lint --fix`, then `bin/test` |
 | `bin/ci` | Exactly what CI runs: tests, lint, build |

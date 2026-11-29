@@ -6,8 +6,9 @@ class RuboCop::Cop::Bottrall::RequireTestFile < RuboCop::Cop::Base
   MSG = 'This file defines methods but has no test — add `%<test>s`.'
 
   def on_new_investigation
-    test = RuboCop::Cop::Bottrall::TestMapping.test_path(processed_source.file_path)
-    return unless processed_source.ast && test && defines_method? && !File.exist?(test)
+    file = processed_source.file_path
+    test = RuboCop::Cop::Bottrall::TestMapping.test_path(file)
+    return unless processed_source.ast && test && !fixture?(file) && defines_method? && !File.exist?(test)
 
     add_offense(source_range(processed_source.buffer, 1, 0), message: format(MSG, test: RuboCop::PathUtil.smart_path(test)))
   end
@@ -19,6 +20,11 @@ class RuboCop::Cop::Bottrall::RequireTestFile < RuboCop::Cop::Base
   end
 
   private
+
+  # Relative to the project, so a checkout that sits inside a test/ directory is still checked.
+  def fixture?(file)
+    %r{(\A|/)test/(.*/)?lib/}.match?(config.path_relative_to_config(file))
+  end
 
   def defines_method?
     processed_source.ast.each_node(:def, :defs).any?

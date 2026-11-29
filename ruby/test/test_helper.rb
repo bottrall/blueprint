@@ -22,8 +22,8 @@ module CopHelper
 
   private
 
-  def investigate(source, config: {}, path: 'lib/example.rb', options: {})
-    rubocop_config = RuboCop::Config.new(cop_class.badge.to_s => config)
+  def investigate(source, config: {}, path: 'lib/example.rb', options: {}, loaded_path: nil)
+    rubocop_config = RuboCop::Config.new({ cop_class.badge.to_s => config }, loaded_path)
     processed = RuboCop::ProcessedSource.new(source, RUBY_VERSION.to_f, path)
     # Parsing a disable directive reads the registry and config, and without
     # them the commissioner swallows the error and reports no offenses.
