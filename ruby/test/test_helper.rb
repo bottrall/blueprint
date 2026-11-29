@@ -34,7 +34,7 @@ module CopHelper
   end
 end
 
-# Writes file trees for cops that read other files. The including test defines `check` and `checksum`.
+# Writes file trees for cops that read other files. The including test defines `check`.
 module FileTreeHelper
   def write(root, files)
     files.each do |path, content|
@@ -50,6 +50,20 @@ module FileTreeHelper
   def problems_for(...)
     check(...).first.then { |report| report.offenses + report.errors }
   end
+
+  def root_config(root, exclude: [])
+    RuboCop::Config.new(
+      {
+        'AllCops' => {
+          'TargetRubyVersion' => RUBY_VERSION.to_f,
+          'Exclude' => exclude.map { |pattern| File.join(root, pattern) }
+        }
+      },
+      File.join(root, '.rubocop.yml')
+    )
+  end
+
+  def checksum(root, **) = cop_class.new(root_config(root, **)).external_dependency_checksum
 
   def checksums(files, changes, **)
     Dir.mktmpdir do |root|
