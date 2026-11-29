@@ -21,6 +21,14 @@ Bottrall/DataDefine:
   Enabled: true
   VersionAdded: '0.3'
 
+Bottrall/EnumeratorShapes:
+  Description: >-
+    Map with an index through `map.with_index`, join arrays with `+` rather
+    than splatting them into a literal, and build a one-element array with a
+    conditional rather than `compact`.
+  Enabled: true
+  VersionAdded: '0.3'
+
 Bottrall/MultipleAssertions:
   Description: >-
     A test makes at most Max assertions, counting `it`, `test` and `specify`
@@ -71,7 +79,8 @@ Bottrall/NoMocking:
 
 Bottrall/RequireDisableReason:
   Description: >-
-    Every `rubocop:disable` / `rubocop:todo` directive carries a reason
-    after ` -- `.
+    Every `rubocop:disable` / `rubocop:todo` directive, and every SimpleCov
+    coverage exclusion (`simplecov:disable`, an opening `:nocov:`), carries a
+    reason after ` -- `.
   Enabled: true
   VersionAdded: '0.1'

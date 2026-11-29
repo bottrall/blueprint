@@ -19,7 +19,7 @@ How to set up a bottrall project, or bring an existing one in line: the technolo
 - **Ruby**, pinned in `.ruby-version` for development. A gem supports and tests every Ruby that hasn't reached end-of-life: the gemspec's `required_ruby_version` and `.rubocop.yml`'s `TargetRubyVersion` name the oldest of them, and CI tests each one plus `head` (allowed to fail). When a Ruby reaches end-of-life, raise the floor and drop it from CI.
 - **Bundler**, with the lockfile committed.
 - **Zeitwerk** for loading. A file's path matches its constant's name, and nothing in `lib/` is `require`d.
-- **Minitest**, with the spec DSL (`describe` / `it`).
+- **Minitest**, with the spec DSL (`describe` / `it`), and **SimpleCov** gating branch coverage at 100% on a whole test run (set up in the starter [`test/support/coverage.rb`](templates/ruby/test/support/coverage.rb)).
 - **RuboCop** through [`rubocop-bottrall`](ruby/README.md), the shared style plus the `Bottrall/` cops.
 - **Steep** with every diagnostic as an error, over **rbs-inline** annotations (`--opt-out`, so every file is annotated). Signatures live in `sig/generated` (written by `bin/generate`), `sig/manual` (hand-written, mirroring `lib/`) and `sig/_private` (stubs for other gems' gaps, never shipped).
 - **gem_rbs_collection**, pinned to one revision in `rbs_collection.yaml`, for other gems' signatures.
