@@ -4,7 +4,8 @@ The shared Ruby style for bottrall projects, as a [RuboCop](https://rubocop.org)
 
 - `config/base.yml`: the shared style (new cops enabled, one-argument-per-line layout, `Metrics` off except `Metrics/BlockNesting`, compact class nesting, `extend_self` modules, no all-static classes via `Style/StaticClass`, `Performance/SelectMap` on, `case`/`when` for two branches on one value via `Style/CaseLikeIf`, no comments in an empty `rescue` via `Lint/SuppressedException`, one assertion per Minitest test), with [rubocop-minitest](https://github.com/rubocop/rubocop-minitest), [rubocop-performance](https://github.com/rubocop/rubocop-performance) and [rubocop-rake](https://github.com/rubocop/rubocop-rake) as dependencies and plugins.
 - `config/rbs-inline.yml`: lets `Layout/LeadingCommentSpace` and `Layout/LineLength` accept [rbs-inline](https://github.com/soutaro/rbs-inline) annotations.
-- Six cops in the `Bottrall/` department:
+- Seven cops in the `Bottrall/` department:
+  - `Bottrall/AmbientState`: no process-wide state read in a method body (`Time.now`, `Date.today`, `ENV`, `ObjectSpace`, and global variables such as `$stdout` and `$stderr`): read it at the entry point and pass it in. A parameter's default value may read it (`def call(now: Time.now)`), and so may the files listed in `EntryPoints`. Only checks `lib/` (`**/lib/**/*`).
   - `Bottrall/DataDefine`: `Data.define` only in the one shape rbs-inline and Steep type: written `Data.define` (rbs-inline doesn't recognise `::Data`), assigned to a bare constant in its owner's class or module body (not `Owner::Name =`, a local, an inline `Data.define(...).new` or the top level), symbol members only, each in `lib/` on a line of its own strictly between the assignment's first and last lines with a trailing `#: Type` (tests aren't run through rbs-inline), and no block. It also flags, in the same file, a record reopened with `class Name` or given behaviour through `class_eval`, `include` / `extend` / `prepend` or `define_method`, and every `Struct.new`. Anything more is a plain class: frozen when nothing changes, with typed readers and a typed `initialize`.
   - `Bottrall/MultipleAssertions`: a test makes at most `Max` assertions (default 1). It checks `it`, `test` and `specify` blocks wherever they are, as well as `def test_*` methods, so specs written with a top-level `describe` are covered; `Minitest/MultipleAssertions` only looks inside `*Test` classes, so `config/base.yml` turns it off. Only checks test files.
   - `Bottrall/NoArgumentMutation`: return a new value rather than mutating an argument. Flags a method calling a mutating method on one of its own parameters (`<<`, `[]=`, `append`, `clear`, `concat`, `delete`, `fill`, `insert`, `pop`, `prepend`, `push`, `replace`, `shift`, `unshift`, `update`, or any bang method such as `merge!` or `sort!`), assigning to one of its indexes with an operator (`x[k] ||= v`), or freezing it (`@x = x.freeze`). A reference a reassignment may reach (`x = x.dup`) and `*rest` / `**options` parameters, which Ruby builds afresh on every call, are left alone.
@@ -41,6 +42,14 @@ inherit_mode:
 `inherit_mode: merge: [Exclude]` adds your own `AllCops: Exclude` entries to the shared ones (`bin/`, `vendor/`, `sig/`, `pkg/`, `tmp/`, `.claude/`, `node_modules/`) instead of replacing them.
 
 ### Configuring the cops
+
+`Bottrall/AmbientState` lets the files listed in `EntryPoints`, as globs, read process-wide state, because that's where it's read and passed in:
+
+```yaml
+Bottrall/AmbientState:
+  EntryPoints:
+    - lib/my_gem/cli.rb
+```
 
 `Bottrall/NoInheritance` allows no parents beyond errors until you list your framework-mandated ones, by fully qualified constant name:
 

@@ -126,19 +126,28 @@ Checked against oxlint 1.93.0 with this package installed into a consumer's `nod
 
 ## Rules
 
-| Rule                                   | In                        | Reports                                                                                                                                                                                              |
-| -------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bottrall/no-argument-mutation`        | base                      | A parameter mutated in place: `push`, `sort` and the other array mutators, writes to a `Map` / `Set`-typed one, or `Object.assign`.                                                                  |
-| `bottrall/no-inheritance`              | base                      | `extends` on a class, except for subclasses of an `…Error`.                                                                                                                                          |
-| `bottrall/no-explicit-return-types`    | base                      | Function return type annotations, except type predicates and assertion signatures.                                                                                                                   |
-| `bottrall/no-type-casts`               | base                      | `as T` and `<T>x` casts, except `as const`.                                                                                                                                                          |
-| `bottrall/no-screaming-case`           | base                      | `SCREAMING_CASE` variable names (not in `.d.ts` files).                                                                                                                                              |
-| `bottrall/require-disable-description` | base                      | `eslint-disable` / `oxlint-disable` directives without a ` -- <reason>`.                                                                                                                             |
-| `bottrall/no-unlintable-classes`       | app                       | `class` / `className` values and `cx()` arguments that the Tailwind rules cannot see.                                                                                                                |
-| `bottrall/require-colocated-test`      | app, your source override | A module that exports a function, component or class with no sibling `*.test.*` / `*.spec.*` file. Option: `{ "exempt": ["<path suffix>"] }`.                                                        |
-| `no-restricted-properties`             | app, unit tests           | `vi.mock`, `vi.doMock` and `vi.spyOn`.                                                                                                                                                               |
-| `vitest/no-restricted-matchers`        | app, unit tests           | Snapshot matchers: `toMatchSnapshot`, `toMatchInlineSnapshot`, `toMatchFileSnapshot`, `toThrowErrorMatchingSnapshot` and `toThrowErrorMatchingInlineSnapshot`, also after `resolves.` or `rejects.`. |
-| `import/no-default-export`             | your source override      | `export default` and `export { x as default }`.                                                                                                                                                      |
+| Rule                                   | In                        | Reports                                                                                                                                                                                                                           |
+| -------------------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bottrall/no-argument-mutation`        | base                      | A parameter mutated in place: `push`, `sort` and the other array mutators, writes to a `Map` / `Set`-typed one, or `Object.assign`.                                                                                               |
+| `bottrall/ambient-state`               | base                      | `Date.now()`, `new Date()` with no arguments, `Math.random()` and `process.env`, outside a parameter's default value (`now = Date.now()`), a `*.config.*` file or an entry point. Option: `{ "entryPoints": ["<path suffix>"] }`. |
+| `bottrall/no-inheritance`              | base                      | `extends` on a class, except for subclasses of an `…Error`.                                                                                                                                                                       |
+| `bottrall/no-explicit-return-types`    | base                      | Function return type annotations, except type predicates and assertion signatures.                                                                                                                                                |
+| `bottrall/no-type-casts`               | base                      | `as T` and `<T>x` casts, except `as const`.                                                                                                                                                                                       |
+| `bottrall/no-screaming-case`           | base                      | `SCREAMING_CASE` variable names (not in `.d.ts` files).                                                                                                                                                                           |
+| `bottrall/require-disable-description` | base                      | `eslint-disable` / `oxlint-disable` directives without a ` -- <reason>`.                                                                                                                                                          |
+| `bottrall/no-unlintable-classes`       | app                       | `class` / `className` values and `cx()` arguments that the Tailwind rules cannot see.                                                                                                                                             |
+| `bottrall/require-colocated-test`      | app, your source override | A module that exports a function, component or class with no sibling `*.test.*` / `*.spec.*` file. Option: `{ "exempt": ["<path suffix>"] }`.                                                                                     |
+| `no-restricted-properties`             | app, unit tests           | `vi.mock`, `vi.doMock` and `vi.spyOn`.                                                                                                                                                                                            |
+| `vitest/no-restricted-matchers`        | app, unit tests           | Snapshot matchers: `toMatchSnapshot`, `toMatchInlineSnapshot`, `toMatchFileSnapshot`, `toThrowErrorMatchingSnapshot` and `toThrowErrorMatchingInlineSnapshot`, also after `resolves.` or `rejects.`.                              |
+| `import/no-default-export`             | your source override      | `export default` and `export { x as default }`.                                                                                                                                                                                   |
+
+`bottrall/ambient-state` lets an entry point read process-wide state, since that's where it's read and passed in. List yours in `.oxlintrc.json`'s `rules`:
+
+```json
+"rules": {
+  "bottrall/ambient-state": ["error", { "entryPoints": ["src/main.tsx"] }]
+}
+```
 
 The rules without a `bottrall/` prefix are oxlint's own. To use a `bottrall/*` rule outside these configs, load the plugin yourself with `"jsPlugins": ["./node_modules/@bottrall/oxlint-config/plugin/index.js"]`.
 
