@@ -4,6 +4,10 @@
   "jsPlugins": ["../../../plugin/index.js"],
   "overrides": [
     {
+      "files": ["ambient-state/**"],
+      "rules": { "bottrall/ambient-state": ["error", { "entryPoints": ["valid-entry.ts"] }] }
+    },
+    {
       "files": ["no-default-export/**"],
       "rules": { "bottrall/no-default-export": "error" }
     },

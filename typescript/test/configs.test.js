@@ -35,7 +35,7 @@ describe("oxlint/base.json, extended by a plain consumer", () => {
 
   it("applies the universal bottrall rules", () => {
     assert.deepEqual(
-      ["no-inheritance", "no-screaming-case", "require-disable-description"]
+      ["ambient-state", "no-inheritance", "no-screaming-case", "require-disable-description"]
         .map((rule) => `bottrall(${rule})`)
         .filter((rule) => !rulesIn(diagnostics, "tool.js").has(rule)),
       [],

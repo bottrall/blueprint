@@ -1,5 +1,17 @@
 # Defaults for the Bottrall/ cops, loaded by RuboCop::Bottrall::Plugin.
 
+Bottrall/AmbientState:
+  Description: >-
+    Process-wide state (the clock, ENV, ObjectSpace, global variables) is a
+    collaborator: read it at the entry point and pass it in.
+  Enabled: true
+  VersionAdded: '0.3'
+  Include:
+    - '**/lib/**/*'
+  # Globs for the files that read process-wide state and pass it in, such as
+  # a CLI's entry module.
+  EntryPoints: []
+
 Bottrall/MultipleAssertions:
   Description: >-
     A test makes at most Max assertions, counting `it`, `test` and `specify`
