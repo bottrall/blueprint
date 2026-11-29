@@ -1,7 +1,6 @@
-import noDefaultExport from "./rules/no-default-export.js";
+import noArgumentMutation from "./rules/no-argument-mutation.js";
 import noExplicitReturnTypes from "./rules/no-explicit-return-types.js";
 import noInheritance from "./rules/no-inheritance.js";
-import noMocking from "./rules/no-mocking.js";
 import noScreamingCase from "./rules/no-screaming-case.js";
 import noTypeCasts from "./rules/no-type-casts.js";
 import noUnlintableClasses from "./rules/no-unlintable-classes.js";
@@ -12,10 +11,9 @@ import requireDisableDescription from "./rules/require-disable-description.js";
 export default {
   meta: { name: "bottrall" },
   rules: {
-    "no-default-export": noDefaultExport,
+    "no-argument-mutation": noArgumentMutation,
     "no-explicit-return-types": noExplicitReturnTypes,
     "no-inheritance": noInheritance,
-    "no-mocking": noMocking,
     "no-screaming-case": noScreamingCase,
     "no-type-casts": noTypeCasts,
     "no-unlintable-classes": noUnlintableClasses,
