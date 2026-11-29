@@ -8,3 +8,7 @@ export function parse(text: string): any {
 export function load(file: PathLike) {
   return readFileSync(file, "utf8");
 }
+
+export function stringify(value: unknown) {
+  return JSON.stringify(value);
+}

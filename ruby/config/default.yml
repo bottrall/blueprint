@@ -108,3 +108,12 @@ Bottrall/RequireDisableReason:
     reason after ` -- `.
   Enabled: true
   VersionAdded: '0.1'
+
+Bottrall/TestOrder:
+  Description: >-
+    A test file's `describe '#method'` / `describe '.method'` blocks follow
+    the order its source in `lib/` defines those methods in.
+  Enabled: true
+  VersionAdded: '0.3'
+  Include:
+    - '**/test/**/*_test.rb'
