@@ -4,6 +4,10 @@
   "jsPlugins": ["../../../plugin/index.js"],
   "overrides": [
     {
+      "files": ["header-comment/**"],
+      "rules": { "bottrall/header-comment": "error" }
+    },
+    {
       "files": ["ambient-state/**"],
       "rules": { "bottrall/ambient-state": ["error", { "entryPoints": ["valid-entry.ts"] }] }
     },
@@ -16,12 +20,20 @@
       "rules": { "bottrall/no-explicit-return-types": "error" }
     },
     {
+      "files": ["no-history-comments/**"],
+      "rules": { "bottrall/no-history-comments": "error" }
+    },
+    {
       "files": ["no-inheritance/**"],
       "rules": { "bottrall/no-inheritance": "error" }
     },
     {
       "files": ["no-screaming-case/**"],
       "rules": { "bottrall/no-screaming-case": "error" }
+    },
+    {
+      "files": ["no-test-comments/**"],
+      "rules": { "bottrall/no-test-comments": "error" }
     },
     {
       "files": ["no-type-casts/**"],

@@ -22,12 +22,12 @@ function isMember(node, object, property) {
   );
 }
 
-// The only calls or member reads a function's params can hold are default values.
 function isInParameters(node) {
   const { parent } = node;
   if (!parent) {
     return false;
   }
+  // The only calls or member reads a function's params can hold are default values.
   if (functionTypes.has(parent.type) && parent.params.includes(node)) {
     return true;
   }

@@ -85,10 +85,10 @@ class RuboCop::Cop::Bottrall::DataDefine < RuboCop::Cop::Base
     config.path_relative_to_config(processed_source.file_path).match?(%r{(?:\A|/)lib/})
   end
 
-  # rbs-inline reads a member's type only from a comment strictly between the
-  # first and last lines of the constant assignment.
   def annotated?(member, arguments, statement)
     line = member.first_line
+    # rbs-inline reads a member's type only from a comment strictly between the
+    # first and last lines of the constant assignment.
     statement.first_line < line && line < statement.last_line &&
       arguments.one? { |argument| argument.first_line == line } &&
       ANNOTATION.match?(processed_source.comment_at_line(line)&.text)
