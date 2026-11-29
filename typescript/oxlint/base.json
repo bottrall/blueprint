@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn"],
+  "plugins": ["import", "typescript", "unicorn"],
   "jsPlugins": ["../plugin/index.js"],
   "categories": {
     "correctness": "error",
@@ -20,6 +20,7 @@
     "max-statements": "off",
     "max-depth": ["error", 3],
     "no-console": ["error", { "allow": ["warn", "error"] }],
+    "no-duplicate-imports": ["error", { "allowSeparateTypeImports": true }],
     "no-magic-numbers": ["error", { "ignore": [-1, 0, 1] }],
     "no-param-reassign": ["error", { "props": true }],
     "no-ternary": "off",
@@ -35,6 +36,17 @@
     "bottrall/no-screaming-case": "error",
     "bottrall/no-type-casts": "error",
     "bottrall/require-disable-description": "error",
+
+    "import/consistent-type-specifier-style": ["error", "prefer-top-level"],
+    "import/exports-last": "off",
+    "import/group-exports": "off",
+    "import/max-dependencies": "off",
+    "import/no-anonymous-default-export": "off",
+    "import/no-named-export": "off",
+    "import/no-namespace": "off",
+    "import/no-nodejs-modules": "off",
+    "import/no-unassigned-import": "off",
+    "import/prefer-default-export": "off",
 
     "typescript/no-explicit-any": "error",
 

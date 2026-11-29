@@ -8,20 +8,12 @@
       "rules": { "bottrall/no-argument-mutation": "error" }
     },
     {
-      "files": ["no-default-export/**"],
-      "rules": { "bottrall/no-default-export": "error" }
-    },
-    {
       "files": ["no-explicit-return-types/**"],
       "rules": { "bottrall/no-explicit-return-types": "error" }
     },
     {
       "files": ["no-inheritance/**"],
       "rules": { "bottrall/no-inheritance": "error" }
-    },
-    {
-      "files": ["no-mocking/**"],
-      "rules": { "bottrall/no-mocking": "error" }
     },
     {
       "files": ["no-screaming-case/**"],
