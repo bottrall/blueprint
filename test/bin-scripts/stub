@@ -3,7 +3,9 @@
 # $STUB_RAKE_TASKS for `bundle exec rake -P` (or, when $STUB_RAKE_FAIL is
 # "status message", prints the message to stderr and exits with the status),
 # and exits 1 when the command line matches one of the newline-separated globs
-# in $STUB_FAIL.
+# in $STUB_FAIL. The linters' file lists print $STUB_RUBY_FILES (RuboCop's
+# default config), $STUB_RUBOCOP_FILES (the repo's) and $STUB_OXLINT_FILES,
+# and aren't recorded.
 set -euo pipefail
 
 line=$(basename "$0")
@@ -18,7 +20,17 @@ if [[ $line == "bundle exec rake -P" ]]; then
   exit 0
 fi
 
-echo "$line" >>"$STUB_LOG"
+case $line in
+  "bundle exec rubocop --list-target-files --force-default-config --disable-pending-cops") files=${STUB_RUBY_FILES:-} ;;
+  "bundle exec rubocop --list-target-files --ignore-parent-exclusion") files=${STUB_RUBOCOP_FILES:-} ;;
+  "pnpm exec oxlint --debug=files") files=${STUB_OXLINT_FILES:-} ;;
+  *)
+    files=""
+    echo "$line" >>"$STUB_LOG"
+    ;;
+esac
+for file in $files; do echo "$file"; done
+
 while IFS= read -r pattern; do
   # shellcheck disable=SC2053 # -- the pattern is a glob on purpose
   if [[ -n $pattern && $line == $pattern ]]; then exit 1; fi

@@ -3,13 +3,16 @@
 # own subshell, in a fresh repo made by `repo`; an assertion that doesn't hold
 # prints why and exits that subshell.
 
-# repo ruby|ts|mixed|none: a fresh repo with the bin/ scripts, a Gemfile, a
-# package.json, both or neither, made the current directory.
+# repo ruby|ts|mixed|none: a fresh git repo, isolated from the machine's git
+# config, with the bin/ scripts, a Gemfile, a package.json, both or neither,
+# made the current directory.
 repo() {
   REPO="$WORK/repos/$TEST_NAME"
   mkdir -p "$REPO" "$WORK/stubs"
   cp -R "$BIN" "$REPO/bin"
   cd "$REPO"
+  export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+  git init -q -b main
   case $1 in
     ruby) touch Gemfile ;;
     ts) echo '{}' >package.json ;;
@@ -22,6 +25,7 @@ repo() {
   export PATH="$WORK/stubs:$PATH"
   export STUB_LOG="$WORK/repos/$TEST_NAME.calls"
   export STUB_RAKE_TASKS="" STUB_RAKE_FAIL="" STUB_FAIL=""
+  export STUB_RUBY_FILES="" STUB_RUBOCOP_FILES="" STUB_OXLINT_FILES=""
   : >"$STUB_LOG"
 }
 
@@ -31,13 +35,10 @@ file() {
   printf '%s' "${2:-}" >"$1"
 }
 
-# git_repo: makes the repo a git repository, isolated from the machine's git
-# config, with its files committed on main and origin/main at that commit.
+# git_repo: commits the repo's files on main, with origin/main at that commit.
 git_repo() {
-  export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
   export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com
   export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
-  git init -q -b main
   commit
   git update-ref refs/remotes/origin/main HEAD
 }
@@ -49,6 +50,15 @@ commit() {
 
 # rake_tasks task...: the tasks `bundle exec rake -P` lists.
 rake_tasks() { export STUB_RAKE_TASKS="$*"; }
+
+# ruby_files file...: the Ruby files RuboCop's default config finds.
+ruby_files() { export STUB_RUBY_FILES="$*"; }
+
+# rubocop_files file...: the files RuboCop lints under the repo's config.
+rubocop_files() { export STUB_RUBOCOP_FILES="$*"; }
+
+# oxlint_files file...: the files oxlint lints.
+oxlint_files() { export STUB_OXLINT_FILES="$*"; }
 
 # rake_fails status message: `bundle exec rake -P` prints message to stderr and
 # exits with status.
