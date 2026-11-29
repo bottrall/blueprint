@@ -30,6 +30,7 @@
     "sort-keys": "off",
     "sort-vars": "off",
 
+    "bottrall/ambient-state": "error",
     "bottrall/no-argument-mutation": "error",
     "bottrall/no-explicit-return-types": "error",
     "bottrall/no-inheritance": "error",

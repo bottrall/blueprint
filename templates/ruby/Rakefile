@@ -15,6 +15,9 @@ requested_tests = ENV.delete('TEST')&.split(',')
 Rake::TestTask.new(:test) do |t|
   t.libs << 'test' << 'lib'
   t.test_files = FileList[*(requested_tests || 'test/**/*_test.rb')]
+  # Coverage is gated at 100%, so it's measured only on a run given no files
+  # or options: a run of some tests would fail every branch it didn't reach.
+  t.ruby_opts << '-rsupport/coverage' unless requested_tests || ENV.key?('TESTOPTS')
   t.warning = false
 end
 

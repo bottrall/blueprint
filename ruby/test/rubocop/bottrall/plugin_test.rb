@@ -36,6 +36,10 @@ describe RuboCop::Bottrall::Plugin do
     assert(defaults.values.all? { |cop| cop['Enabled'] })
   end
 
+  it 'lists no entry points by default' do
+    assert_empty defaults.dig('Bottrall/AmbientState', 'EntryPoints')
+  end
+
   it 'allows no parents by default' do
     assert_empty defaults.dig('Bottrall/NoInheritance', 'AllowedParents')
   end

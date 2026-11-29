@@ -29,7 +29,7 @@ class RuboCop::Cop::Bottrall::NoArgumentMutation < RuboCop::Cop::Base
             .map(&:node)
             .select { |node| node.lvar_type? && reached_by_reassignment.none? { |reference| reference.equal?(node) } }
             .filter_map { |node| mutation(node) }
-            .each { |mutation| add_offense(mutation) }
+            .each { |call| add_offense(call) }
   end
 
   def mutation(argument)
