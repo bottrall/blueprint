@@ -15,5 +15,6 @@ Don't edit AGENTS.md unless the task asks for it. Its shared sections come from 
 | `bin/generate [--watch]`      | Regenerate the generated files; `--watch` keeps them current                    |
 | `bin/build`                   | Build what the repo ships                                                       |
 | `bin/docs [--serve\|--check]` | Build the docs; `--serve` serves them, `--check` checks them                    |
+| `bin/suppressions [base]`     | List the lines the branch adds that suppress a lint or type check               |
 | `bin/check`                   | `bin/lint --fix`, `bin/typecheck`, `bin/test`: run before calling a change done |
 | `bin/ci`                      | Run exactly what CI runs, without fixes: run before pushing                     |

@@ -6,7 +6,7 @@
 - Use a class only when an instance has identity, lifecycle, or mutable state. Otherwise use a module of pure functions. A class whose methods are all static (`self.foo`) is a module wearing pants (`Style/StaticClass` flags it).
 - Default to composition — pass collaborators ("has-a") rather than inheriting from a parent ("is-a"). For shared _shape_, use an interface, structural type, or duck typing. Reserve inheritance for genuine "is-a" with shared _implementation_, or framework-mandated parents (`ApplicationRecord`, `Sidekiq::Worker`, custom `Error` subclasses).
 - Don't use thrown exceptions for control flow — return an explicit result type, or follow the pattern this repo already uses. Reserve `throw` / `raise` for truly exceptional circumstances: programmer errors, unrecoverable state, framework-level boundaries.
-- Never add a lint or type suppression (`rubocop:disable`, `steep:ignore`, `oxlint-disable`, `@ts-expect-error`) without the owner's approval: restructure the code, or stop and ask.
+- Never add a lint or type suppression (`rubocop:disable`, `steep:ignore`, `oxlint-disable`, `@ts-expect-error`) without the owner's approval: restructure the code, or stop and ask. CI fails on a new one until the PR carries `suppression-approved`.
 - Ruby idioms: use `partition` rather than `any?` plus `reject`. Don't write `[(x unless c)].compact`. Inline a single-use constant unless its name explains something. Extract a `let` once it has two users.
 
 ### Dependency injection

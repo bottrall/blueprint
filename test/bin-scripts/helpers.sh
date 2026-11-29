@@ -31,6 +31,22 @@ file() {
   printf '%s' "${2:-}" >"$1"
 }
 
+# git_repo: makes the repo a git repository, isolated from the machine's git
+# config, with its files committed on main and origin/main at that commit.
+git_repo() {
+  export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+  export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com
+  export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
+  git init -q -b main
+  commit
+  git update-ref refs/remotes/origin/main HEAD
+}
+
+commit() {
+  git add -A
+  git commit -q -m change
+}
+
 # rake_tasks task...: the tasks `bundle exec rake -P` lists.
 rake_tasks() { export STUB_RAKE_TASKS="$*"; }
 
