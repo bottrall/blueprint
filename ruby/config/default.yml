@@ -71,7 +71,8 @@ Bottrall/NoMocking:
 
 Bottrall/RequireDisableReason:
   Description: >-
-    Every `rubocop:disable` / `rubocop:todo` directive carries a reason
-    after ` -- `.
+    Every `rubocop:disable` / `rubocop:todo` directive, and every SimpleCov
+    coverage exclusion (`simplecov:disable`, an opening `:nocov:`), carries a
+    reason after ` -- `.
   Enabled: true
   VersionAdded: '0.1'
