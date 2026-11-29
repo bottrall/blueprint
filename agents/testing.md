@@ -8,4 +8,5 @@
 - A test must fail when you delete the branch it covers: build the input so every earlier guard passes, and give each operand of `a && b` a test where it alone decides.
 - When you move behaviour into a new unit, move its tests in the same commit; the old caller keeps one test showing it's wired up.
 - One assertion per test: each `it` makes exactly one `assert_*` or `expect`. A test that wants two is two tests.
+- To check an error's message, use `assert_raises_with_message`; capturing the error and asserting on it is two assertions.
 - Never mock code you own. Don't patch a module, method or import to change what it does (`vi.mock`, `vi.spyOn`, `Minitest::Mock`, `stub`); pass the unit a fake through the parameters it already takes its collaborators by.
