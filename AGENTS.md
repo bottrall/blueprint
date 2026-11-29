@@ -1,6 +1,6 @@
 # blueprint
 
-The single source of bottrall's project conventions: the `rubocop-bottrall` gem (`ruby/`), the `@bottrall/oxlint-config` npm package (`typescript/`), the starter files (`templates/`) and the shared AGENTS.md text (`agents/`). [`SETUP.md`](SETUP.md) says how to set up a project, or check an existing one, the way the user wants it. This file covers working on blueprint itself. The shared rules in [`agents/`](agents/README.md) (code style, testing, comments, Ruby typing) apply to this repo's own code too.
+The single source of bottrall's project conventions: the `rubocop-bottrall` gem (`ruby/`), the `@bottrall/oxlint-config` npm package (`typescript/`), the starter files (`templates/`) and the shared AGENTS.md text (`agents/`). [`SETUP.md`](SETUP.md) says how to set up a project, or check an existing one, the way the user wants it. This file covers working on blueprint itself. The shared rules in [`agents/`](agents/README.md) (code style, testing, comments, Ruby typing, making a change) apply to this repo's own code too.
 
 ## Commands
 
