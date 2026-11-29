@@ -40,6 +40,14 @@ test_ci_runs_each_script_ci_runs_once_in_order() {
     'pnpm exec playwright test --config e2e/playwright.config.ts'
 }
 
+test_ci_switches_on_the_test_order_report() {
+  repo ruby
+  ci_workflow
+  stub_env TEST_ORDER_REPORT
+  run bin/ci
+  assert_calls 'TEST_ORDER_REPORT=1 bundle exec rake lint' 'TEST_ORDER_REPORT=1 bundle exec rake test'
+}
+
 test_ci_passes_when_every_script_passes() {
   repo ruby
   ci_workflow

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs exactly what CI runs: each `run: bin/...` in .github/workflows/ci.yml, in order, without fixes,
-# then bin/suppressions.
+# then bin/suppressions. The Ruby tests also print their test-order report.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=lib/stack.sh
@@ -33,6 +33,9 @@ if ! ((${#commands[@]})); then
   echo "$SCRIPT: $WORKFLOW runs no bin/ scripts" >&2
   exit 1
 fi
+
+# test/test_helper.rb switches on the test-order report when this is set.
+export TEST_ORDER_REPORT=1
 
 failed=()
 for command in "${commands[@]}"; do
