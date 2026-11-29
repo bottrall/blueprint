@@ -17,7 +17,6 @@ plugins:
 AllCops:
   NewCops: enable
   Exclude:
-    - 'bin/**/*'
     - 'vendor/**/*'
     - '**/sig/**/*'
     - 'pkg/**/*'

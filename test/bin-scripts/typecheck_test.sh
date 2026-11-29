@@ -27,6 +27,48 @@ test_typecheck_ruby_without_steepfile_says_so() {
   assert_output "no Steepfile, so no Ruby to type-check; skipping"
 }
 
+test_typecheck_ruby_fails_when_a_library_line_repeats() {
+  repo ruby
+  file Steepfile $'target :lib do\n  library \'json\'\n  library \'json\'\nend\n'
+  run bin/typecheck
+  assert_status 1
+}
+
+test_typecheck_ruby_fails_when_a_signature_line_repeats() {
+  repo ruby
+  file Steepfile $'target :lib do\n  signature \'sig\'\n  signature \'sig\'\nend\n'
+  run bin/typecheck
+  assert_status 1
+}
+
+test_typecheck_ruby_names_the_repeated_line() {
+  repo ruby
+  file Steepfile $'target :lib do\n  library \'json\'\n  check \'lib\'\n    library \'json\'  \nend\n'
+  run bin/typecheck
+  assert_output "Steepfile:4: library 'json' repeats line 2 of its target: delete it"
+}
+
+test_typecheck_ruby_passes_a_line_in_two_targets() {
+  repo ruby
+  file Steepfile $'target :lib do\n  signature \'sig\'\nend\ntarget :test do\n  signature \'sig\'\nend\n'
+  run bin/typecheck
+  assert_status 0
+}
+
+test_typecheck_ruby_passes_a_commented_out_repeat() {
+  repo ruby
+  file Steepfile $'target :lib do\n  library \'json\'\n  # library \'json\'\nend\n'
+  run bin/typecheck
+  assert_status 0
+}
+
+test_typecheck_ruby_runs_rake_typecheck_after_a_repeat() {
+  repo ruby
+  file Steepfile $'target :lib do\n  library \'json\'\n  library \'json\'\nend\n'
+  run bin/typecheck
+  assert_calls 'bundle exec rake typecheck'
+}
+
 test_typecheck_ts_runs_tsc() {
   repo ts
   file tsconfig.json '{}'

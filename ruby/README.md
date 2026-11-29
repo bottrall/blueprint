@@ -46,7 +46,7 @@ inherit_mode:
     - Exclude
 ```
 
-`inherit_mode: merge: [Exclude]` adds your own `AllCops: Exclude` entries to the shared ones (`bin/`, `vendor/`, `sig/`, `pkg/`, `tmp/`, `.claude/`, `node_modules/`) instead of replacing them.
+`inherit_mode: merge: [Exclude]` adds your own `AllCops: Exclude` entries to the shared ones (`vendor/`, `sig/`, `pkg/`, `tmp/`, `.claude/`, `node_modules/`) instead of replacing them. `bin/` and `exe/` aren't excluded, so the Ruby scripts there, which RuboCop finds by their shebang, are linted.
 
 ### Configuring the cops
 
