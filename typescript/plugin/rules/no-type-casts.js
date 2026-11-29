@@ -1,8 +1,6 @@
 const message =
   "Avoid type casts — prefer as const, satisfies, type guards, or assertion functions.";
 
-// A const assertion (`as const`) stays allowed: it is not a type cast.
-// It narrows to literal types without asserting an unverified shape.
 function isConstAssertion(node) {
   const annotation = node.typeAnnotation;
 
@@ -21,6 +19,7 @@ export default {
   create(context) {
     return {
       TSAsExpression: (node) => {
+        // `as const` narrows to literal types without asserting an unverified shape.
         if (isConstAssertion(node)) {
           return;
         }
