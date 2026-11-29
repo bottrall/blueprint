@@ -20,6 +20,12 @@ Bottrall/MultipleAssertions:
     - '**/test/**/*'
     - '**/*_test.rb'
 
+Bottrall/NoArgumentMutation:
+  Description: >-
+    Don't mutate a method's own parameters: return a new value instead.
+  Enabled: true
+  VersionAdded: '0.3'
+
 Bottrall/NoInheritance:
   Description: >-
     Compose instead of inheriting: a superclass is allowed only when it's an

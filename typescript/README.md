@@ -125,6 +125,7 @@ Checked against oxlint 1.93.0 with this package installed into a consumer's `nod
 
 | Rule                                   | In                        | Reports                                                                                                                                       |
 | -------------------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bottrall/no-argument-mutation`        | base                      | A parameter mutated in place: `push`, `sort` and the other array mutators, writes to a `Map` / `Set`-typed one, or `Object.assign`.           |
 | `bottrall/no-inheritance`              | base                      | `extends` on a class, except for subclasses of an `…Error`.                                                                                   |
 | `bottrall/no-explicit-return-types`    | base                      | Function return type annotations, except type predicates and assertion signatures.                                                            |
 | `bottrall/no-type-casts`               | base                      | `as T` and `<T>x` casts, except `as const`.                                                                                                   |
