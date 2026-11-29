@@ -4,7 +4,7 @@ The shared Ruby style for bottrall projects, as a [RuboCop](https://rubocop.org)
 
 - `config/base.yml`: the shared style (new cops enabled, one-argument-per-line layout, `Metrics` off except `Metrics/BlockNesting`, compact class nesting, `extend_self` modules, no all-static classes via `Style/StaticClass`, `Performance/SelectMap` on, `case`/`when` for two branches on one value via `Style/CaseLikeIf`, no comments in an empty `rescue` via `Lint/SuppressedException`, one assertion per Minitest test), with [rubocop-minitest](https://github.com/rubocop/rubocop-minitest), [rubocop-performance](https://github.com/rubocop/rubocop-performance) and [rubocop-rake](https://github.com/rubocop/rubocop-rake) as dependencies and plugins.
 - `config/rbs-inline.yml`: lets `Layout/LeadingCommentSpace` and `Layout/LineLength` accept [rbs-inline](https://github.com/soutaro/rbs-inline) annotations.
-- Fifteen cops in the `Bottrall/` department:
+- Sixteen cops in the `Bottrall/` department:
   - `Bottrall/AmbientState`: no process-wide state read in a method body (`Time.now`, `Date.today`, `ENV`, `ObjectSpace`, and global variables such as `$stdout` and `$stderr`): read it at the entry point and pass it in. A parameter's default value may read it (`def call(now: Time.now)`), and so may the files listed in `EntryPoints`. Only checks `lib/` (`**/lib/**/*`).
   - `Bottrall/DataDefine`: `Data.define` only in the one shape rbs-inline and Steep type: written `Data.define` (rbs-inline doesn't recognise `::Data`), assigned to a bare constant in its owner's class or module body (not `Owner::Name =`, a local, an inline `Data.define(...).new` or the top level), symbol members only, each in `lib/` on a line of its own strictly between the assignment's first and last lines with a trailing `#: Type` (tests aren't run through rbs-inline), and no block. It also flags, in the same file, a record reopened with `class Name` or given behaviour through `class_eval`, `include` / `extend` / `prepend` or `define_method`, and every `Struct.new`. Anything more is a plain class: frozen when nothing changes, with typed readers and a typed `initialize`.
   - `Bottrall/DescribeSigil`: a test file's `describe '.method'` and `describe '#method'` blocks use the sigil its source gives the method, classified and mapped as for `Bottrall/TestOrder`: `'.x'` for a class or module method, `'#x'` for an instance method. It flags a `describe` whose name the source doesn't define when the same method with the other sigil is defined, and the offence names the sigil to write.
@@ -17,6 +17,7 @@ The shared Ruby style for bottrall projects, as a [RuboCop](https://rubocop.org)
   - `Bottrall/NoMethodShadowing`: don't name a local variable, method argument or block parameter after a method defined in the enclosing class or module body (`def name` or `def self.name`), as in `name = name(...)`. A nested class, module or `class << self` is a body of its own. `Lint/ShadowingOuterLocalVariable` covers only a block parameter shadowing a local.
   - `Bottrall/NoMocking`: no `stub`, no `Minitest::Mock`, and (for code under `OwnedNamespaces`) no methods patched in with `define_singleton_method` / `define_method`. Inject a real lightweight fake instead. Only checks test files (`**/test/**/*`, `**/*_test.rb`).
   - `Bottrall/NoTestComments`: no prose comments in a test file (`**/*_test.rb`): the test's name or an assertion message carries it.
+  - `Bottrall/RbsInlineForm`: every method in `lib/` is annotated in the [rbs-inline](https://github.com/soutaro/rbs-inline) form it reads: one `# @rbs name: Type` per parameter (`*rest`, `**opts` and `&block` with their sigils, an anonymous one by its sigil alone) and `# @rbs return: Type`, never a `#:` method type. The whole-method `# @rbs (...) -> Type` is allowed only for a generic method (`# @rbs [T] ...`) or one with a `_`-named parameter, whose tag rbs-inline ignores. It also flags a tag naming a parameter the method doesn't have (a bare `# @rbs &:` is fine on a method that yields) and a parameter named `as`, `in`, `out`, `return`, `self`, `unchecked` or `yields`, which rbs-inline reads in a tag as an RBS keyword. A method marked `# @rbs skip` isn't checked, and one marked `# @rbs override` needs no tags. Only checks `lib/`, outside `test/`.
   - `Bottrall/RequireDisableReason`: every `rubocop:disable` / `rubocop:todo` ends with `-- <reason>`, and so does every SimpleCov coverage exclusion: a `# simplecov:disable`, inline or opening a block, and the `# :nocov:` that opens a block (SimpleCov 1 deprecates `:nocov:` for `simplecov:disable`, but still honours it).
   - `Bottrall/RequireTestFile`: a file in `lib/` (`**/lib/**/*.rb`) that defines a method (`def x` or `def self.x`) has a test file, mapped as for `Bottrall/TestOrder`: `lib/x/y.rb` is tested by `test/x/y_test.rb`, beside the same `lib/`. A file that only holds constants, `Data.define` records, `require`s and module or class declarations is exempt, and so is a file in a `lib/` inside a `test/` directory of the project (`test/fixtures/x/lib/y.rb`), which holds fixtures. The offence names the test file to add.
   - `Bottrall/TestOrder`: a test file's `describe '#method'` and `describe '.method'` blocks follow the order its source defines those methods in. The source of `test/x/y_test.rb` is `lib/x/y.rb`, beside the same `test/` directory, so `skyward-orm/test/…` maps to `skyward-orm/lib/…`; a test file with no source is skipped. A `def self.x`, a `def x` inside `class << self`, or a `def x` in a module that `extend self`s, is `.x`; any other `def` is `#x`. A `describe` that names no method in the source is ignored.
@@ -78,6 +79,13 @@ For a one-off parent, use a scoped disable with a reason instead: `# rubocop:dis
 Bottrall/NoMocking:
   OwnedNamespaces:
     - MyGem
+```
+
+`Bottrall/RbsInlineForm` is on for every project. One that doesn't write rbs-inline annotations turns it off:
+
+```yaml
+Bottrall/RbsInlineForm:
+  Enabled: false
 ```
 
 ## Development
