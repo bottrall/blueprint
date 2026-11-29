@@ -55,6 +55,10 @@ namespace :generate do
   end
 end
 
+def signature_files(pattern)
+  Dir[pattern].to_h { |path| [path, File.read(path)] }
+end
+
 namespace :rbs do
   desc 'Fail if sig/generated is out of date with lib/'
   task :check do
@@ -85,6 +89,22 @@ namespace :rbs do
     end
     abort "sig/manual files without a lib/ counterpart: #{stale.join(', ')}" unless stale.empty?
   end
+
+  desc 'Fail if a class sig/ declares `< Data` is declared again anywhere in sig/'
+  task :lint_data do
+    require_relative 'rakelib/sig_check'
+
+    offences = SigCheck.reopened_data_classes(signature_files('sig/**/*.rbs'))
+    abort offences.join("\n") unless offences.empty?
+  end
+
+  desc 'Fail if sig/generated has a parameter `untyped` although its # @rbs tag gives it a type'
+  task :lint_tags do
+    require_relative 'rakelib/sig_check'
+
+    offences = SigCheck.untyped_tagged_parameters(signature_files('sig/generated/**/*.rbs'))
+    abort offences.join("\n") unless offences.empty?
+  end
 end
 
 namespace :steep do
@@ -97,8 +117,8 @@ namespace :steep do
   end
 end
 
-desc 'Check the signatures and the RBS collection are current, then type-check'
-task typecheck: %w[rbs:check rbs:collection_check rbs:lint_manual steep:check]
+desc 'Check the signatures and the RBS collection are current, lint the signatures, then type-check'
+task typecheck: %w[rbs:check rbs:collection_check rbs:lint_manual rbs:lint_data rbs:lint_tags steep:check]
 
 desc 'Build the gem into pkg/, then install it into an empty GEM_HOME and check it loads'
 task :build do
