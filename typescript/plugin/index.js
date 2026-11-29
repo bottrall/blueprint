@@ -1,3 +1,4 @@
+import noArgumentMutation from "./rules/no-argument-mutation.js";
 import noExplicitReturnTypes from "./rules/no-explicit-return-types.js";
 import noInheritance from "./rules/no-inheritance.js";
 import noScreamingCase from "./rules/no-screaming-case.js";
@@ -10,6 +11,7 @@ import requireDisableDescription from "./rules/require-disable-description.js";
 export default {
   meta: { name: "bottrall" },
   rules: {
+    "no-argument-mutation": noArgumentMutation,
     "no-explicit-return-types": noExplicitReturnTypes,
     "no-inheritance": noInheritance,
     "no-screaming-case": noScreamingCase,

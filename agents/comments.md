@@ -4,4 +4,6 @@
 
 Never: a restatement of the code (appending "so that…" doesn't rescue it), types the type system already states, or history ("was X, now Y").
 
+Only a why about the whole method sits above it; rbs-inline copies that comment into the generated signature. A comment your change made false is yours to fix, even when its lines aren't in the diff. Don't list cases in a comment; name the rule that selects them.
+
 Documentation lives in the guides, not in comments. What a signature can't express — what a method raises, ordering guarantees, what an implementer must honour — is documented there.

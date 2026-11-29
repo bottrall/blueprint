@@ -4,6 +4,10 @@
   "jsPlugins": ["../../../plugin/index.js"],
   "overrides": [
     {
+      "files": ["no-argument-mutation/**"],
+      "rules": { "bottrall/no-argument-mutation": "error" }
+    },
+    {
       "files": ["no-explicit-return-types/**"],
       "rules": { "bottrall/no-explicit-return-types": "error" }
     },
