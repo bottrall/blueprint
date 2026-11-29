@@ -2,6 +2,8 @@
 
 Everything runs through its `bin/` script, never a tool directly (`rake`, `rubocop`, `steep`, `vitest`, `oxlint`, `tsc`, `vite`, `playwright`).
 
+Don't edit AGENTS.md unless the task asks for it. Its shared sections come from blueprint and change only there.
+
 | Script                        | What it does                                                                    |
 | ----------------------------- | ------------------------------------------------------------------------------- |
 | `bin/setup`                   | Install dependencies on a fresh checkout                                        |
