@@ -9,7 +9,7 @@
     {
       "files": ["src/**/*.{ts,tsx}"],
       "rules": {
-        "bottrall/no-default-export": "error",
+        "import/no-default-export": "error",
         "bottrall/require-colocated-test": "error"
       }
     }

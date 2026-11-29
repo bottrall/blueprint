@@ -8,12 +8,10 @@ describe("plugin", () => {
     assert.equal(plugin.meta.name, "bottrall");
   });
 
-  it("defines the nine shared rules", () => {
+  it("defines the seven shared rules", () => {
     assert.deepEqual(Object.keys(plugin.rules).toSorted(), [
-      "no-default-export",
       "no-explicit-return-types",
       "no-inheritance",
-      "no-mocking",
       "no-screaming-case",
       "no-type-casts",
       "no-unlintable-classes",
