@@ -36,6 +36,7 @@ describe("oxlint/base.json, extended by a plain consumer", () => {
   it("applies the universal bottrall rules", () => {
     assert.deepEqual(
       [
+        "ambient-state",
         "header-comment",
         "no-history-comments",
         "no-inheritance",

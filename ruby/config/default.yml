@@ -1,11 +1,31 @@
 # Defaults for the Bottrall/ cops, loaded by RuboCop::Bottrall::Plugin.
 
+Bottrall/AmbientState:
+  Description: >-
+    Process-wide state (the clock, ENV, ObjectSpace, global variables) is a
+    collaborator: read it at the entry point and pass it in.
+  Enabled: true
+  VersionAdded: '0.3'
+  Include:
+    - '**/lib/**/*'
+  # Globs for the files that read process-wide state and pass it in, such as
+  # a CLI's entry module.
+  EntryPoints: []
+
 Bottrall/DataDefine:
   Description: >-
     `Data.define` only in the shape rbs-inline and Steep type: assigned to a
     bare constant in its owner's body, symbol members (each with a trailing
     `#: Type` in `lib/`), no block, and no behaviour added later. Never
     `Struct`.
+  Enabled: true
+  VersionAdded: '0.3'
+
+Bottrall/EnumeratorShapes:
+  Description: >-
+    Map with an index through `map.with_index`, join arrays with `+` rather
+    than splatting them into a literal, and build a one-element array with a
+    conditional rather than `compact`.
   Enabled: true
   VersionAdded: '0.3'
 
@@ -51,6 +71,13 @@ Bottrall/NoInheritance:
   # (e.g. `ApplicationRecord`, `RuboCop::Cop::Base`).
   AllowedParents: []
 
+Bottrall/NoMethodShadowing:
+  Description: >-
+    Don't name a local variable, method argument or block parameter after a
+    method defined in the enclosing class or module.
+  Enabled: true
+  VersionAdded: '0.3'
+
 Bottrall/NoMocking:
   Description: >-
     Don't stub, use Minitest::Mock, or patch methods onto code you own:
@@ -76,7 +103,8 @@ Bottrall/NoTestComments:
 
 Bottrall/RequireDisableReason:
   Description: >-
-    Every `rubocop:disable` / `rubocop:todo` directive carries a reason
-    after ` -- `.
+    Every `rubocop:disable` / `rubocop:todo` directive, and every SimpleCov
+    coverage exclusion (`simplecov:disable`, an opening `:nocov:`), carries a
+    reason after ` -- `.
   Enabled: true
   VersionAdded: '0.1'

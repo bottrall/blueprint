@@ -19,7 +19,7 @@ How to set up a bottrall project, or bring an existing one in line: the technolo
 - **Ruby**, pinned in `.ruby-version` for development. A gem supports and tests every Ruby that hasn't reached end-of-life: the gemspec's `required_ruby_version` and `.rubocop.yml`'s `TargetRubyVersion` name the oldest of them, and CI tests each one plus `head` (allowed to fail). When a Ruby reaches end-of-life, raise the floor and drop it from CI.
 - **Bundler**, with the lockfile committed.
 - **Zeitwerk** for loading. A file's path matches its constant's name, and nothing in `lib/` is `require`d.
-- **Minitest**, with the spec DSL (`describe` / `it`).
+- **Minitest**, with the spec DSL (`describe` / `it`), and **SimpleCov** gating branch coverage at 100% on a whole test run (set up in the starter [`test/support/coverage.rb`](templates/ruby/test/support/coverage.rb)).
 - **RuboCop** through [`rubocop-bottrall`](ruby/README.md), the shared style plus the `Bottrall/` cops.
 - **Steep** with every diagnostic as an error, over **rbs-inline** annotations (`--opt-out`, so every file is annotated). Signatures live in `sig/generated` (written by `bin/generate`), `sig/manual` (hand-written, mirroring `lib/`) and `sig/_private` (stubs for other gems' gaps, never shipped).
 - **gem_rbs_collection**, pinned to one revision in `rbs_collection.yaml`, for other gems' signatures.
@@ -170,9 +170,17 @@ gh api -X POST repos/bottrall/<name>/rulesets --input - <<'JSON'
 JSON
 ```
 
+### Labels
+
+The `suppressions` check fails while a PR adds a lint or type suppression, until the PR carries the `suppression-approved` label. Only the owner applies it, and it approves only the commit it was applied to: after a later push, the owner applies it again. Create it:
+
+```sh
+gh label create suppression-approved --repo bottrall/<name> --description "The owner approves this PR's new suppressions"
+```
+
 ### Required checks
 
-Once the first PR's CI has run, require every check CI shows (`gh pr checks <n>`) plus `pr-title`. Add a rule to the ruleset with one `context` per check name: fetch the ruleset (`gh api repos/bottrall/<name>/rulesets/<id>`), add the rule below to its `rules`, and `PUT` it back. Whenever CI gains or renames a job, update the list.
+Once the first PR's CI has run, require every check CI shows (`gh pr checks <n>`) plus `pr-title` and `suppressions`. Add a rule to the ruleset with one `context` per check name: fetch the ruleset (`gh api repos/bottrall/<name>/rulesets/<id>`), add the rule below to its `rules`, and `PUT` it back. Whenever CI gains or renames a job, update the list.
 
 ```json
 {
@@ -183,7 +191,8 @@ Once the first PR's CI has run, require every check CI shows (`gh pr checks <n>`
     "required_status_checks": [
       { "context": "lint" },
       { "context": "typecheck" },
-      { "context": "pr-title" }
+      { "context": "pr-title" },
+      { "context": "suppressions" }
     ]
   }
 }

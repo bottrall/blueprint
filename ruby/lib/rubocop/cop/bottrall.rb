@@ -5,12 +5,15 @@ module RuboCop::Cop::Bottrall
 end
 
 require_relative 'bottrall/prose_comments'
+require_relative 'bottrall/ambient_state'
 require_relative 'bottrall/data_define'
+require_relative 'bottrall/enumerator_shapes'
 require_relative 'bottrall/header_comment'
 require_relative 'bottrall/multiple_assertions'
 require_relative 'bottrall/no_argument_mutation'
 require_relative 'bottrall/no_history_comments'
 require_relative 'bottrall/no_inheritance'
+require_relative 'bottrall/no_method_shadowing'
 require_relative 'bottrall/no_mocking'
 require_relative 'bottrall/no_test_comments'
 require_relative 'bottrall/require_disable_reason'

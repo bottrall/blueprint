@@ -10,3 +10,4 @@ export function retries(attempts) {
   const rounded = Math.floor(capped);
   return rounded;
 }
+export const startedAt = Date.now();

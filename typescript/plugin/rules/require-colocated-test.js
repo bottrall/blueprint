@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { endsWithPath } from "../paths.js";
+
 const message =
   "This module exports behavior but has no colocated test — add a sibling `*.test` file.";
 
@@ -20,7 +22,7 @@ function isExempt(filename, exemptSuffixes) {
   if (filename.endsWith(".d.ts")) {
     return true;
   }
-  return exemptSuffixes.some((suffix) => filename === suffix || filename.endsWith(`/${suffix}`));
+  return endsWithPath(filename, exemptSuffixes);
 }
 
 function isCallable(declaration) {

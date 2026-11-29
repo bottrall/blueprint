@@ -8,8 +8,9 @@ describe("plugin", () => {
     assert.equal(plugin.meta.name, "bottrall");
   });
 
-  it("defines the eleven shared rules", () => {
+  it("defines the twelve shared rules", () => {
     assert.deepEqual(Object.keys(plugin.rules).toSorted(), [
+      "ambient-state",
       "header-comment",
       "no-argument-mutation",
       "no-explicit-return-types",

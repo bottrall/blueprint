@@ -5,6 +5,7 @@
 - A test file tests only the concerns of the unit it's mapped to. If testing X requires driving Y's entry point, either the behaviour belongs in X's own file with collaborators injected, or Y's file is covering for a missing X test. A behaviour belongs to the unit whose contract it is, even when observing it means calling through an object that unit returns. A composer's tests assert the composer's outcomes only — never a collaborator's branches, which are pinned in the collaborator's own file.
 - Order tests the way the code is ordered: `describe` blocks follow the order of the methods in the source. Inside one, refusals and early returns come first, in the order the code checks them, then the main path, then whole-result tests. Put a new test where its branch sits, not at the end.
 - Test all branches in reason: every early return, conditional, and error path gets a test — unless the branch is dead or a programmer-error tripwire.
+- Branch coverage is gated at 100%; a tripwire branch takes `# simplecov:disable branch -- <reason>`.
 - A test must fail when you delete the branch it covers: build the input so every earlier guard passes, and give each operand of `a && b` a test where it alone decides.
 - When you move behaviour into a new unit, move its tests in the same commit; the old caller keeps one test showing it's wired up.
 - One assertion per test: each `it` makes exactly one `assert_*` or `expect`. A test that wants two is two tests.
