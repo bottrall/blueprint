@@ -21,6 +21,16 @@ Bottrall/DataDefine:
   Enabled: true
   VersionAdded: '0.3'
 
+Bottrall/DescribeSigil:
+  Description: >-
+    A test file's `describe '.method'` names a method its source in `lib/`
+    defines on the class or module itself, and `describe '#method'` an
+    instance method.
+  Enabled: true
+  VersionAdded: '0.3'
+  Include:
+    - '**/test/**/*_test.rb'
+
 Bottrall/EnumeratorShapes:
   Description: >-
     Map with an index through `map.with_index`, join arrays with `+` rather

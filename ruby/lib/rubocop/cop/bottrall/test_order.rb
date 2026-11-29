@@ -3,58 +3,24 @@
 class RuboCop::Cop::Bottrall::TestOrder < RuboCop::Cop::Base
   MSG = "describe '%<name>s' comes after '%<after>s', but %<source>s defines %<name>s first. Move it above '%<after>s'."
 
-  def_node_matcher :described_name, '(block (send nil? :describe (str $_) ...) ...)'
-
-  def_node_matcher :extends_self?, '(module _ (begin <(send nil? :extend (self)) ...>))'
-
   def on_new_investigation
     source = RuboCop::Cop::Bottrall::TestMapping.source_path(processed_source.file_path)
     return unless processed_source.ast && source && File.exist?(source)
 
-    ranks = method_ranks(source)
+    ranks = RuboCop::Cop::Bottrall::TestMapping.method_names(source, config).each_with_index.to_h
     misplaced(method_describes(ranks), ranks).each do |node, name, after|
       add_offense(node.send_node, message: message(name, after, source))
     end
   end
 
   def external_dependency_checksum
-    Digest::SHA1.hexdigest(
-      sources_of_test_files.map do |path|
-        "#{path}\0#{method_ranks(path).keys.join("\0")}"
-      end.join("\0")
-    )
+    RuboCop::Cop::Bottrall::TestMapping.method_names_checksum(config)
   end
 
   private
 
-  def sources_of_test_files
-    RuboCop::Cop::Bottrall::TestMapping.test_files(config.base_dir_for_path_parameters)
-                                       .reject { |path| config.file_to_exclude?(path) }
-                                       .map { |path| RuboCop::Cop::Bottrall::TestMapping.source_path(path) }
-                                       .select { |path| File.exist?(path) }
-  end
-
-  def method_ranks(source)
-    ast = RuboCop::ProcessedSource.from_file(
-      source,
-      config.target_ruby_version,
-      parser_engine: config.parser_engine
-    ).ast
-    return {} unless ast
-
-    ast.each_node(:def, :defs).map { |node| method_name(node) }.uniq.each_with_index.to_h
-  end
-
-  def method_name(node)
-    scope = node.each_ancestor(:class, :module, :sclass).first
-    singleton = node.defs_type? || scope&.sclass_type? || extends_self?(scope)
-    "#{singleton ? '.' : '#'}#{node.method_name}"
-  end
-
   def method_describes(ranks)
-    processed_source.ast.each_node(:block)
-                    .map { |node| [node, described_name(node)] }
-                    .select { |_node, name| ranks.key?(name) }
+    RuboCop::Cop::Bottrall::TestMapping.describes(processed_source.ast).select { |_node, name| ranks.key?(name) }
   end
 
   def misplaced(describes, ranks)

@@ -64,14 +64,6 @@ describe RuboCop::Cop::Bottrall::RequireTestFile do
   end
 
   describe '#external_dependency_checksum' do
-    def checksum(root)
-      config = RuboCop::Config.new(
-        { 'AllCops' => { 'TargetRubyVersion' => RUBY_VERSION.to_f } },
-        File.join(root, '.rubocop.yml')
-      )
-      cop_class.new(config).external_dependency_checksum
-    end
-
     it 'changes when a test file is added' do
       before, after = checksums({}, { 'skyward-orm/test/cart_test.rb' => '' })
 
