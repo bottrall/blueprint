@@ -64,7 +64,7 @@ Copy `common/` and the stack's folder into the new repo. A private repo leaves o
 
 - **Entry point.** `lib/<require_path>.rb` sets up Zeitwerk and defines the top-level module.
 - **Version.** A project that releases keeps its version in the `VERSION` constant in `lib/<require_path>/version.rb`, which release-please bumps.
-- **Tests.** `test/` mirrors `lib/`, and fixtures go in `test/fixtures/<topic>/`.
+- **Tests.** `test/` mirrors `lib/`; fixtures go in `test/fixtures/<topic>/` and shared test helpers in `test/support/`.
 - **Signatures.** Create `sig/generated/`, `sig/manual/` and `sig/_private/`, each with a `.keep` until it has files.
 
 ### TypeScript layout
