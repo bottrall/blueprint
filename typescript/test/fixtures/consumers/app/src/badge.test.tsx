@@ -10,5 +10,6 @@ describe("Badge", () => {
     const { getByRole } = render(<Badge active />);
     expect(getByRole("list").getAttribute("id")).toBe("x");
     expect(getByRole("list")).toBeDefined();
+    expect(getByRole("list")).toMatchSnapshot();
   });
 });

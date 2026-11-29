@@ -4,6 +4,8 @@
 module RuboCop::Cop::Bottrall
 end
 
+require_relative 'bottrall/ambient_state'
+require_relative 'bottrall/data_define'
 require_relative 'bottrall/multiple_assertions'
 require_relative 'bottrall/no_argument_mutation'
 require_relative 'bottrall/no_inheritance'

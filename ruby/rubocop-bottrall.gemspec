@@ -10,7 +10,7 @@ Gem::Specification.new do |spec|
 
   spec.summary = 'The shared RuboCop style and custom cops for bottrall projects.'
   spec.description = 'A RuboCop plugin bundling a shared style (config/base.yml), an rbs-inline layer ' \
-                     '(config/rbs-inline.yml), and the cops of the Bottrall/ department.'
+                     '(config/rbs-inline.yml), and the custom Bottrall/ cops.'
   spec.homepage = 'https://github.com/bottrall/blueprint/tree/main/ruby#readme'
   spec.license = 'MIT'
   # Every Ruby that isn't end-of-life.

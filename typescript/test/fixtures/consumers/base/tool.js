@@ -2,3 +2,5 @@
 export const RETRY_LIMIT = 3;
 
 export class Tool extends Map {}
+
+export const startedAt = Date.now();
