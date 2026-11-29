@@ -10,6 +10,7 @@ import noTypeCasts from "./rules/no-type-casts.js";
 import noUnlintableClasses from "./rules/no-unlintable-classes.js";
 import requireColocatedTest from "./rules/require-colocated-test.js";
 import requireDisableDescription from "./rules/require-disable-description.js";
+import testOrder from "./rules/test-order.js";
 
 // A rule's lint id is `<meta.name>/<key>` — e.g. `bottrall/no-explicit-return-types`.
 export default {
@@ -27,5 +28,6 @@ export default {
     "no-unlintable-classes": noUnlintableClasses,
     "require-colocated-test": requireColocatedTest,
     "require-disable-description": requireDisableDescription,
+    "test-order": testOrder,
   },
 };

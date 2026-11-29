@@ -50,6 +50,10 @@
     {
       "files": ["require-disable-description/**"],
       "rules": { "bottrall/require-disable-description": "error" }
+    },
+    {
+      "files": ["test-order/**"],
+      "rules": { "bottrall/test-order": "error" }
     }
   ]
 }

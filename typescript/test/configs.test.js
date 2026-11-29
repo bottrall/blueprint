@@ -80,6 +80,10 @@ describe("oxlint/base.json, extended by a plain consumer", () => {
     );
   });
 
+  it("orders a unit test's describes by its source's exports", () => {
+    assert.ok(rulesIn(diagnostics, "typed.test.ts").has("bottrall(test-order)"));
+  });
+
   it("reports unused disable directives", () => {
     assert.ok(
       diagnostics.some(
