@@ -1,0 +1,79 @@
+# Generated from lib/rubocop/cop/bottrall/data_define.rb with RBS::Inline
+
+# rbs-inline and Steep type exactly one `Data.define` shape, so anything else
+# (including `Struct`) is flagged.
+class RuboCop::Cop::Bottrall::DataDefine < RuboCop::Cop::Base
+  PLAIN_CLASS: ::String
+
+  PLACEMENT_MSG: String
+
+  RECEIVER_MSG: ::String
+
+  MEMBER_MSG: String
+
+  ANNOTATION_MSG: String
+
+  BLOCK_MSG: String
+
+  BEHAVIOUR_MSG: String
+
+  STRUCT_MSG: String
+
+  BEHAVIOUR_METHODS: Set[Symbol]
+
+  RESTRICT_ON_SEND: Array[Symbol]
+
+  ANNOTATION: ::Regexp
+
+  @records: Array[String]
+
+  # @rbs return: void
+  def on_new_investigation: () -> void
+
+  # @rbs node: RuboCop::AST::SendNode
+  # @rbs return: void
+  def on_send: (RuboCop::AST::SendNode node) -> void
+
+  # @rbs node: RuboCop::AST::ClassNode
+  # @rbs return: void
+  def on_class: (RuboCop::AST::ClassNode node) -> void
+
+  private
+
+  # @rbs ast: RuboCop::AST::Node
+  # @rbs return: Array[String]
+  def record_names: (RuboCop::AST::Node ast) -> Array[String]
+
+  # @rbs node: RuboCop::AST::SendNode
+  # @rbs receiver: RuboCop::AST::ConstNode
+  # @rbs return: void
+  def check_data_define: (RuboCop::AST::SendNode node, RuboCop::AST::ConstNode receiver) -> void
+
+  # @rbs assignment: RuboCop::AST::CasgnNode?
+  # @rbs return: bool?
+  def owner_body_constant?: (RuboCop::AST::CasgnNode? assignment) -> bool?
+
+  # rbs-inline isn't run over tests, so only `lib/` needs the member types.
+  # @rbs return: bool
+  def lib_file?: () -> bool
+
+  # @rbs member: RuboCop::AST::Node
+  # @rbs arguments: Array[RuboCop::AST::Node]
+  # @rbs statement: RuboCop::AST::Node
+  # @rbs return: bool?
+  def annotated?: (RuboCop::AST::Node member, Array[RuboCop::AST::Node] arguments, RuboCop::AST::Node statement) -> bool?
+
+  # @rbs node: RuboCop::AST::Node
+  # @rbs return: Array[String?]
+  def module_nesting: (RuboCop::AST::Node node) -> Array[String?]
+
+  # @rbs const: RuboCop::AST::ConstNode
+  # @rbs scopes: Array[String?]
+  # @rbs return: Array[String]
+  def lookups: (RuboCop::AST::ConstNode const, Array[String?] scopes) -> Array[String]
+
+  # @rbs scope: String?
+  # @rbs const: RuboCop::AST::ConstNode | RuboCop::AST::CasgnNode
+  # @rbs return: String
+  def qualify: (String? scope, RuboCop::AST::ConstNode | RuboCop::AST::CasgnNode const) -> String
+end

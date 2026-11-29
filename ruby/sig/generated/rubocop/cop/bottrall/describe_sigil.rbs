@@ -1,0 +1,24 @@
+# Generated from lib/rubocop/cop/bottrall/describe_sigil.rb with RBS::Inline
+
+class RuboCop::Cop::Bottrall::DescribeSigil < RuboCop::Cop::Base
+  MSG: ::String
+
+  # @rbs return: void
+  def on_new_investigation: () -> void
+
+  # @rbs return: String
+  def external_dependency_checksum: () -> String
+
+  private
+
+  # @rbs ast: RuboCop::AST::Node
+  # @rbs names: Array[String]
+  # @rbs return: Array[[RuboCop::AST::BlockNode, String, String]]
+  def misnamed: (RuboCop::AST::Node ast, Array[String] names) -> Array[[ RuboCop::AST::BlockNode, String, String ]]
+
+  # @rbs name: String
+  # @rbs defined: String
+  # @rbs source: String
+  # @rbs return: String
+  def message: (String name, String defined, String source) -> String
+end

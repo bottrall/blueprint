@@ -1,0 +1,9 @@
+class RuboCop::Cop::Bottrall::EnumeratorShapes
+  def indexed_enumerator: (RuboCop::AST::Node node) { (RuboCop::AST::SendNode enumerator, RuboCop::AST::SendNode each) -> void } -> void
+
+  def compacted_single?: (RuboCop::AST::Node node) -> true?
+
+  def spliced_arrays?: (RuboCop::AST::Node node) -> true?
+
+  def literal_value?: (RuboCop::AST::Node node) -> true?
+end

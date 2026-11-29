@@ -1,0 +1,22 @@
+# Generated from lib/rubocop/cop/bottrall/no_history_comments.rb with RBS::Inline
+
+# A comment says what is true now: history, deferred work and tool versions go
+# stale while the code around them stays the same.
+class RuboCop::Cop::Bottrall::NoHistoryComments < RuboCop::Cop::Base
+  MSG: String
+
+  HISTORY: ::Regexp
+
+  TOOL_VERSION: ::Regexp
+
+  CODE_SPAN: ::Regexp
+
+  # @rbs return: void
+  def on_new_investigation: () -> void
+
+  private
+
+  # @rbs prose: String
+  # @rbs return: bool
+  def stale?: (String prose) -> bool
+end

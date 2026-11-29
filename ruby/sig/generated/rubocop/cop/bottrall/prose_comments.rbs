@@ -1,0 +1,30 @@
+# Generated from lib/rubocop/cop/bottrall/prose_comments.rb with RBS::Inline
+
+# Picks out the prose comments the comment cops judge: a comment a tool reads
+# isn't prose.
+module RuboCop::Cop::Bottrall::ProseComments
+  REFACTOR_HINT: ::String
+
+  ANNOTATION: ::Regexp
+
+  SHEBANG_OR_DIRECTIVE: ::Regexp
+
+  BLANK: ::Regexp
+
+  INDENTED: ::Regexp
+
+  # @rbs comments: Array[Parser::Source::Comment]
+  # @rbs return: Array[Parser::Source::Comment]
+  def of: (Array[Parser::Source::Comment] comments) -> Array[Parser::Source::Comment]
+
+  private
+
+  # @rbs above: Parser::Source::Comment
+  # @rbs below: Parser::Source::Comment
+  # @rbs return: bool
+  def continues?: (Parser::Source::Comment above, Parser::Source::Comment below) -> bool
+
+  # @rbs text: String
+  # @rbs return: bool
+  def prose?: (String text) -> bool
+end

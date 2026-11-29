@@ -1,0 +1,37 @@
+# Generated from lib/rubocop/cop/bottrall/test_mapping.rb with RBS::Inline
+
+module RuboCop::Cop::Bottrall::TestMapping
+  extend RuboCop::AST::NodePattern::Macros
+
+  # @rbs root: String
+  # @rbs return: Array[String]
+  def test_files: (String root) -> Array[String]
+
+  # The Ruby starter's test/support/test_order.rb maps a test to its source the same way: keep the two in step.
+  # @rbs test: String
+  # @rbs return: String?
+  def source_path: (String test) -> String?
+
+  # @rbs source: String
+  # @rbs return: String?
+  def test_path: (String source) -> String?
+
+  # @rbs source: String
+  # @rbs config: RuboCop::Config
+  # @rbs return: Array[String]
+  def method_names: (String source, RuboCop::Config config) -> Array[String]
+
+  # @rbs ast: RuboCop::AST::Node
+  # @rbs return: Array[[RuboCop::AST::BlockNode, String]]
+  def describes: (RuboCop::AST::Node ast) -> Array[[ RuboCop::AST::BlockNode, String ]]
+
+  # @rbs config: RuboCop::Config
+  # @rbs return: String
+  def method_names_checksum: (RuboCop::Config config) -> String
+
+  private
+
+  # @rbs node: RuboCop::AST::DefNode
+  # @rbs return: String
+  def method_name: (RuboCop::AST::DefNode node) -> String
+end

@@ -84,12 +84,14 @@ Bottrall/NoMocking:
 
 | Command | What it does |
 |---|---|
-| `bin/setup` | Install dependencies |
+| `bin/setup` | Install dependencies and the gems' RBS signatures |
 | `bin/test [paths] [minitest flags]` | Run the tests |
-| `bin/lint [--fix] [paths]` | Lint the gem with its own plugin and `config/base.yml`, then lint `templates/ruby`, its placeholders filled, with this gem; `--fix` and `paths` apply to the gem only |
+| `bin/lint [--fix] [paths]` | Lint the gem with its own plugin, `config/base.yml` and `config/rbs-inline.yml`, then lint `templates/ruby`, its placeholders filled, with this gem; `--fix` and `paths` apply to the gem only |
+| `bin/typecheck` | Check `sig/` and the RBS collection are current, lint `sig/`, then type-check `lib/` with Steep |
+| `bin/generate` | Regenerate `sig/generated` from the rbs-inline annotations in `lib/` |
 | `bin/build` | Build the gem into `pkg/`, install it into an empty `GEM_HOME`, and check it loads |
-| `bin/check` | `bin/lint --fix`, then `bin/test` |
-| `bin/ci` | Exactly what CI runs: tests, lint, build |
+| `bin/check` | `bin/lint --fix`, then `bin/typecheck`, then `bin/test` |
+| `bin/ci` | Exactly what CI runs: tests, lint, typecheck, build |
 
 ## Contributing
 

@@ -1,0 +1,37 @@
+# Generated from lib/rubocop/cop/bottrall/ambient_state.rb with RBS::Inline
+
+class RuboCop::Cop::Bottrall::AmbientState < RuboCop::Cop::Base
+  MSG: ::String
+
+  RESTRICT_ON_SEND: Array[Symbol]
+
+  # Set per frame or per thread, so there is nothing process-wide to inject.
+  FRAME_LOCAL: Array[Symbol]
+
+  # @rbs node: RuboCop::AST::SendNode
+  # @rbs return: void
+  def on_send: (RuboCop::AST::SendNode node) -> void
+
+  # @rbs node: RuboCop::AST::ConstNode
+  # @rbs return: void
+  def on_const: (RuboCop::AST::ConstNode node) -> void
+
+  # @rbs node: RuboCop::AST::VarNode | RuboCop::AST::AsgnNode
+  # @rbs return: void
+  def on_gvar: (RuboCop::AST::VarNode | RuboCop::AST::AsgnNode node) -> void
+
+  # @dynamic on_gvasgn
+  alias on_gvasgn on_gvar
+
+  private
+
+  # @rbs node: RuboCop::AST::Node
+  # @rbs return: void
+  def check: (RuboCop::AST::Node node) -> void
+
+  # A default value sits in an `optarg` or `kwoptarg` inside the method's
+  # arguments, so it's reached before the method itself.
+  # @rbs node: RuboCop::AST::Node
+  # @rbs return: bool?
+  def in_method_body?: (RuboCop::AST::Node node) -> bool?
+end

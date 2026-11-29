@@ -1,0 +1,33 @@
+# The signatures the gem ships can't name a stub in sig/_private, which a
+# project that installs the gem doesn't load, so these stand in for the RuboCop
+# types the cops use that the collection has no signatures for.
+module RuboCop::Cop::Bottrall
+  # What the cops read of RuboCop::Cop::VariableForce's scopes and variables.
+  interface _Scope
+    def variables: () -> Hash[Symbol, _Variable]
+  end
+
+  interface _Variable
+    def name: () -> Symbol
+
+    def declaration_node: () -> RuboCop::AST::Node
+
+    def assignments: () -> Array[_Assignment]
+
+    def references: () -> Array[_Reference]
+
+    def method_argument?: () -> bool
+  end
+
+  interface _Assignment
+    def references: () -> Array[RuboCop::AST::Node]
+  end
+
+  interface _Reference
+    def node: () -> RuboCop::AST::Node
+  end
+end
+
+# The collection names it RuboCop::AutoCorrector.
+module RuboCop::Cop::AutoCorrector
+end

@@ -1,0 +1,7 @@
+class RuboCop::Cop::Bottrall::DataDefine
+  def data_define_receiver: (RuboCop::AST::Node? node) -> RuboCop::AST::ConstNode?
+
+  def struct_new?: (RuboCop::AST::Node node) -> true?
+
+  def behaviour_receiver: (RuboCop::AST::Node node) -> RuboCop::AST::ConstNode?
+end

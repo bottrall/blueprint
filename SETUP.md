@@ -21,7 +21,7 @@ How to set up a bottrall project, or bring an existing one in line: the technolo
 - **Zeitwerk** for loading. A file's path matches its constant's name, and nothing in `lib/` is `require`d.
 - **Minitest**, with the spec DSL (`describe` / `it`), and **SimpleCov** gating branch coverage at 100% on a whole test run (set up in the starter [`test/support/coverage.rb`](templates/ruby/test/support/coverage.rb)). `bin/ci` also prints a report of tests out of order inside a `describe` ([`test/support/test_order.rb`](templates/ruby/test/support/test_order.rb)), without failing.
 - **RuboCop** through [`rubocop-bottrall`](ruby/README.md), the shared style plus the `Bottrall/` cops.
-- **Steep** with every diagnostic as an error, over **rbs-inline** annotations (`--opt-out`, so every file is annotated). Signatures live in `sig/generated` (written by `bin/generate`), `sig/manual` (hand-written, mirroring `lib/`) and `sig/_private` (stubs for other gems' gaps, never shipped).
+- **Steep** with every diagnostic as an error, over **rbs-inline** annotations (`--opt-out`, so every file is annotated). Signatures live in `sig/generated` (written by `bin/generate`), `sig/manual` (hand-written, mirroring `lib/`, and declaring any other gem's type a shipped signature names) and `sig/_private` (stubs for other gems' gaps: shipped in the gem, but RBS skips `_` directories, so they never reach a project that installs it).
 - **gem_rbs_collection**, pinned to one revision in `rbs_collection.yaml`, for other gems' signatures.
 - **Guard** to regenerate signatures on save (`bin/generate --watch`).
 - **Rake** for the tasks behind `bin/`.

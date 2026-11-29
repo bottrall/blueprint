@@ -1,0 +1,57 @@
+# Generated from lib/rubocop/cop/bottrall/multiple_assertions.rb with RBS::Inline
+
+# A test makes at most `Max` assertions (default 1), so a failure names exactly
+# one broken behaviour. Minitest/MultipleAssertions only looks inside a class
+# whose name ends in `Test`, so it never sees a spec written as a top-level
+# `describe`; this cop checks every `it`, `test` and `specify` block wherever it
+# is, plus `def test_*` methods. It counts `assert*`, `refute*` and `flunk`
+# calls and `must_*` / `wont_*` expectations; in an `if` or `case` only the
+# branch with the most assertions counts, as in Minitest/MultipleAssertions.
+class RuboCop::Cop::Bottrall::MultipleAssertions < RuboCop::Cop::Base
+  MSG: ::String
+
+  TEST_BLOCKS: Array[Symbol]
+
+  ASSERTION: ::Regexp
+
+  EXPECTATION: ::Regexp
+
+  # @rbs node: RuboCop::AST::BlockNode
+  # @rbs return: void
+  def on_block: (RuboCop::AST::BlockNode node) -> void
+
+  # @dynamic on_numblock
+  alias on_numblock on_block
+
+  # @dynamic on_itblock
+  alias on_itblock on_block
+
+  # @rbs node: RuboCop::AST::DefNode
+  # @rbs return: void
+  def on_def: (RuboCop::AST::DefNode node) -> void
+
+  private
+
+  # @rbs node: RuboCop::AST::BlockNode | RuboCop::AST::DefNode
+  # @rbs return: void
+  def check: (RuboCop::AST::BlockNode | RuboCop::AST::DefNode node) -> void
+
+  # @rbs return: Integer
+  def max: () -> Integer
+
+  # @rbs node: RuboCop::AST::BlockNode
+  # @rbs return: bool
+  def test_block?: (RuboCop::AST::BlockNode node) -> bool
+
+  # @rbs node: RuboCop::AST::Node?
+  # @rbs return: Integer
+  def count: (RuboCop::AST::Node? node) -> Integer
+
+  # @rbs branches: Array[RuboCop::AST::Node?]
+  # @rbs return: Integer
+  def most: (Array[RuboCop::AST::Node?] branches) -> Integer
+
+  # @rbs node: RuboCop::AST::Node
+  # @rbs return: Integer
+  def own: (RuboCop::AST::Node node) -> Integer
+end

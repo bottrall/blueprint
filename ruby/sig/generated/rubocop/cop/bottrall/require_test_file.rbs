@@ -1,0 +1,24 @@
+# Generated from lib/rubocop/cop/bottrall/require_test_file.rb with RBS::Inline
+
+class RuboCop::Cop::Bottrall::RequireTestFile < RuboCop::Cop::Base
+  include RuboCop::Cop::RangeHelp
+
+  MSG: ::String
+
+  # @rbs return: void
+  def on_new_investigation: () -> void
+
+  # @rbs return: String
+  def external_dependency_checksum: () -> String
+
+  private
+
+  # Relative to the project, so a checkout that sits inside a test/ directory is still checked.
+  # @rbs file: String
+  # @rbs return: bool
+  def fixture?: (String file) -> bool
+
+  # @rbs ast: RuboCop::AST::Node
+  # @rbs return: bool
+  def defines_method?: (RuboCop::AST::Node ast) -> bool
+end

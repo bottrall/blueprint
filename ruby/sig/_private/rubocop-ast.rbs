@@ -1,0 +1,51 @@
+module RuboCop
+  module AST
+    class ProcessedSource
+      def self.from_file: (String path, Float ruby_version, ?parser_engine: Symbol) -> ProcessedSource
+
+      def file_path: () -> String
+
+      def comment_at_line: (Integer line) -> Parser::Source::Comment?
+
+      def contains_comment?: (Parser::Source::Range source_range) -> bool
+    end
+
+    # A search for one node type yields only that type's node class.
+    module Descendence
+      def each_node: (:casgn) -> ::Enumerator[CasgnNode, self]
+                   | (:block) -> ::Enumerator[BlockNode, self]
+                   | (:def, :defs) -> ::Enumerator[DefNode, self]
+                   | ...
+
+      def each_descendant: (:lvasgn) -> ::Enumerator[AsgnNode, self]
+                         | (:def, :defs) -> ::Enumerator[DefNode, self]
+                         | ...
+    end
+
+    class Node
+      def any_def_type?: () -> bool
+
+      def each_ancestor: (:class, :module) -> ::Enumerator[ClassNode | ModuleNode, self]
+                       | ...
+    end
+
+    class ClassNode
+      def identifier: () -> ConstNode
+                    | ...
+    end
+
+    class ModuleNode
+      def identifier: () -> ConstNode
+                    | ...
+    end
+
+    # A constant or constant assignment always has a name.
+    class ConstNode
+      def const_name: () -> String
+    end
+
+    class CasgnNode
+      def const_name: () -> String
+    end
+  end
+end
