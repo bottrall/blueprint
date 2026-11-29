@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run exactly what CI runs, with no fixes: tests, lint, build.
+# Run exactly what CI runs, with no fixes: tests, lint, typecheck, build.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

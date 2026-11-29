@@ -1,0 +1,41 @@
+# Generated from lib/rubocop/cop/bottrall/no_mocking.rb with RBS::Inline
+
+# Flags `stub`, `Minitest::Mock`, and, for code under one of the
+# `OwnedNamespaces`, methods patched in with `define_singleton_method` or
+# `define_method` (directly, through `singleton_class`, or via `send`).
+class RuboCop::Cop::Bottrall::NoMocking < RuboCop::Cop::Base
+  MSG: ::String
+
+  # @rbs node: RuboCop::AST::ConstNode
+  # @rbs return: void
+  def on_const: (RuboCop::AST::ConstNode node) -> void
+
+  # @rbs node: RuboCop::AST::SendNode
+  # @rbs return: void
+  def on_send: (RuboCop::AST::SendNode node) -> void
+
+  private
+
+  @owned_namespaces: Array[String]?
+
+  # @rbs return: Array[String]
+  def owned_namespaces: () -> Array[String]
+
+  # @rbs node: RuboCop::AST::SendNode
+  # @rbs return: bool
+  def patches_owned_code?: (RuboCop::AST::SendNode node) -> bool
+
+  # @rbs receiver: RuboCop::AST::Node
+  # @rbs node: RuboCop::AST::SendNode
+  # @rbs return: bool
+  def owned?: (RuboCop::AST::Node receiver, RuboCop::AST::SendNode node) -> bool
+
+  # @rbs node: RuboCop::AST::ConstNode
+  # @rbs return: bool
+  def owned_constant?: (RuboCop::AST::ConstNode node) -> bool
+
+  # @rbs receiver: RuboCop::AST::Node
+  # @rbs node: RuboCop::AST::SendNode
+  # @rbs return: bool
+  def built_from_owned_constant?: (RuboCop::AST::Node receiver, RuboCop::AST::SendNode node) -> bool
+end

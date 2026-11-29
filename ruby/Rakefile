@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'fileutils'
 require 'rake/testtask'
 require 'rubocop/rake_task'
 require 'rbconfig'
@@ -38,8 +39,8 @@ end
 desc 'Lint the gem, then the Ruby starter'
 task lint: %i[lint_gem lint_starter]
 
-desc 'Nothing to set up beyond bundle install'
-task :setup
+# The typecheck tasks are the Ruby starter's, so the gem checks its signatures the way a starter repo does.
+import "#{__dir__}/../templates/ruby/rakelib/typecheck.rake"
 
 desc 'Build the gem into pkg/, then install it into an empty GEM_HOME and check it loads'
 task :build do
@@ -71,6 +72,6 @@ task :build do
 end
 
 desc 'Run everything CI runs'
-task ci: %i[test lint build]
+task ci: %i[test lint typecheck build]
 
 task default: :ci

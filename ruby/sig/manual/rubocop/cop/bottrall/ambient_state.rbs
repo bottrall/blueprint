@@ -1,0 +1,5 @@
+class RuboCop::Cop::Bottrall::AmbientState
+  def clock?: (RuboCop::AST::Node node) -> true?
+
+  def process_constant?: (RuboCop::AST::Node node) -> true?
+end

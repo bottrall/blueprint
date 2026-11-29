@@ -1,0 +1,7 @@
+module RuboCop::Cop::Bottrall::TestMapping
+  extend RuboCop::Cop::Bottrall::TestMapping
+
+  def described_name: (RuboCop::AST::Node node) -> String?
+
+  def extends_self?: (RuboCop::AST::Node? node) -> true?
+end

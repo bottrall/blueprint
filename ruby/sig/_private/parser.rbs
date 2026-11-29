@@ -1,0 +1,7 @@
+module Parser
+  module Source
+    class Map::Variable < Map
+      attr_reader name: Range
+    end
+  end
+end

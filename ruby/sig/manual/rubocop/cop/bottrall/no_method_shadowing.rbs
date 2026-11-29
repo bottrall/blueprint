@@ -1,0 +1,3 @@
+class RuboCop::Cop::Bottrall::NoMethodShadowing
+  def class_constructor_block?: (RuboCop::AST::Node node) -> true?
+end

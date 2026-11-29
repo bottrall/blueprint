@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Fix what lint can, then run the tests (this gem has no typecheck yet).
+# Fix what lint can, then type-check and run the tests.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 bin/lint --fix
+bin/typecheck
 bin/test

@@ -1,0 +1,5 @@
+class RuboCop::Cop::Bottrall::NoMocking
+  def singleton_patch: (RuboCop::AST::Node node) -> RuboCop::AST::Node?
+
+  def class_patch: (RuboCop::AST::Node node) -> RuboCop::AST::ConstNode?
+end

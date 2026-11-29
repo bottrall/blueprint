@@ -22,20 +22,32 @@ class RuboCop::Cop::Bottrall::NoMocking < RuboCop::Cop::Base
     }
   PATTERN
 
+  # @rbs node: RuboCop::AST::ConstNode
+  # @rbs return: void
   def on_const(node)
     add_offense(node) if node.const_name.delete_prefix('::') == 'Minitest::Mock'
   end
 
+  # @rbs node: RuboCop::AST::SendNode
+  # @rbs return: void
   def on_send(node)
     add_offense(node) if node.method?(:stub) || patches_owned_code?(node)
   end
 
   private
 
+  # @rbs @owned_namespaces: Array[String]?
+
+  # @rbs return: Array[String]
   def owned_namespaces
-    @owned_namespaces ||= Array(cop_config['OwnedNamespaces']).map { |namespace| namespace.delete_prefix('::') }
+    @owned_namespaces ||= begin
+      namespaces = cop_config['OwnedNamespaces'] #: Array[String]?
+      Array(namespaces).map { |namespace| namespace.delete_prefix('::') }
+    end
   end
 
+  # @rbs node: RuboCop::AST::SendNode
+  # @rbs return: bool
   def patches_owned_code?(node)
     return false if owned_namespaces.empty?
 
@@ -43,28 +55,36 @@ class RuboCop::Cop::Bottrall::NoMocking < RuboCop::Cop::Base
     receiver ? owned?(receiver, node) : false
   end
 
+  # @rbs receiver: RuboCop::AST::Node
+  # @rbs node: RuboCop::AST::SendNode
+  # @rbs return: bool
   def owned?(receiver, node)
-    case receiver.type
-    when :const then owned_constant?(receiver)
-    when :lvar then built_from_owned_constant?(receiver, node)
-    else false
-    end
+    return owned_constant?(receiver) if receiver.is_a?(RuboCop::AST::ConstNode)
+
+    receiver.lvar_type? && built_from_owned_constant?(receiver, node)
   end
 
+  # @rbs node: RuboCop::AST::ConstNode
+  # @rbs return: bool
   def owned_constant?(node)
     name = node.const_name.delete_prefix('::')
     owned_namespaces.any? { |namespace| name == namespace || name.start_with?("#{namespace}::") }
   end
 
+  # @rbs receiver: RuboCop::AST::Node
+  # @rbs node: RuboCop::AST::SendNode
+  # @rbs return: bool
   def built_from_owned_constant?(receiver, node)
-    patch = node.parent&.any_block_type? && node.parent.send_node.equal?(node) ? node.parent : node
+    parent = node.parent
+    patch = parent.is_a?(RuboCop::AST::BlockNode) && parent.send_node.equal?(node) ? parent : node
     # Only a local built in the patch's own scope has a type the cop can see:
     # a block parameter or a helper's return value could be anything.
-    scope = patch.each_ancestor(:any_block, :any_def).first || processed_source.ast
+    scope = patch.each_ancestor(:any_block, :any_def).first || patch.ancestors.fetch(-1)
     scope.each_descendant(:lvasgn).any? do |assignment|
       value = assignment.expression
+      constant = value.receiver if value&.send_type?
       assignment.name == receiver.children.first &&
-        value&.send_type? && value.receiver&.const_type? && owned_constant?(value.receiver)
+        constant.is_a?(RuboCop::AST::ConstNode) && owned_constant?(constant)
     end
   end
 end
