@@ -1,11 +1,49 @@
 # Defaults for the Bottrall/ cops, loaded by RuboCop::Bottrall::Plugin.
 
+Bottrall/AmbientState:
+  Description: >-
+    Process-wide state (the clock, ENV, ObjectSpace, global variables) is a
+    collaborator: read it at the entry point and pass it in.
+  Enabled: true
+  VersionAdded: '0.3'
+  Include:
+    - '**/lib/**/*'
+  # Globs for the files that read process-wide state and pass it in, such as
+  # a CLI's entry module.
+  EntryPoints: []
+
 Bottrall/DataDefine:
   Description: >-
     `Data.define` only in the shape rbs-inline and Steep type: assigned to a
     bare constant in its owner's body, symbol members (each with a trailing
     `#: Type` in `lib/`), no block, and no behaviour added later. Never
     `Struct`.
+  Enabled: true
+  VersionAdded: '0.3'
+
+Bottrall/DescribeSigil:
+  Description: >-
+    A test file's `describe '.method'` names a method its source in `lib/`
+    defines on the class or module itself, and `describe '#method'` an
+    instance method.
+  Enabled: true
+  VersionAdded: '0.3'
+  Include:
+    - '**/test/**/*_test.rb'
+
+Bottrall/EnumeratorShapes:
+  Description: >-
+    Map with an index through `map.with_index`, join arrays with `+` rather
+    than splatting them into a literal, and build a one-element array with a
+    conditional rather than `compact`.
+  Enabled: true
+  VersionAdded: '0.3'
+
+Bottrall/HeaderComment:
+  Description: >-
+    No prose comment directly above a method, or its `@rbs` block, when the
+    method body has more than three lines: put the why at the line it
+    explains.
   Enabled: true
   VersionAdded: '0.3'
 
@@ -26,6 +64,13 @@ Bottrall/NoArgumentMutation:
   Enabled: true
   VersionAdded: '0.3'
 
+Bottrall/NoHistoryComments:
+  Description: >-
+    No history, deferred work or tool versions in a comment: "previously",
+    "no longer", "used to", "for now", "yet", TODO, FIXME or "Steep 2.1".
+  Enabled: true
+  VersionAdded: '0.3'
+
 Bottrall/NoInheritance:
   Description: >-
     Compose instead of inheriting: a superclass is allowed only when it's an
@@ -35,6 +80,13 @@ Bottrall/NoInheritance:
   # Framework-mandated parents, as fully qualified constant names
   # (e.g. `ApplicationRecord`, `RuboCop::Cop::Base`).
   AllowedParents: []
+
+Bottrall/NoMethodShadowing:
+  Description: >-
+    Don't name a local variable, method argument or block parameter after a
+    method defined in the enclosing class or module.
+  Enabled: true
+  VersionAdded: '0.3'
 
 Bottrall/NoMocking:
   Description: >-
@@ -49,6 +101,15 @@ Bottrall/NoMocking:
   # methods patched in with define_singleton_method / define_method. With
   # none listed, only `stub` and `Minitest::Mock` are flagged.
   OwnedNamespaces: []
+
+Bottrall/NoTestComments:
+  Description: >-
+    No prose comments in a test file: the test's name or an assertion message
+    carries it.
+  Enabled: true
+  VersionAdded: '0.3'
+  Include:
+    - '**/*_test.rb'
 
 Bottrall/RbsInlineForm:
   Description: >-
@@ -66,7 +127,26 @@ Bottrall/RbsInlineForm:
 
 Bottrall/RequireDisableReason:
   Description: >-
-    Every `rubocop:disable` / `rubocop:todo` directive carries a reason
-    after ` -- `.
+    Every `rubocop:disable` / `rubocop:todo` directive, and every SimpleCov
+    coverage exclusion (`simplecov:disable`, an opening `:nocov:`), carries a
+    reason after ` -- `.
   Enabled: true
   VersionAdded: '0.1'
+
+Bottrall/RequireTestFile:
+  Description: >-
+    A file in `lib/` that defines a method has a test file at the matching
+    path under the `test/` beside it.
+  Enabled: true
+  VersionAdded: '0.3'
+  Include:
+    - '**/lib/**/*.rb'
+
+Bottrall/TestOrder:
+  Description: >-
+    A test file's `describe '#method'` / `describe '.method'` blocks follow
+    the order its source in `lib/` defines those methods in.
+  Enabled: true
+  VersionAdded: '0.3'
+  Include:
+    - '**/test/**/*_test.rb'

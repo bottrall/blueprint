@@ -15,7 +15,6 @@ function toDiagnostic(diagnostic) {
   };
 }
 
-// Run the real oxlint CLI from `cwd` with an explicit config, returning one entry per diagnostic.
 export function runOxlint({ cwd, config, targets }) {
   const result = spawnSync(oxlintBin, ["--format", "json", "--config", config, ...targets], {
     cwd,

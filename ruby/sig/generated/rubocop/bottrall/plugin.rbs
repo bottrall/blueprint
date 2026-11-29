@@ -1,0 +1,15 @@
+# Generated from lib/rubocop/bottrall/plugin.rb with RBS::Inline
+
+# Registers the cops' defaults (config/default.yml) with RuboCop's plugin
+# system, so `plugins: [rubocop-bottrall]` is all a project needs to load them.
+class RuboCop::Bottrall::Plugin < LintRoller::Plugin
+  # @rbs return: LintRoller::About
+  def about: () -> LintRoller::About
+
+  # @rbs context: LintRoller::Context
+  # @rbs return: bool
+  def supported?: (LintRoller::Context context) -> bool
+
+  # @rbs (LintRoller::Context _context) -> LintRoller::Rules
+  def rules: (LintRoller::Context _context) -> LintRoller::Rules
+end

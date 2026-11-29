@@ -35,11 +35,26 @@ describe("oxlint/base.json, extended by a plain consumer", () => {
 
   it("applies the universal bottrall rules", () => {
     assert.deepEqual(
-      ["no-inheritance", "no-screaming-case", "require-disable-description"]
+      [
+        "ambient-state",
+        "header-comment",
+        "no-history-comments",
+        "no-inheritance",
+        "no-screaming-case",
+        "require-disable-description",
+      ]
         .map((rule) => `bottrall(${rule})`)
         .filter((rule) => !rulesIn(diagnostics, "tool.js").has(rule)),
       [],
     );
+  });
+
+  it("applies no-test-comments to test files", () => {
+    assert.ok(rulesIn(diagnostics, "tool.test.js").has("bottrall(no-test-comments)"));
+  });
+
+  it("keeps no-test-comments off other files", () => {
+    assert.equal(rulesIn(diagnostics, "tool.js").has("bottrall(no-test-comments)"), false);
   });
 
   it("accepts a type-only import beside a value import from the same module", () => {
@@ -63,6 +78,10 @@ describe("oxlint/base.json, extended by a plain consumer", () => {
       ].filter((rule) => !rulesIn(diagnostics, "typed.ts").has(rule)),
       [],
     );
+  });
+
+  it("orders a unit test's describes by its source's exports", () => {
+    assert.ok(rulesIn(diagnostics, "typed.test.ts").has("bottrall(test-order)"));
   });
 
   it("reports unused disable directives", () => {

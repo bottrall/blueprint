@@ -23,7 +23,9 @@ Gem::Specification.new do |spec|
   spec.metadata['rubygems_mfa_required'] = 'true'
   spec.metadata['default_lint_roller_plugin'] = 'RuboCop::Bottrall::Plugin'
 
-  spec.files = Dir['lib/**/*.rb', 'config/*.yml', 'README.md', 'CHANGELOG.md', 'LICENSE']
+  # sig/_private ships too: RBS skips `_`-prefixed directories when the gem's
+  # signatures are loaded as a library, so its stubs stay private.
+  spec.files = Dir['lib/**/*.rb', 'sig/**/*.rbs', 'config/*.yml', 'README.md', 'CHANGELOG.md', 'LICENSE']
   spec.require_paths = ['lib']
 
   spec.add_dependency 'lint_roller', '~> 1.1'

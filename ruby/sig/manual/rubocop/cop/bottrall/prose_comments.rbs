@@ -1,0 +1,3 @@
+module RuboCop::Cop::Bottrall::ProseComments
+  extend RuboCop::Cop::Bottrall::ProseComments
+end

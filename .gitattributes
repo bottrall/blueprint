@@ -1,3 +1,5 @@
-# Lockfiles are generated; collapsed in diffs and left out of language stats.
+# Lockfiles and the gem's signatures are generated; collapsed in diffs and left
+# out of language stats.
 **/Gemfile.lock linguist-generated=true
 **/pnpm-lock.yaml linguist-generated=true
+ruby/sig/generated/** linguist-generated=true

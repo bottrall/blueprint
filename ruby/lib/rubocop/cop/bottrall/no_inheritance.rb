@@ -10,27 +10,35 @@ class RuboCop::Cop::Bottrall::NoInheritance < RuboCop::Cop::Base
         'contracts as RBS interfaces. Only errors and the framework parents in AllowedParents may be ' \
         'superclasses; for a one-off framework parent, add a scoped disable with a reason.'
 
+  # @rbs node: RuboCop::AST::ClassNode
+  # @rbs return: void
   def on_class(node)
     parent = node.parent_class
     return unless parent
-    return if parent.const_type? && allowed?(parent.const_name.delete_prefix('::'))
+    return if parent.is_a?(RuboCop::AST::ConstNode) && allowed?(parent.const_name.delete_prefix('::'))
 
     add_offense(parent)
   end
 
   private
 
+  # @rbs name: String
+  # @rbs return: bool
   def allowed?(name)
     allowed_parents.include?(name) || name.end_with?('Error') || core_error?(name)
   end
 
+  # @rbs return: Array[String]
   def allowed_parents
-    Array(cop_config['AllowedParents']).map { |parent| parent.delete_prefix('::') }
+    parents = cop_config['AllowedParents'] #: Array[String]?
+    Array(parents).map { |parent| parent.delete_prefix('::') }
   end
 
-  # Only core classes, defined in C, resolve the same in every process: a
-  # gem's or the project's own error classes aren't loaded when the cop runs.
+  # @rbs name: String
+  # @rbs return: bool
   def core_error?(name)
+    # Only core classes, defined in C, resolve the same in every process: a
+    # gem's or the project's own error classes aren't loaded when the cop runs.
     return false unless Object.const_defined?(name) && Object.const_source_location(name) == []
 
     parent = Object.const_get(name)

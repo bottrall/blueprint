@@ -4,16 +4,17 @@ The single source of bottrall's project conventions: the `rubocop-bottrall` gem 
 
 ## Commands
 
-Everything runs through `bin/`, never a tool directly. Each package also has its own `bin/` with the same names, run from inside `ruby/` or `typescript/`.
+Everything runs through `bin/`, never a tool directly. Each package also has its own `bin/` with the same names, run from inside `ruby/` or `typescript/`; only `ruby/` has `bin/typecheck`, and `bin/generate` for the gem's signatures.
 
-| Script             | Does                                                                                |
-| ------------------ | ----------------------------------------------------------------------------------- |
-| `bin/setup`        | installs both packages' dependencies                                                |
-| `bin/test`         | runs both packages' tests, then the starter `bin/` script tests                     |
-| `bin/lint [--fix]` | checks lint and formatting in both packages; `--fix` fixes what it can              |
-| `bin/build`        | builds and verifies both packages                                                   |
-| `bin/check`        | fixes lint, then tests, in both packages: run it before calling a change done       |
-| `bin/ci`           | runs what CI runs, without fixing anything, plus shellcheck: run it before you push |
+| Script             | Does                                                                                                                                      |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `bin/setup`        | installs both packages' dependencies                                                                                                      |
+| `bin/test`         | runs both packages' tests, then the starter `bin/` script tests                                                                           |
+| `bin/lint [--fix]` | checks lint and formatting in both packages, then lints the Ruby starter with the in-repo cops; `--fix` fixes what it can in the packages |
+| `bin/typecheck`    | type-checks the gem                                                                                                                       |
+| `bin/build`        | builds and verifies both packages                                                                                                         |
+| `bin/check`        | fixes lint, type-checks the gem, then tests, in both packages: run it before calling a change done                                        |
+| `bin/ci`           | runs what CI runs, without fixing anything, plus shellcheck: run it before you push                                                       |
 
 ## Setting up or checking a project
 

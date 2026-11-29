@@ -1,0 +1,7 @@
+# Generated from lib/rubocop/bottrall/version.rb with RBS::Inline
+
+module RuboCop
+  module Bottrall
+    VERSION: ::String
+  end
+end

@@ -1,0 +1,29 @@
+# Generated from lib/rubocop/cop/bottrall/test_order.rb with RBS::Inline
+
+class RuboCop::Cop::Bottrall::TestOrder < RuboCop::Cop::Base
+  MSG: ::String
+
+  # @rbs return: void
+  def on_new_investigation: () -> void
+
+  # @rbs return: String
+  def external_dependency_checksum: () -> String
+
+  private
+
+  # @rbs ast: RuboCop::AST::Node
+  # @rbs ranks: Hash[String, Integer]
+  # @rbs return: Array[[RuboCop::AST::BlockNode, String]]
+  def method_describes: (RuboCop::AST::Node ast, Hash[String, Integer] ranks) -> Array[[ RuboCop::AST::BlockNode, String ]]
+
+  # @rbs describes: Array[[RuboCop::AST::BlockNode, String]]
+  # @rbs ranks: Hash[String, Integer]
+  # @rbs return: Array[[RuboCop::AST::BlockNode, String, String]]
+  def misplaced: (Array[[ RuboCop::AST::BlockNode, String ]] describes, Hash[String, Integer] ranks) -> Array[[ RuboCop::AST::BlockNode, String, String ]]
+
+  # @rbs name: String
+  # @rbs after: String
+  # @rbs source: String
+  # @rbs return: String
+  def message: (String name, String after, String source) -> String
+end

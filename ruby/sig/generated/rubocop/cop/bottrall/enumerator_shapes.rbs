@@ -1,0 +1,41 @@
+# Generated from lib/rubocop/cop/bottrall/enumerator_shapes.rb with RBS::Inline
+
+class RuboCop::Cop::Bottrall::EnumeratorShapes < RuboCop::Cop::Base
+  extend RuboCop::Cop::AutoCorrector
+
+  MSG_INDEXED_MAP: ::String
+
+  MSG_COMPACT: ::String
+
+  MSG_SPLATS: ::String
+
+  RESTRICT_ON_SEND: Array[Symbol]
+
+  # @rbs node: RuboCop::AST::SendNode
+  # @rbs return: void
+  def on_send: (RuboCop::AST::SendNode node) -> void
+
+  # @dynamic on_csend
+  alias on_csend on_send
+
+  # @rbs node: RuboCop::AST::ArrayNode
+  # @rbs return: void
+  def on_array: (RuboCop::AST::ArrayNode node) -> void
+
+  private
+
+  # @rbs map: RuboCop::AST::SendNode
+  # @rbs enumerator: RuboCop::AST::SendNode
+  # @rbs each: RuboCop::AST::SendNode
+  # @rbs return: void
+  def check_indexed_map: (RuboCop::AST::SendNode map, RuboCop::AST::SendNode enumerator, RuboCop::AST::SendNode each) -> void
+
+  # `Enumerator::Lazy#map` needs a block, so `lazy.map.with_index` raises.
+  # @rbs receiver: RuboCop::AST::Node?
+  # @rbs return: bool
+  def lazy?: (RuboCop::AST::Node? receiver) -> bool
+
+  # @rbs nodes: Array[RuboCop::AST::Node]
+  # @rbs return: String
+  def arguments: (Array[RuboCop::AST::Node] nodes) -> String
+end

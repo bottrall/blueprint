@@ -1,0 +1,45 @@
+module RuboCop
+  class Config
+    def path_relative_to_config: (String path) -> String
+
+    def base_dir_for_path_parameters: () -> String
+
+    def file_to_exclude?: (String file) -> bool
+
+    def target_ruby_version: () -> Float
+
+    def parser_engine: () -> Symbol
+  end
+
+  class MagicComment
+    def self.parse: (String comment) -> MagicComment
+
+    def valid?: () -> bool
+  end
+
+  # Its methods are module functions.
+  module PathUtil
+    def self.smart_path: (String path) -> String
+  end
+
+  module Cop
+    class Base
+      private
+
+      def file_name_matches_any?: (String file, String parameter, bool default_result) -> bool
+    end
+
+    class VariableForce
+    end
+  end
+end
+
+module Parser
+  module Source
+    # RuboCop adds its comment helpers to parser's comments, not to the
+    # RuboCop::AST::Comment the collection's signatures name.
+    class Comment
+      include RuboCop::Ext::Comment
+    end
+  end
+end

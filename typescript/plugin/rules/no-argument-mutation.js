@@ -14,8 +14,8 @@ const arrayMethods = new Set([
 const collectionMethods = new Set(["add", "clear", "delete", "set"]);
 const collectionTypes = new Set(["Map", "Set", "WeakMap", "WeakSet"]);
 
-// Without type information, a parameter is a Map or Set only when its annotation says so.
 function isCollection(parameter) {
+  // Without type information, a parameter is a Map or Set only when its annotation says so.
   const type = parameter.typeAnnotation?.typeAnnotation;
   return (
     type?.type === "TSTypeReference" &&
