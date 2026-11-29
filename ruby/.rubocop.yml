@@ -13,6 +13,11 @@ Bottrall/NoInheritance:
     - LintRoller::Plugin
     - RuboCop::Cop::Base
 
+Bottrall/RbsInlineForm:
+  # The gem ships no RBS signatures, so nothing reads rbs-inline annotations
+  # in its lib/.
+  Enabled: false
+
 Style/ClassAndModuleChildren:
   Exclude:
     # The gemspec loads version.rb before the RuboCop namespace exists.

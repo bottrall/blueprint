@@ -4,10 +4,11 @@ The shared Ruby style for bottrall projects, as a [RuboCop](https://rubocop.org)
 
 - `config/base.yml`: the shared style (new cops enabled, one-argument-per-line layout, `Metrics` off except `Metrics/BlockNesting`, compact class nesting, `extend_self` modules, one assertion per Minitest test), with [rubocop-minitest](https://github.com/rubocop/rubocop-minitest), [rubocop-performance](https://github.com/rubocop/rubocop-performance) and [rubocop-rake](https://github.com/rubocop/rubocop-rake) as dependencies and plugins.
 - `config/rbs-inline.yml`: lets `Layout/LeadingCommentSpace` and `Layout/LineLength` accept [rbs-inline](https://github.com/soutaro/rbs-inline) annotations.
-- Four cops in the `Bottrall/` department:
+- Five cops in the `Bottrall/` department:
   - `Bottrall/MultipleAssertions`: a test makes at most `Max` assertions (default 1). It checks `it`, `test` and `specify` blocks wherever they are, as well as `def test_*` methods, so specs written with a top-level `describe` are covered; `Minitest/MultipleAssertions` only looks inside `*Test` classes, so `config/base.yml` turns it off. Only checks test files.
   - `Bottrall/NoInheritance`: compose instead of inheriting. A superclass is allowed only when it's listed in `AllowedParents`, its name ends in `Error`, or it's a core class that is `Exception` or a `StandardError` descendant.
   - `Bottrall/NoMocking`: no `stub`, no `Minitest::Mock`, and (for code under `OwnedNamespaces`) no methods patched in with `define_singleton_method` / `define_method`. Inject a real lightweight fake instead. Only checks test files (`**/test/**/*`, `**/*_test.rb`).
+  - `Bottrall/RbsInlineForm`: every method in `lib/` is annotated in the [rbs-inline](https://github.com/soutaro/rbs-inline) form it reads: one `# @rbs name: Type` per parameter (`*rest`, `**opts` and `&block` with their sigils, an anonymous one by its sigil alone) and `# @rbs return: Type`, never a `#:` method type. The whole-method `# @rbs (...) -> Type` is allowed only for a generic method (`# @rbs [T] ...`) or one with a `_`-named parameter, whose tag rbs-inline ignores. It also flags a tag naming a parameter the method doesn't have (a bare `# @rbs &:` is fine on a method that yields) and a parameter named `as`, `in`, `out`, `return`, `self`, `unchecked` or `yields`, which rbs-inline reads in a tag as an RBS keyword. A method marked `# @rbs skip` isn't checked, and one marked `# @rbs override` needs no tags. Only checks `lib/`, outside `test/`.
   - `Bottrall/RequireDisableReason`: every `rubocop:disable` / `rubocop:todo` ends with `-- <reason>`.
 
 Requires RuboCop 1.72 or later (the plugin system) and Ruby 3.3 or later.
@@ -57,6 +58,13 @@ For a one-off parent, use a scoped disable with a reason instead: `# rubocop:dis
 Bottrall/NoMocking:
   OwnedNamespaces:
     - MyGem
+```
+
+`Bottrall/RbsInlineForm` is on for every project. One that doesn't write rbs-inline annotations turns it off:
+
+```yaml
+Bottrall/RbsInlineForm:
+  Enabled: false
 ```
 
 ## Development

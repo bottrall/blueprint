@@ -35,6 +35,20 @@ Bottrall/NoMocking:
   # none listed, only `stub` and `Minitest::Mock` are flagged.
   OwnedNamespaces: []
 
+Bottrall/RbsInlineForm:
+  Description: >-
+    Annotate each method in `lib/` with the rbs-inline tags it can read: one
+    `# @rbs name: Type` per parameter and `# @rbs return: Type`, the
+    whole-method form only for a generic method or one with a `_`-named
+    parameter, no tag for a parameter the method doesn't have, and no
+    parameter named like an RBS keyword.
+  Enabled: true
+  VersionAdded: '0.3'
+  Include:
+    - '**/lib/**/*.rb'
+  Exclude:
+    - '**/test/**/*'
+
 Bottrall/RequireDisableReason:
   Description: >-
     Every `rubocop:disable` / `rubocop:todo` directive carries a reason
