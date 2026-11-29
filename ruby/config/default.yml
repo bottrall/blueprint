@@ -109,6 +109,15 @@ Bottrall/RequireDisableReason:
   Enabled: true
   VersionAdded: '0.1'
 
+Bottrall/RequireTestFile:
+  Description: >-
+    A file in `lib/` that defines a method has a test file at the matching
+    path under the `test/` beside it.
+  Enabled: true
+  VersionAdded: '0.3'
+  Include:
+    - '**/lib/**/*.rb'
+
 Bottrall/TestOrder:
   Description: >-
     A test file's `describe '#method'` / `describe '.method'` blocks follow

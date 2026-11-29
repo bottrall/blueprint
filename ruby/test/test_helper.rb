@@ -3,6 +3,8 @@
 require 'minitest/autorun'
 require 'minitest/spec'
 require 'rubocop-bottrall'
+require 'fileutils'
+require 'tmpdir'
 
 # Runs one cop over a source string and returns its offenses or its corrected source.
 module CopHelper
@@ -29,5 +31,32 @@ module CopHelper
     processed.config = rubocop_config
     cops = [cop_class.new(rubocop_config, options)]
     RuboCop::Cop::Commissioner.new(cops, RuboCop::Cop::Team.forces_for(cops)).investigate(processed)
+  end
+end
+
+# Writes file trees for cops that read other files. The including test defines `check` and `checksum`.
+module FileTreeHelper
+  def write(root, files)
+    files.each do |path, content|
+      FileUtils.mkdir_p(File.dirname(File.join(root, path)))
+      File.write(File.join(root, path), content)
+    end
+  end
+
+  def offense_lines_for(...)
+    check(...).first.offenses.map(&:line)
+  end
+
+  def problems_for(...)
+    check(...).first.then { |report| report.offenses + report.errors }
+  end
+
+  def checksums(files, changes, **)
+    Dir.mktmpdir do |root|
+      write(root, files)
+      before = checksum(root, **)
+      write(root, changes)
+      [before, checksum(root, **)]
+    end
   end
 end

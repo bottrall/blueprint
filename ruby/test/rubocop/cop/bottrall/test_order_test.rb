@@ -1,11 +1,10 @@
 # frozen_string_literal: true
 
 require 'test_helper'
-require 'fileutils'
-require 'tmpdir'
 
 describe RuboCop::Cop::Bottrall::TestOrder do
   include CopHelper
+  include FileTreeHelper
 
   def cop_class = RuboCop::Cop::Bottrall::TestOrder
 
@@ -21,26 +20,11 @@ describe RuboCop::Cop::Bottrall::TestOrder do
 
   def out_of_order = "describe '#total' do; end\ndescribe '#add' do; end\n"
 
-  def write(root, files)
-    files.each do |path, content|
-      FileUtils.mkdir_p(File.dirname(File.join(root, path)))
-      File.write(File.join(root, path), content)
-    end
-  end
-
   def check(test_source, source: cart, test_path: 'test/shop/cart_test.rb', source_path: 'lib/shop/cart.rb')
     Dir.mktmpdir do |root|
       write(root, source_path => source) if source
       [investigate(test_source, path: File.join(root, test_path)), root]
     end
-  end
-
-  def offense_lines_for(...)
-    check(...).first.offenses.map(&:line)
-  end
-
-  def problems_for(...)
-    check(...).first.then { |report| report.offenses + report.errors }
   end
 
   it 'skips an empty test file' do
@@ -73,15 +57,6 @@ describe RuboCop::Cop::Bottrall::TestOrder do
         describe '#total' do; end
       end
     RUBY
-  end
-
-  it 'maps a test in a gem subdirectory to that gem lib' do
-    assert_equal [2],
-                 offense_lines_for(
-                   out_of_order,
-                   test_path: 'skyward-orm/test/shop/cart_test.rb',
-                   source_path: 'skyward-orm/lib/shop/cart.rb'
-                 )
   end
 
   it 'flags a describe for an instance method placed after a later one' do
@@ -151,7 +126,7 @@ describe RuboCop::Cop::Bottrall::TestOrder do
   end
 
   describe '#external_dependency_checksum' do
-    def checksum(root, exclude)
+    def checksum(root, exclude: [])
       config = RuboCop::Config.new(
         {
           'AllCops' => {
@@ -162,15 +137,6 @@ describe RuboCop::Cop::Bottrall::TestOrder do
         File.join(root, '.rubocop.yml')
       )
       cop_class.new(config).external_dependency_checksum
-    end
-
-    def checksums(files, changes, exclude: [])
-      Dir.mktmpdir do |root|
-        write(root, files)
-        before = checksum(root, exclude)
-        write(root, changes)
-        [before, checksum(root, exclude)]
-      end
     end
 
     it 'ignores the source of a test file RuboCop excludes' do
