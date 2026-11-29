@@ -19,6 +19,7 @@ export default mergeConfig(
         exclude: ["**/*.test.{ts,tsx}", "**/*.d.ts", "src/main.tsx"],
         thresholds: {
           perFile: true,
+          branches: 100,
           functions: 100,
           statements: 75,
         },

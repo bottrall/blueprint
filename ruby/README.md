@@ -13,7 +13,7 @@ The shared Ruby style for bottrall projects, as a [RuboCop](https://rubocop.org)
   - `Bottrall/NoInheritance`: compose instead of inheriting. A superclass is allowed only when it's listed in `AllowedParents`, its name ends in `Error`, or it's a core class that is `Exception` or a `StandardError` descendant.
   - `Bottrall/NoMethodShadowing`: don't name a local variable, method argument or block parameter after a method defined in the enclosing class or module body (`def name` or `def self.name`), as in `name = name(...)`. A nested class, module or `class << self` is a body of its own. `Lint/ShadowingOuterLocalVariable` covers only a block parameter shadowing a local.
   - `Bottrall/NoMocking`: no `stub`, no `Minitest::Mock`, and (for code under `OwnedNamespaces`) no methods patched in with `define_singleton_method` / `define_method`. Inject a real lightweight fake instead. Only checks test files (`**/test/**/*`, `**/*_test.rb`).
-  - `Bottrall/RequireDisableReason`: every `rubocop:disable` / `rubocop:todo` ends with `-- <reason>`.
+  - `Bottrall/RequireDisableReason`: every `rubocop:disable` / `rubocop:todo` ends with `-- <reason>`, and so does every SimpleCov coverage exclusion: a `# simplecov:disable`, inline or opening a block, and the `# :nocov:` that opens a block (SimpleCov 1 deprecates `:nocov:` for `simplecov:disable`, but still honours it).
 
 Requires RuboCop 1.72 or later (the plugin system) and Ruby 3.3 or later.
 
