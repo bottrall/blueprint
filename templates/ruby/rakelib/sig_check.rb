@@ -82,7 +82,7 @@ module SigCheck
   def untyped_parameters(method_type)
     block = method_type.block
     untyped_block = block && block.type.is_a?(RBS::Types::UntypedFunction) ? [[:&, '&']] : []
-    [*function_parameters(method_type.type), *untyped_block]
+    function_parameters(method_type.type) + untyped_block
   end
 
   def function_parameters(function)
@@ -92,13 +92,12 @@ module SigCheck
   def parameters(function)
     return [] if function.is_a?(RBS::Types::UntypedFunction)
 
-    positionals = [*function.required_positionals, *function.optional_positionals, *function.trailing_positionals]
-    [
-      *positionals.map { |param| [param.name, '', param] },
-      *function.required_keywords.merge(function.optional_keywords).map { |name, param| [name, '', param] },
-      *[function.rest_positionals].compact.map { |param| [param.name, '*', param] },
-      *[function.rest_keywords].compact.map { |param| [param.name, '**', param] }
-    ]
+    positionals = function.required_positionals + function.optional_positionals + function.trailing_positionals
+    keywords = function.required_keywords.merge(function.optional_keywords)
+    rests = { '*' => function.rest_positionals, '**' => function.rest_keywords }
+    positionals.map { |param| [param.name, '', param] } +
+      keywords.map { |name, param| [name, '', param] } +
+      rests.filter_map { |prefix, param| [param.name, prefix, param] if param }
   end
 
   def advice(tag, prefix)

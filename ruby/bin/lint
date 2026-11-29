@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Lint with RuboCop; --fix autocorrects safe offenses, other arguments go to RuboCop.
+# Lint the gem, then the Ruby starter, with RuboCop; --fix autocorrects safe offenses
+# in the gem, and other arguments go to the gem's RuboCop run.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

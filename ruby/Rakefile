@@ -11,10 +11,32 @@ Rake::TestTask.new(:test) do |t|
   t.warning = false
 end
 
-RuboCop::RakeTask.new(:lint) do |t|
+RuboCop::RakeTask.new(:lint_gem) do |t|
   # The gem lints with its own .rubocop.yml, never a parent directory's.
   t.options = ['--ignore-parent-exclusion', *ENV.fetch('RUBOCOP_OPTS', '').split]
 end
+
+desc 'Lint a copy of templates/ruby, its placeholders filled, with this gem'
+task :lint_starter do
+  placeholders = {
+    'name' => 'example-gem',
+    'module' => 'Example::Gem',
+    'require_path' => 'example/gem',
+    'description' => 'An example gem.'
+  }
+  # Outside the repo, so no parent .rubocop.yml excludes the copy.
+  Dir.mktmpdir('starter') do |dir|
+    cp_r "#{__dir__}/../templates/ruby/.", dir
+    Dir.glob("#{dir}/**/*", File::FNM_DOTMATCH).select { |path| File.file?(path) }.each do |path|
+      File.write(path, File.read(path).gsub(/\{\{([a-z_]+)\}\}/) { placeholders.fetch(Regexp.last_match(1)) })
+    end
+    # In this bundle rather than the copy's, whose Gemfile asks for the released gem.
+    sh 'rubocop', chdir: dir
+  end
+end
+
+desc 'Lint the gem, then the Ruby starter'
+task lint: %i[lint_gem lint_starter]
 
 desc 'Nothing to set up beyond bundle install'
 task :setup

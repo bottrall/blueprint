@@ -10,10 +10,15 @@ describe RuboCop::Cop::Bottrall::RequireTestFile do
 
   def cart = "class Shop::Cart\n  def total = 0\nend\n"
 
-  def check(source, path: 'lib/shop/cart.rb', files: {})
+  def check(source, path: 'lib/shop/cart.rb', files: {}, project: '')
     Dir.mktmpdir do |root|
       write(root, files)
-      [investigate(source, path: File.join(root, path)), root]
+      report = investigate(
+        source,
+        path: File.join(root, project, path),
+        loaded_path: File.join(root, project, '.rubocop.yml')
+      )
+      [report, root]
     end
   end
 
@@ -23,6 +28,22 @@ describe RuboCop::Cop::Bottrall::RequireTestFile do
 
   it 'skips a file outside a lib/ directory' do
     assert_empty problems_for(cart, path: 'app/shop/cart.rb')
+  end
+
+  it 'skips a file in a lib/ inside a test/ directory' do
+    assert_empty problems_for(cart, path: 'test/fixtures/shop/lib/shop/cart.rb')
+  end
+
+  it "skips a file in a lib/ inside a nested package's test/ directory" do
+    assert_empty problems_for(cart, path: 'skyward-orm/test/fixtures/shop/lib/shop/cart.rb')
+  end
+
+  it 'flags a file in a test/ directory inside lib/' do
+    assert_equal [1], offense_lines_for(cart, path: 'lib/shop/test/cart.rb')
+  end
+
+  it 'flags a file in the lib/ of a project that sits inside a test/ directory' do
+    assert_equal [1], offense_lines_for(cart, project: 'test/shop')
   end
 
   it 'exempts a file that only holds constants' do

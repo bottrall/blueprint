@@ -20,10 +20,11 @@ class RuboCop::Cop::Bottrall::HeaderComment < RuboCop::Cop::Base
     body ? last_line(body) - body.first_line + 1 : 0
   end
 
-  # A heredoc's own node ends on its opener; its text runs on to the terminator.
   def last_line(body)
-    [body, *body.each_descendant].map do |node|
-      node.loc.respond_to?(:heredoc_end) ? node.loc.heredoc_end.line : node.last_line
+    body.each_node.filter_map do |node|
+      # A heredoc's own node ends on its opener; its text runs on to the terminator.
+      # A block with no parameters has an `args` node with no source range.
+      node.loc.respond_to?(:heredoc_end) ? node.loc.heredoc_end.line : node.source_range&.last_line
     end.max
   end
 
