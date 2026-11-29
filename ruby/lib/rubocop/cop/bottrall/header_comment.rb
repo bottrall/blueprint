@@ -39,12 +39,6 @@ class RuboCop::Cop::Bottrall::HeaderComment < RuboCop::Cop::Base
   # @rbs line: Integer
   # @rbs return: Array[Parser::Source::Comment]
   def header(line)
-    (line - 1).downto(1)
-      .lazy
-      .map { |above| processed_source.comment_at_line(above) }
-      .take_while { |comment| comment && comment_line?(comment.source_range.source_line) }
-      .to_a
-      .compact
-      .reverse
+    RuboCop::Cop::Bottrall::LeadingComments.of(processed_source, line).reverse
   end
 end

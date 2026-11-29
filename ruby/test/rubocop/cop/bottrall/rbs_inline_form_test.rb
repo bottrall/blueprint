@@ -49,6 +49,10 @@ describe RuboCop::Cop::Bottrall::RbsInlineForm do
     assert_equal [missing_return], messages("LIMIT = 1 # @rbs return: void\ndef run = nil\n")
   end
 
+  it 'does not read @rbs run into the next word as a tag' do
+    assert_equal [missing_return], messages("# @rbsreturn: void\ndef run = nil\n")
+  end
+
   it 'does not read embedded RBS as a tag' do
     assert_equal [missing_return], messages("# @rbs! type id = Integer\ndef run = nil\n")
   end
@@ -137,6 +141,13 @@ describe RuboCop::Cop::Bottrall::RbsInlineForm do
 
   it 'flags a whole-method annotation on a method the tags can type' do
     assert_equal [cop_class::METHOD_TYPE_MSG], messages("# @rbs (String name) -> void\ndef run(name) = nil\n")
+  end
+
+  { '->' => "-> void\ndef run = nil\n", '{' => "{ () -> void } -> void\ndef run = yield\n",
+    '...' => "...\ndef run(...) = nil\n" }.each do |start, rest|
+    it "flags a whole-method annotation that starts with #{start}" do
+      assert_equal [cop_class::METHOD_TYPE_MSG], messages("# @rbs #{rest}")
+    end
   end
 
   it 'allows a whole-method annotation on a generic method' do

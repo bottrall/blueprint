@@ -1,0 +1,88 @@
+# Generated from lib/rubocop/cop/bottrall/rbs_inline_form.rb with RBS::Inline
+
+# rbs-inline types a method from the comment block ending on the line above its
+# `def`, and silently types `untyped` whatever it can't read there.
+class RuboCop::Cop::Bottrall::RbsInlineForm < RuboCop::Cop::Base
+  DOC_STYLE: ::String
+
+  COLON_METHOD_TYPE_MSG: String
+
+  METHOD_TYPE_MSG: String
+
+  UNDERSCORE_MSG: ::String
+
+  MISSING_TAG_MSG: ::String
+
+  MISSING_RETURN_MSG: ::String
+
+  UNKNOWN_TAG_MSG: ::String
+
+  KEYWORD_MSG: ::String
+
+  # The parameter names rbs-inline's tokenizer reads as keywords that can't
+  # start a parameter tag. Its other keywords still tag a parameter when a `:`
+  # follows them.
+  KEYWORDS: Array[Symbol]
+
+  TYPED_PARAMS: Array[Symbol]
+
+  SIGILS: Hash[Symbol, String]
+
+  # `@rbs!` embeds RBS rather than annotating the method.
+  ANNOTATION: ::Regexp
+
+  PARAM_TAG: ::Regexp
+
+  KINDS: Hash[Symbol, Regexp]
+
+  # @rbs node: RuboCop::AST::DefNode
+  # @rbs return: void
+  def on_def: (RuboCop::AST::DefNode node) -> void
+
+  # @dynamic on_defs
+  alias on_defs on_def
+
+  private
+
+  # @rbs node: RuboCop::AST::DefNode
+  # @rbs return: Array[Parser::Source::Comment]
+  def leading_comments: (RuboCop::AST::DefNode node) -> Array[Parser::Source::Comment]
+
+  # @rbs comment: Parser::Source::Comment
+  # @rbs return: Symbol?
+  def kind: (Parser::Source::Comment comment) -> Symbol?
+
+  # @rbs comment: Parser::Source::Comment
+  # @rbs return: String?
+  def body: (Parser::Source::Comment comment) -> String?
+
+  # @rbs comment: Parser::Source::Comment
+  # @rbs return: String
+  def tag: (Parser::Source::Comment comment) -> String
+
+  # @rbs param: RuboCop::AST::ArgNode
+  # @rbs return: String
+  def tag_name: (RuboCop::AST::ArgNode param) -> String
+
+  # @rbs tags: Array[Parser::Source::Comment]
+  # @rbs params: Array[RuboCop::AST::ArgNode]
+  # @rbs return: void
+  def flag_unknown_tags: (Array[Parser::Source::Comment] tags, Array[RuboCop::AST::ArgNode] params) -> void
+
+  # @rbs node: RuboCop::AST::DefNode
+  # @rbs annotations: Hash[Symbol?, Array[Parser::Source::Comment]]
+  # @rbs params: Array[RuboCop::AST::ArgNode]
+  # @rbs return: void
+  def check_form: (RuboCop::AST::DefNode node, Hash[Symbol?, Array[Parser::Source::Comment]] annotations, Array[RuboCop::AST::ArgNode] params) -> void
+
+  # @rbs comments: Array[Parser::Source::Comment]
+  # @rbs message: String
+  # @rbs return: void
+  def flag: (Array[Parser::Source::Comment] comments, String message) -> void
+
+  # @rbs node: RuboCop::AST::DefNode
+  # @rbs annotations: Hash[Symbol?, Array[Parser::Source::Comment]]
+  # @rbs params: Array[RuboCop::AST::ArgNode]
+  # @rbs return: void
+  def check_tags: (RuboCop::AST::DefNode node, Hash[Symbol?, Array[Parser::Source::Comment]] annotations, Array[RuboCop::AST::ArgNode] params) -> void
+end

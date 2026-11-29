@@ -1,0 +1,3 @@
+module RuboCop::Cop::Bottrall::LeadingComments
+  extend RuboCop::Cop::Bottrall::LeadingComments
+end

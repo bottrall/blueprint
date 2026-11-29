@@ -1,0 +1,10 @@
+# Generated from lib/rubocop/cop/bottrall/leading_comments.rb with RBS::Inline
+
+module RuboCop::Cop::Bottrall::LeadingComments
+  WHOLE_LINE: ::Regexp
+
+  # @rbs processed_source: RuboCop::AST::ProcessedSource
+  # @rbs line: Integer
+  # @rbs return: Array[Parser::Source::Comment]
+  def of: (RuboCop::AST::ProcessedSource processed_source, Integer line) -> Array[Parser::Source::Comment]
+end
