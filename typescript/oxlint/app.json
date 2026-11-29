@@ -137,7 +137,24 @@
         "jest-dom/prefer-to-have-text-content": "error",
         "jest-dom/prefer-to-have-value": "error",
 
-        "bottrall/no-mocking": "error",
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "vi",
+            "property": "mock",
+            "message": "Don't mock code you own — inject a real lightweight fake instead. Mock a genuine third-party only at its API boundary, in the global test setup."
+          },
+          {
+            "object": "vi",
+            "property": "doMock",
+            "message": "Don't mock code you own — inject a real lightweight fake instead. Mock a genuine third-party only at its API boundary, in the global test setup."
+          },
+          {
+            "object": "vi",
+            "property": "spyOn",
+            "message": "Don't mock code you own — inject a real lightweight fake instead. Mock a genuine third-party only at its API boundary, in the global test setup."
+          }
+        ],
 
         "testing-library/await-async-events": "error",
         "testing-library/await-async-queries": "error",
@@ -167,6 +184,26 @@
         "vitest/max-expects": ["error", { "max": 1 }],
         "vitest/no-hooks": "off",
         "vitest/no-importing-vitest-globals": "off",
+        "vitest/no-restricted-matchers": [
+          "error",
+          {
+            "toMatchSnapshot": "Don't snapshot — assert the specific value the test is about.",
+            "toMatchInlineSnapshot": "Don't snapshot — assert the specific value the test is about.",
+            "toThrowErrorMatchingSnapshot": "Don't snapshot — assert the specific value the test is about.",
+            "toThrowErrorMatchingInlineSnapshot": "Don't snapshot — assert the specific value the test is about.",
+            "toMatchFileSnapshot": "Don't snapshot — assert the specific value the test is about.",
+            "resolves.toMatchSnapshot": "Don't snapshot — assert the specific value the test is about.",
+            "resolves.toMatchInlineSnapshot": "Don't snapshot — assert the specific value the test is about.",
+            "resolves.toThrowErrorMatchingSnapshot": "Don't snapshot — assert the specific value the test is about.",
+            "resolves.toThrowErrorMatchingInlineSnapshot": "Don't snapshot — assert the specific value the test is about.",
+            "resolves.toMatchFileSnapshot": "Don't snapshot — assert the specific value the test is about.",
+            "rejects.toMatchSnapshot": "Don't snapshot — assert the specific value the test is about.",
+            "rejects.toMatchInlineSnapshot": "Don't snapshot — assert the specific value the test is about.",
+            "rejects.toThrowErrorMatchingSnapshot": "Don't snapshot — assert the specific value the test is about.",
+            "rejects.toThrowErrorMatchingInlineSnapshot": "Don't snapshot — assert the specific value the test is about.",
+            "rejects.toMatchFileSnapshot": "Don't snapshot — assert the specific value the test is about."
+          }
+        ],
         "vitest/prefer-called-once": "off",
         "vitest/prefer-expect-assertions": "off",
         "vitest/prefer-importing-vitest-globals": "off",

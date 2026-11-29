@@ -1,5 +1,26 @@
 # Defaults for the Bottrall/ cops, loaded by RuboCop::Bottrall::Plugin.
 
+Bottrall/AmbientState:
+  Description: >-
+    Process-wide state (the clock, ENV, ObjectSpace, global variables) is a
+    collaborator: read it at the entry point and pass it in.
+  Enabled: true
+  VersionAdded: '0.3'
+  Include:
+    - '**/lib/**/*'
+  # Globs for the files that read process-wide state and pass it in, such as
+  # a CLI's entry module.
+  EntryPoints: []
+
+Bottrall/DataDefine:
+  Description: >-
+    `Data.define` only in the shape rbs-inline and Steep type: assigned to a
+    bare constant in its owner's body, symbol members (each with a trailing
+    `#: Type` in `lib/`), no block, and no behaviour added later. Never
+    `Struct`.
+  Enabled: true
+  VersionAdded: '0.3'
+
 Bottrall/EnumeratorShapes:
   Description: >-
     Map with an index through `map.with_index`, join arrays with `+` rather
