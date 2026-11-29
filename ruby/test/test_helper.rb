@@ -13,7 +13,8 @@ module CopHelper
     # them the commissioner swallows the error and reports no offenses.
     processed.registry = RuboCop::Cop::Registry.global
     processed.config = rubocop_config
-    RuboCop::Cop::Commissioner.new([cop_class.new(rubocop_config)]).investigate(processed).offenses
+    cops = [cop_class.new(rubocop_config)]
+    RuboCop::Cop::Commissioner.new(cops, RuboCop::Cop::Team.forces_for(cops)).investigate(processed).offenses
   end
 
   def offense_lines(...)

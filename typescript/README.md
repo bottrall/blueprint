@@ -2,12 +2,12 @@
 
 Shared [oxlint](https://oxc.rs/docs/guide/usage/linter) configs, custom oxlint rules and a shared `tsconfig` for bottrall's JavaScript and TypeScript projects.
 
-| Export              | What it is                                                                                                                                                                       |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `oxlint/base.json`  | What every JS/TS repo gets: every category at `error`, unused disable directives reported, the core, unicorn and TypeScript rule settings, and the universal `bottrall/*` rules. |
-| `oxlint/app.json`   | `base.json` plus what a Preact + Tailwind app gets: React rules, the Tailwind rules, and the vitest / Testing Library / jest-dom rules for `*.test.ts(x)` files.                 |
-| `plugin`            | The oxlint JS plugin (`bottrall`) that defines the custom rules below. Both configs load it for you.                                                                             |
-| `tsconfig/app.json` | Shared `compilerOptions` for a Preact app (strict, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, bundler resolution, Preact JSX).                                          |
+| Export              | What it is                                                                                                                                                                               |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `oxlint/base.json`  | What every JS/TS repo gets: every category at `error`, unused disable directives reported, the core, import, unicorn and TypeScript rule settings, and the universal `bottrall/*` rules. |
+| `oxlint/app.json`   | `base.json` plus what a Preact + Tailwind app gets: React rules, the Tailwind rules, and the vitest / Testing Library / jest-dom rules for `*.test.ts(x)` files.                         |
+| `plugin`            | The oxlint JS plugin (`bottrall`) that defines the custom rules below. Both configs load it for you.                                                                                     |
+| `tsconfig/app.json` | Shared `compilerOptions` for a Preact app (strict, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, bundler resolution, Preact JSX).                                                  |
 
 ## A plain JS/TS repo
 
@@ -27,6 +27,8 @@ pnpm add -D @bottrall/oxlint-config oxlint oxfmt
 ```
 
 `"plugins": []` matters: without it oxlint adds its default plugins (including `oxc`) on top of the shared ones. `ignorePatterns` is yours because `extends` does not carry it (see [What `extends` carries](#what-extends-carries)).
+
+`base.json` enables the `import` plugin and requires a type-only import to be its own top-level `import type { B } from "m"`, beside `import { a } from "m"` when the module also gives values (`consistent-type-specifier-style` set to `prefer-top-level`, and `no-duplicate-imports` set to allow separate type imports). An inline `import { type B } from "m"` is reported: under the shared tsconfig's `verbatimModuleSyntax` it compiles to a runtime `import {} from "m"`, which loads the module for nothing. It turns off its rules that fight named exports (`exports-last`, `group-exports`, `no-named-export`, `prefer-default-export`), the default exports a tool's config or plugin API requires (`no-anonymous-default-export`), `node:` imports (`no-nodejs-modules`), side-effect imports such as a stylesheet or `@testing-library/jest-dom/vitest` (`no-unassigned-import`), namespace imports such as `import * as z from "zod"` (`no-namespace`) and a cap on imports per file (`max-dependencies`). The plugin's other rules in the enabled categories stay on, among them `first`, `newline-after-import`, `no-duplicates`, `no-mutable-exports`, `no-named-as-default`, `no-named-as-default-member` and `no-self-import`.
 
 `.oxfmtrc.json` (oxfmt has no `extends`, so this is copied, not shared):
 
@@ -61,7 +63,7 @@ The three `eslint-plugin-*` packages are optional peer dependencies: `app.json` 
     {
       "files": ["src/**/*.{ts,tsx}"],
       "rules": {
-        "bottrall/no-default-export": "error",
+        "import/no-default-export": "error",
         "bottrall/require-colocated-test": "error"
       }
     }
@@ -76,6 +78,7 @@ The three `eslint-plugin-*` packages are optional peer dependencies: `app.json` 
 - The unit-test rules are already scoped to `**/*.test.{ts,tsx}`. Name Playwright specs `*.spec.ts` (Playwright's default) so they stay out of that block.
 - `app.json` turns off `react/immutability`. It reports every write to a value a hook returned, and writing `signal.value` from a `useSignal` is how Preact signals hold state.
 - `app.json` turns away `react` and `react-dom` imports with `no-restricted-imports`. If you set `no-restricted-imports` yourself for some files, your options replace these for those files, so repeat the two `paths` entries.
+- `app.json` turns away `vi.mock`, `vi.doMock` and `vi.spyOn` in unit tests with `no-restricted-properties`. If you set `no-restricted-properties` yourself for test files, repeat the three `vi` entries for the same reason.
 
 `.oxfmtrc.json` — oxfmt sorts Tailwind classes in `class`, `className` and `cx()` calls, which is why `app.json` only enforces class order on class-named variables:
 
@@ -125,16 +128,18 @@ Checked against oxlint 1.93.0 with this package installed into a consumer's `nod
 
 | Rule                                   | In                        | Reports                                                                                                                                                                                                                           |
 | -------------------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bottrall/no-argument-mutation`        | base                      | A parameter mutated in place: `push`, `sort` and the other array mutators, writes to a `Map` / `Set`-typed one, or `Object.assign`.                                                                                               |
+| `bottrall/ambient-state`               | base                      | `Date.now()`, `new Date()` with no arguments, `Math.random()` and `process.env`, outside a parameter's default value (`now = Date.now()`), a `*.config.*` file or an entry point. Option: `{ "entryPoints": ["<path suffix>"] }`. |
 | `bottrall/no-inheritance`              | base                      | `extends` on a class, except for subclasses of an `…Error`.                                                                                                                                                                       |
 | `bottrall/no-explicit-return-types`    | base                      | Function return type annotations, except type predicates and assertion signatures.                                                                                                                                                |
 | `bottrall/no-type-casts`               | base                      | `as T` and `<T>x` casts, except `as const`.                                                                                                                                                                                       |
 | `bottrall/no-screaming-case`           | base                      | `SCREAMING_CASE` variable names (not in `.d.ts` files).                                                                                                                                                                           |
 | `bottrall/require-disable-description` | base                      | `eslint-disable` / `oxlint-disable` directives without a ` -- <reason>`.                                                                                                                                                          |
-| `bottrall/ambient-state`               | base                      | `Date.now()`, `new Date()` with no arguments, `Math.random()` and `process.env`, outside a parameter's default value (`now = Date.now()`), a `*.config.*` file or an entry point. Option: `{ "entryPoints": ["<path suffix>"] }`. |
-| `bottrall/no-mocking`                  | app, unit tests           | `vi.mock`, `vi.doMock` and `vi.spyOn`.                                                                                                                                                                                            |
 | `bottrall/no-unlintable-classes`       | app                       | `class` / `className` values and `cx()` arguments that the Tailwind rules cannot see.                                                                                                                                             |
-| `bottrall/no-default-export`           | app, your source override | `export default`.                                                                                                                                                                                                                 |
 | `bottrall/require-colocated-test`      | app, your source override | A module that exports a function, component or class with no sibling `*.test.*` / `*.spec.*` file. Option: `{ "exempt": ["<path suffix>"] }`.                                                                                     |
+| `no-restricted-properties`             | app, unit tests           | `vi.mock`, `vi.doMock` and `vi.spyOn`.                                                                                                                                                                                            |
+| `vitest/no-restricted-matchers`        | app, unit tests           | Snapshot matchers: `toMatchSnapshot`, `toMatchInlineSnapshot`, `toMatchFileSnapshot`, `toThrowErrorMatchingSnapshot` and `toThrowErrorMatchingInlineSnapshot`, also after `resolves.` or `rejects.`.                              |
+| `import/no-default-export`             | your source override      | `export default` and `export { x as default }`.                                                                                                                                                                                   |
 
 `bottrall/ambient-state` lets an entry point read process-wide state, since that's where it's read and passed in. List yours in `.oxlintrc.json`'s `rules`:
 
@@ -144,7 +149,7 @@ Checked against oxlint 1.93.0 with this package installed into a consumer's `nod
 }
 ```
 
-To use a rule outside these configs, load the plugin yourself with `"jsPlugins": ["./node_modules/@bottrall/oxlint-config/plugin/index.js"]`.
+The rules without a `bottrall/` prefix are oxlint's own. To use a `bottrall/*` rule outside these configs, load the plugin yourself with `"jsPlugins": ["./node_modules/@bottrall/oxlint-config/plugin/index.js"]`.
 
 ## Contributing
 

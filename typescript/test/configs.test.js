@@ -42,6 +42,18 @@ describe("oxlint/base.json, extended by a plain consumer", () => {
     );
   });
 
+  it("accepts a type-only import beside a value import from the same module", () => {
+    assert.deepEqual(
+      [
+        "eslint(no-duplicate-imports)",
+        "import(consistent-type-specifier-style)",
+        "import(no-duplicates)",
+        "typescript(consistent-type-imports)",
+      ].filter((rule) => rulesIn(diagnostics, "typed.ts").has(rule)),
+      [],
+    );
+  });
+
   it("applies the TypeScript rules to TypeScript files", () => {
     assert.deepEqual(
       [
@@ -66,11 +78,11 @@ describe("oxlint/app.json, extended by a Preact app consumer", () => {
   const diagnostics = lintConsumer("app");
 
   it("applies the consumer's source override to files it covers", () => {
-    assert.ok(rulesIn(diagnostics, "src/badge.tsx").has("bottrall(no-default-export)"));
+    assert.ok(rulesIn(diagnostics, "src/badge.tsx").has("import(no-default-export)"));
   });
 
   it("leaves files outside the consumer's source override alone", () => {
-    assert.equal(rulesIn(diagnostics, "vite.config.ts").has("bottrall(no-default-export)"), false);
+    assert.equal(rulesIn(diagnostics, "vite.config.ts").has("import(no-default-export)"), false);
   });
 
   it("requires colocated tests inside the consumer's source override", () => {
@@ -106,7 +118,8 @@ describe("oxlint/app.json, extended by a Preact app consumer", () => {
   it("applies the vitest, Testing Library and jest-dom rules to unit tests", () => {
     assert.deepEqual(
       [
-        "bottrall(no-mocking)",
+        "eslint(no-restricted-properties)",
+        "vitest(no-restricted-matchers)",
         "vitest(max-expects)",
         "testing-library(prefer-screen-queries)",
         "jest-dom(prefer-to-have-attribute)",

@@ -12,6 +12,15 @@ Bottrall/AmbientState:
   # a CLI's entry module.
   EntryPoints: []
 
+Bottrall/DataDefine:
+  Description: >-
+    `Data.define` only in the shape rbs-inline and Steep type: assigned to a
+    bare constant in its owner's body, symbol members (each with a trailing
+    `#: Type` in `lib/`), no block, and no behaviour added later. Never
+    `Struct`.
+  Enabled: true
+  VersionAdded: '0.3'
+
 Bottrall/MultipleAssertions:
   Description: >-
     A test makes at most Max assertions, counting `it`, `test` and `specify`
@@ -22,6 +31,12 @@ Bottrall/MultipleAssertions:
   Include:
     - '**/test/**/*'
     - '**/*_test.rb'
+
+Bottrall/NoArgumentMutation:
+  Description: >-
+    Don't mutate a method's own parameters: return a new value instead.
+  Enabled: true
+  VersionAdded: '0.3'
 
 Bottrall/NoInheritance:
   Description: >-
