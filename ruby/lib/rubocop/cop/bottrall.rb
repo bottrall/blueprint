@@ -4,6 +4,7 @@
 module RuboCop::Cop::Bottrall
 end
 
+require_relative 'bottrall/enumerator_shapes'
 require_relative 'bottrall/multiple_assertions'
 require_relative 'bottrall/no_argument_mutation'
 require_relative 'bottrall/no_inheritance'
