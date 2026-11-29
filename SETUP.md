@@ -84,7 +84,7 @@ Assemble `AGENTS.md` in this order, so every repo's reads the same way:
 1. `# <name>`, then the one-sentence description.
 2. [`agents/commands.md`](agents/commands.md), with the rows for `bin/` scripts the repo doesn't have deleted.
 3. `## Layout`, specific to the repo: where things go, as in the layout sections above. Then the repo's own rules, such as `## Releasing` when it publishes (release-please opens the release PR; never edit the version or `CHANGELOG.md` by hand).
-4. Verbatim, each heading included: [`agents/code-style.md`](agents/code-style.md), [`agents/testing.md`](agents/testing.md), [`agents/ruby-typing.md`](agents/ruby-typing.md) (Ruby repos only), then [`agents/comments.md`](agents/comments.md).
+4. Verbatim, each heading included: [`agents/code-style.md`](agents/code-style.md), [`agents/testing.md`](agents/testing.md), [`agents/ruby-typing.md`](agents/ruby-typing.md) (Ruby repos only), then [`agents/comments.md`](agents/comments.md), then [`agents/changes.md`](agents/changes.md).
 
 A repo's own rules go in its own sections, never inside a shared one.
 
