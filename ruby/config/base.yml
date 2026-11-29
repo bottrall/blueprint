@@ -41,6 +41,10 @@ Layout/RedundantLineBreak:
   Enabled: true
   InspectBlocks: false
 
+# An empty `rescue` says `nil`, not a filler comment.
+Lint/SuppressedException:
+  AllowComments: false
+
 Metrics:
   Enabled: false
 
@@ -53,6 +57,13 @@ Metrics/BlockNesting:
 Minitest/MultipleAssertions:
   Enabled: false
 
+# Disabled in rubocop-performance's defaults, so `NewCops: enable` skips it.
+Performance/SelectMap:
+  Enabled: true
+
+Style/CaseLikeIf:
+  MinBranchesCount: 2
+
 Style/ClassAndModuleChildren:
   EnforcedStyle: compact
 
@@ -61,3 +72,6 @@ Style/Documentation:
 
 Style/ModuleFunction:
   EnforcedStyle: extend_self
+
+Style/StaticClass:
+  Enabled: true
