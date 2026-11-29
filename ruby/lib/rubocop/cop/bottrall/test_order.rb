@@ -8,7 +8,7 @@ class RuboCop::Cop::Bottrall::TestOrder < RuboCop::Cop::Base
   def_node_matcher :extends_self?, '(module _ (begin <(send nil? :extend (self)) ...>))'
 
   def on_new_investigation
-    source = source_path(processed_source.file_path)
+    source = RuboCop::Cop::Bottrall::TestMapping.source_path(processed_source.file_path)
     return unless processed_source.ast && source && File.exist?(source)
 
     ranks = method_ranks(source)
@@ -27,18 +27,11 @@ class RuboCop::Cop::Bottrall::TestOrder < RuboCop::Cop::Base
 
   private
 
-  def source_path(test_path)
-    match = %r{\A(?<root>.*/)?test/(?<path>.+)_test\.rb\z}.match(test_path)
-    "#{match[:root]}lib/#{match[:path]}.rb" if match
-  end
-
   def sources_of_test_files
-    root = config.base_dir_for_path_parameters
-    Dir.glob('**/test/**/*_test.rb', base: root)
-       .map { |path| File.join(root, path) }
-       .reject { |path| config.file_to_exclude?(path) }
-       .map { |path| source_path(path) }
-       .select { |path| File.exist?(path) }
+    RuboCop::Cop::Bottrall::TestMapping.test_files(config.base_dir_for_path_parameters)
+                                       .reject { |path| config.file_to_exclude?(path) }
+                                       .map { |path| RuboCop::Cop::Bottrall::TestMapping.source_path(path) }
+                                       .select { |path| File.exist?(path) }
   end
 
   def method_ranks(source)
