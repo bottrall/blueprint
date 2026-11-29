@@ -28,9 +28,9 @@ class RuboCop::Cop::Bottrall::NoInheritance < RuboCop::Cop::Base
     Array(cop_config['AllowedParents']).map { |parent| parent.delete_prefix('::') }
   end
 
-  # Only core classes, defined in C, resolve the same in every process: a
-  # gem's or the project's own error classes aren't loaded when the cop runs.
   def core_error?(name)
+    # Only core classes, defined in C, resolve the same in every process: a
+    # gem's or the project's own error classes aren't loaded when the cop runs.
     return false unless Object.const_defined?(name) && Object.const_source_location(name) == []
 
     parent = Object.const_get(name)

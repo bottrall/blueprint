@@ -56,10 +56,10 @@ class RuboCop::Cop::Bottrall::NoMocking < RuboCop::Cop::Base
     owned_namespaces.any? { |namespace| name == namespace || name.start_with?("#{namespace}::") }
   end
 
-  # Only a local built in the patch's own scope has a type the cop can see:
-  # a block parameter or a helper's return value could be anything.
   def built_from_owned_constant?(receiver, node)
     patch = node.parent&.any_block_type? && node.parent.send_node.equal?(node) ? node.parent : node
+    # Only a local built in the patch's own scope has a type the cop can see:
+    # a block parameter or a helper's return value could be anything.
     scope = patch.each_ancestor(:any_block, :any_def).first || processed_source.ast
     scope.each_descendant(:lvasgn).any? do |assignment|
       value = assignment.expression

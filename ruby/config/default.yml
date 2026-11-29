@@ -9,6 +9,14 @@ Bottrall/DataDefine:
   Enabled: true
   VersionAdded: '0.3'
 
+Bottrall/HeaderComment:
+  Description: >-
+    No prose comment directly above a method, or its `@rbs` block, when the
+    method body has more than three lines: put the why at the line it
+    explains.
+  Enabled: true
+  VersionAdded: '0.3'
+
 Bottrall/MultipleAssertions:
   Description: >-
     A test makes at most Max assertions, counting `it`, `test` and `specify`
@@ -23,6 +31,13 @@ Bottrall/MultipleAssertions:
 Bottrall/NoArgumentMutation:
   Description: >-
     Don't mutate a method's own parameters: return a new value instead.
+  Enabled: true
+  VersionAdded: '0.3'
+
+Bottrall/NoHistoryComments:
+  Description: >-
+    No history, deferred work or tool versions in a comment: "previously",
+    "no longer", "used to", "for now", "yet", TODO, FIXME or "Steep 2.1".
   Enabled: true
   VersionAdded: '0.3'
 
@@ -49,6 +64,15 @@ Bottrall/NoMocking:
   # methods patched in with define_singleton_method / define_method. With
   # none listed, only `stub` and `Minitest::Mock` are flagged.
   OwnedNamespaces: []
+
+Bottrall/NoTestComments:
+  Description: >-
+    No prose comments in a test file: the test's name or an assertion message
+    carries it.
+  Enabled: true
+  VersionAdded: '0.3'
+  Include:
+    - '**/*_test.rb'
 
 Bottrall/RequireDisableReason:
   Description: >-

@@ -23,7 +23,7 @@ class RuboCop::Cop::Bottrall::NoArgumentMutation < RuboCop::Cop::Base
   end
 
   def check(variable)
-    # A reference a reassignment may reach (items = items.dup) no longer holds the caller's object.
+    # A reference a reassignment may reach (items = items.dup) may hold a copy, not the caller's object.
     reached_by_reassignment = variable.assignments.flat_map(&:references)
     variable.references
             .map(&:node)

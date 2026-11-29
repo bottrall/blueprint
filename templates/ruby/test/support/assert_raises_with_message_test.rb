@@ -3,8 +3,6 @@
 require 'test_helper'
 
 describe '#assert_raises_with_message' do
-  # Caught with assert_raises, not assert_raises_with_message: the helper under
-  # test can't vouch for itself.
   def failure_message(klass, message, &)
     assert_raises(Minitest::Assertion) { assert_raises_with_message(klass, message, &) }.message
   end

@@ -31,10 +31,6 @@ function isInvalid(file) {
   return path.basename(file).startsWith("invalid");
 }
 
-// Lint a rule's fixture directory once and generate one test per fixture file.
-// A file named `invalid*` must be reported on exactly the lines containing `✗`.
-// Any other file must not be reported at all.
-// Every report must carry one of the rule's documented messages.
 export function describeRule(rule, { messages }) {
   const diagnostics = runOxlint({
     cwd: fixturesRoot,

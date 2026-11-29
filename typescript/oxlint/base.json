@@ -30,8 +30,10 @@
     "sort-keys": "off",
     "sort-vars": "off",
 
+    "bottrall/header-comment": "error",
     "bottrall/no-argument-mutation": "error",
     "bottrall/no-explicit-return-types": "error",
+    "bottrall/no-history-comments": "error",
     "bottrall/no-inheritance": "error",
     "bottrall/no-screaming-case": "error",
     "bottrall/no-type-casts": "error",
@@ -63,5 +65,13 @@
 
     "unicorn/max-nested-calls": "off",
     "unicorn/no-null": "off"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["**/*.test.*", "**/*.spec.*"],
+      "rules": {
+        "bottrall/no-test-comments": "error"
+      }
+    }
+  ]
 }
