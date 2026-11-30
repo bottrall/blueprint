@@ -32,7 +32,7 @@ Gem::Specification.new do |spec|
   # 1.72 is the first RuboCop with the lint_roller plugin system.
   spec.add_dependency 'rubocop', '>= 1.72', '< 2'
   # The first releases that register as lint_roller plugins.
-  spec.add_dependency 'rubocop-minitest', '~> 0.37'
+  spec.add_dependency 'rubocop-minitest', '~> 0.41'
   spec.add_dependency 'rubocop-performance', '~> 1.24'
   spec.add_dependency 'rubocop-rake', '~> 0.7'
 end
