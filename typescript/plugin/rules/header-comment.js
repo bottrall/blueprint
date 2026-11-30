@@ -1,9 +1,7 @@
 import { isProse, refactorHint } from "../prose-comments.js";
 
 // Bottrall/HeaderComment's message without its rbs-inline clause, which only Ruby has.
-const message = `Put the why at the line it explains, not above the method. ${refactorHint}`;
-
-const maxBodyLines = 3;
+const message = `Put the why at the line it explains. A why about the whole method goes on the first line inside it, not above it. ${refactorHint}`;
 
 const typeWrappers = new Set([
   "TSAsExpression",
@@ -37,14 +35,6 @@ function definitionOf(fn) {
   return holderTypes.has(value.parent.type) ? value.parent : undefined;
 }
 
-function bodyLines({ body }) {
-  const statements = body.type === "BlockStatement" ? body.body : [body];
-  if (statements.length === 0) {
-    return 0;
-  }
-  return statements.at(-1).loc.end.line - statements[0].loc.start.line + 1;
-}
-
 function headerAbove(comments, line) {
   const above = comments.find((comment) => comment.loc.end.line === line - 1);
   return above ? [...headerAbove(comments, above.loc.start.line), above] : [];
@@ -60,22 +50,25 @@ export default {
   meta: {
     type: "suggestion",
     docs: {
-      description: "Disallow a prose comment directly above a function longer than three lines.",
+      description: "Disallow a prose comment directly above a function.",
     },
   },
   create(context) {
     function check(fn) {
       const definition = definitionOf(fn);
-      if (!definition || bodyLines(fn) <= maxBodyLines) {
+      if (!definition) {
         return;
       }
       const { sourceCode } = context;
       const leading = sourceCode
         .getCommentsBefore(definition)
         .filter((comment) => startsLine(sourceCode, comment));
-      headerAbove(leading, definition.loc.start.line)
-        .filter((comment) => isProse(comment))
-        .forEach((comment) => context.report({ loc: comment.loc, message }));
+      const prose = headerAbove(leading, definition.loc.start.line).filter((comment) =>
+        isProse(comment),
+      );
+      if (prose.length > 0) {
+        context.report({ loc: { start: prose[0].loc.start, end: prose.at(-1).loc.end }, message });
+      }
     }
 
     return {

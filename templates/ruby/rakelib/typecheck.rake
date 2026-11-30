@@ -8,8 +8,8 @@ task :setup do
   sh 'rbs collection install'
 end
 
-# Starting empty drops a deleted file's signatures.
 def write_signatures(output)
+  # Starting empty drops a deleted file's signatures.
   FileUtils.rm_rf(output)
   FileUtils.mkdir_p(output)
   sh 'rbs-inline', '--opt-out', "--output=#{output}", 'lib', verbose: false

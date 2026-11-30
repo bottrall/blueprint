@@ -1,9 +1,8 @@
 const message =
   "Use camelCase for values — no SCREAMING_CASE. Module-level constants are camelCase too.";
 
-// All-caps (with optional underscores/digits), e.g. FOO or MAX_RETRIES — but not
-// PascalCase, which has lowercase letters and is reserved for types and components.
 function isScreaming(name) {
+  // PascalCase is reserved for types and components.
   return name.length > 1 && /[A-Z]/u.test(name) && name === name.toUpperCase();
 }
 

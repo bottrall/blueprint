@@ -52,8 +52,8 @@ function mutatingCall(identifier, parameter) {
   return isMethodCall && isMutatingMethod(parent, parameter) ? parent.parent : null;
 }
 
-// A rest parameter (`...items`, `{ ...options }`) is a new array or object built on every call.
 function holdsCallerValue(definition) {
+  // A rest parameter (`...items`, `{ ...options }`) is a new array or object built on every call.
   return definition.type === "Parameter" && definition.name.parent.type !== "RestElement";
 }
 

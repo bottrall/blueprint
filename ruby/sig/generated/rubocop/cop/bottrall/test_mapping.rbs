@@ -7,7 +7,6 @@ module RuboCop::Cop::Bottrall::TestMapping
   # @rbs return: Array[String]
   def test_files: (String root) -> Array[String]
 
-  # The Ruby starter's test/support/test_order.rb maps a test to its source the same way: keep the two in step.
   # @rbs test: String
   # @rbs return: String?
   def source_path: (String test) -> String?

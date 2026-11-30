@@ -77,10 +77,9 @@ module SigCheck
     comment.string.each_line(chomp: true).filter_map { |line| TAG.match(line) }.reject { |tag| tag[:type] == 'untyped' }
   end
 
-  # Each parameter generated `untyped`, as [the name its tag gives, its prefix].
-  # RBS drops a block's name, so a block goes by `&` alone.
   def untyped_parameters(method_type)
     block = method_type.block
+    # RBS drops a block's name, so a block goes by `&` alone.
     untyped_block = block && block.type.is_a?(RBS::Types::UntypedFunction) ? [[:&, '&']] : []
     function_parameters(method_type.type) + untyped_block
   end

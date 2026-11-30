@@ -1,44 +1,25 @@
-// Three lines are short enough for a header.
-function short() {
-  const first = 1;
-  const second = 2;
-  return first + second;
+function inside() {
+  // A why about the whole function.
+  return 1;
 }
-
-// An empty function.
-function empty() {}
 
 // A blank line separates this comment from the function.
 
 function apart() {
-  const first = 1;
-  const second = 2;
-  const third = 3;
-  return first + second + third;
+  return 1;
 }
 
 const before = 1; // a trailing comment
 function afterTrailing() {
-  const first = 1;
-  const second = 2;
-  const third = 3;
-  return first + second + third;
+  return 1;
 }
 
 // eslint-disable-next-line no-console -- the fixture logs
 function directive() {
-  const first = 1;
-  const second = 2;
-  console.log(first + second);
-  return first + second;
+  console.log(1);
 }
 
 // A comment on a statement that passes a callback.
-const doubled = [1, 2].map((value) => {
-  const first = value;
-  const second = value;
-  const third = value;
-  return first + second + third;
-});
+const doubled = [1, 2].map((value) => value * 2);
 
-export { afterTrailing, apart, before, directive, doubled, empty, short };
+export { afterTrailing, apart, before, directive, doubled, inside };

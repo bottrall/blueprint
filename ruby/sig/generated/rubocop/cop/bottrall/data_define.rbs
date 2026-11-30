@@ -53,7 +53,6 @@ class RuboCop::Cop::Bottrall::DataDefine < RuboCop::Cop::Base
   # @rbs return: bool?
   def owner_body_constant?: (RuboCop::AST::CasgnNode? assignment) -> bool?
 
-  # rbs-inline isn't run over tests, so only `lib/` needs the member types.
   # @rbs return: bool
   def lib_file?: () -> bool
 

@@ -3,8 +3,6 @@
 class RuboCop::Cop::Bottrall::HeaderComment < RuboCop::Cop::Base
   MSG: String
 
-  MAX_BODY_LINES: ::Integer
-
   # @rbs node: RuboCop::AST::DefNode
   # @rbs return: void
   def on_def: (RuboCop::AST::DefNode node) -> void
@@ -13,14 +11,6 @@ class RuboCop::Cop::Bottrall::HeaderComment < RuboCop::Cop::Base
   alias on_defs on_def
 
   private
-
-  # @rbs body: RuboCop::AST::Node?
-  # @rbs return: Integer
-  def body_lines: (RuboCop::AST::Node? body) -> Integer
-
-  # @rbs body: RuboCop::AST::Node
-  # @rbs return: Integer
-  def last_line: (RuboCop::AST::Node body) -> Integer
 
   # @rbs line: Integer
   # @rbs return: Array[Parser::Source::Comment]

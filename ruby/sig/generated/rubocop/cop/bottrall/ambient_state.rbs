@@ -29,8 +29,6 @@ class RuboCop::Cop::Bottrall::AmbientState < RuboCop::Cop::Base
   # @rbs return: void
   def check: (RuboCop::AST::Node node) -> void
 
-  # A default value sits in an `optarg` or `kwoptarg` inside the method's
-  # arguments, so it's reached before the method itself.
   # @rbs node: RuboCop::AST::Node
   # @rbs return: bool?
   def in_method_body?: (RuboCop::AST::Node node) -> bool?

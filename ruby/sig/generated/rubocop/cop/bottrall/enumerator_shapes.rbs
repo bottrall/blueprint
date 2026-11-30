@@ -30,7 +30,6 @@ class RuboCop::Cop::Bottrall::EnumeratorShapes < RuboCop::Cop::Base
   # @rbs return: void
   def check_indexed_map: (RuboCop::AST::SendNode map, RuboCop::AST::SendNode enumerator, RuboCop::AST::SendNode each) -> void
 
-  # `Enumerator::Lazy#map` needs a block, so `lazy.map.with_index` raises.
   # @rbs receiver: RuboCop::AST::Node?
   # @rbs return: bool
   def lazy?: (RuboCop::AST::Node? receiver) -> bool
