@@ -97,9 +97,9 @@ class RuboCop::Cop::Bottrall::DataDefine < RuboCop::Cop::Base
     body&.type?(:class, :module)
   end
 
-  # rbs-inline isn't run over tests, so only `lib/` needs the member types.
   # @rbs return: bool
   def lib_file?
+    # rbs-inline isn't run over tests, so only `lib/` needs the member types.
     config.path_relative_to_config(processed_source.file_path).match?(%r{(?:\A|/)lib/})
   end
 

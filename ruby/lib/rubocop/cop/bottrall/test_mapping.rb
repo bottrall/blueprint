@@ -14,10 +14,10 @@ module RuboCop::Cop::Bottrall::TestMapping
     Dir.glob('**/test/**/*_test.rb', base: root).map { |path| File.join(root, path) }
   end
 
-  # The Ruby starter's test/support/test_order.rb maps a test to its source the same way: keep the two in step.
   # @rbs test: String
   # @rbs return: String?
   def source_path(test)
+    # The Ruby starter's test/support/test_order.rb maps a test to its source the same way: keep the two in step.
     match = %r{\A(?<root>.*/)?test/(?<path>.+)_test\.rb\z}.match(test)
     "#{match[:root]}lib/#{match[:path]}.rb" if match
   end

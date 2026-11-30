@@ -4,6 +4,6 @@
 
 Never: a restatement of the code (appending "so that…" doesn't rescue it), types the type system already states, history ("was X, now Y"), a TODO or a tool version (`Bottrall/NoHistoryComments` and `bottrall/no-history-comments` flag the words they can see). A test carries no comments: its name or an assertion message says it (`Bottrall/NoTestComments`, `bottrall/no-test-comments`).
 
-Only a why about the whole method sits above it, and only on a method whose body is three lines or fewer (`Bottrall/HeaderComment`, `bottrall/header-comment`); rbs-inline copies that comment into the generated signature. A comment your change made false is yours to fix, even when its lines aren't in the diff. Don't list cases in a comment; name the rule that selects them.
+No comment sits above a method (`Bottrall/HeaderComment`, `bottrall/header-comment`). A why about one line goes at that line; a why about the whole method goes on the first line inside it. A comment your change made false is yours to fix, even when its lines aren't in the diff. Don't list cases in a comment; name the rule that selects them.
 
 Documentation lives in the guides, not in comments. What a signature can't express — what a method raises, ordering guarantees, what an implementer must honour — is documented there.

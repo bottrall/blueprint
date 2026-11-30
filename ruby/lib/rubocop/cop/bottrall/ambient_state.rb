@@ -48,11 +48,11 @@ class RuboCop::Cop::Bottrall::AmbientState < RuboCop::Cop::Base
     add_offense(node)
   end
 
-  # A default value sits in an `optarg` or `kwoptarg` inside the method's
-  # arguments, so it's reached before the method itself.
   # @rbs node: RuboCop::AST::Node
   # @rbs return: bool?
   def in_method_body?(node)
+    # A default value sits in an `optarg` or `kwoptarg` inside the method's
+    # arguments, so it's reached before the method itself.
     node.each_ancestor(:optarg, :kwoptarg, :any_def).first&.any_def_type?
   end
 end

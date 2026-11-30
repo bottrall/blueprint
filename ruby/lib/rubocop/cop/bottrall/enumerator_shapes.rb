@@ -54,10 +54,10 @@ class RuboCop::Cop::Bottrall::EnumeratorShapes < RuboCop::Cop::Base
     end
   end
 
-  # `Enumerator::Lazy#map` needs a block, so `lazy.map.with_index` raises.
   # @rbs receiver: RuboCop::AST::Node?
   # @rbs return: bool
   def lazy?(receiver)
+    # `Enumerator::Lazy#map` needs a block, so `lazy.map.with_index` raises.
     receiver.is_a?(RuboCop::AST::SendNode) && (receiver.method?(:lazy) || lazy?(receiver.receiver))
   end
 

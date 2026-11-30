@@ -28,9 +28,9 @@ class RuboCop::Cop::Bottrall::RequireDisableReason < RuboCop::Cop::Base
     processed_source.comments.select { |comment| directive.match?(comment.text) }
   end
 
-  # Alternate markers open and close the excluded block, so only an opening one needs a reason.
   # @rbs return: Array[Parser::Source::Comment]
   def nocov_openers
+    # Alternate markers open and close the excluded block, so only an opening one needs a reason.
     matching(NOCOV).select { |comment| begins_its_line?(comment.source_range) }.each_slice(2).map(&:first)
   end
 

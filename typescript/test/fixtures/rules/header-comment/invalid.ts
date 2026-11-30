@@ -1,79 +1,53 @@
 // Explains the whole function. ✗
 function declared() {
-  const first = 1;
-  const second = 2;
-  const third = 3;
-  return first + second + third;
+  return 1;
 }
 
+// An empty function. ✗
+function empty() {}
+
 // The API rejects ✗
-// an empty list. ✗
+//
+// an empty list.
 export function exported() {
-  const first = 1;
-  const second = 2;
-  const third = 3;
-  return first + second + third;
+  return 1;
+}
+
+// The API rejects an empty list. ✗
+// @returns the count
+export function annotated() {
+  return 1;
 }
 
 /** A JSDoc header. ✗ */
-export const arrow = () => {
-  const first = 1;
-  const second = 2;
-  const third = 3;
-  return first + second + third;
-};
+export const arrow = () => 1;
 
 type Total = () => number;
 
 // A function-valued variable checked with satisfies. ✗
-export const checked = (() => {
-  const first = 1;
-  const second = 2;
-  const third = 3;
-  return first + second + third;
-}) satisfies Total;
+export const checked = (() => 1) satisfies Total;
 
 // An expression body. ✗
-const sum = (values: number[]) =>
-  values
-    .map((value) => value * 2)
-    .filter((value) => value > 0)
-    .reduce((total, value) => total + value, 0);
+const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
 export class Box {
   // A method header. ✗
   open() {
-    const first = 1;
-    const second = 2;
-    const third = 3;
-    return first + second + third;
+    return 1;
   }
 
   // A field holding a function. ✗
-  close = () => {
-    const first = 1;
-    const second = 2;
-    const third = 3;
-    return first + second + third;
-  };
+  close = () => 1;
 }
 
 export const handlers = {
   // An object method. ✗
   run() {
-    const first = 1;
-    const second = 2;
-    const third = 3;
-    return first + second + third;
+    return 1;
   },
 };
 
 // A default export. ✗
-export default () => {
-  const first = 1;
-  const second = 2;
-  const third = 3;
-  return first + second + third;
-};
+export default () => 1;
 
-export { declared, sum };
+export { declared, empty, sum };

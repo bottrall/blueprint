@@ -41,9 +41,9 @@ Bottrall/EnumeratorShapes:
 
 Bottrall/HeaderComment:
   Description: >-
-    No prose comment directly above a method, or its `@rbs` block, when the
-    method body has more than three lines: put the why at the line it
-    explains.
+    No prose comment directly above a method, or its `@rbs` block: put the
+    why at the line it explains, or a why about the whole method on the
+    first line inside it.
   Enabled: true
   VersionAdded: '0.3'
 
