@@ -81,13 +81,6 @@ Bottrall/NoInheritance:
   # (e.g. `ApplicationRecord`, `RuboCop::Cop::Base`).
   AllowedParents: []
 
-Bottrall/NoMethodShadowing:
-  Description: >-
-    Don't name a local variable, method argument or block parameter after a
-    method defined in the enclosing class or module.
-  Enabled: true
-  VersionAdded: '0.3'
-
 Bottrall/NoMocking:
   Description: >-
     Don't stub, use Minitest::Mock, or patch methods onto code you own:
