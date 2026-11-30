@@ -12,7 +12,7 @@ class RuboCop::Cop::Bottrall::HeaderComment < RuboCop::Cop::Base
     prose = RuboCop::Cop::Bottrall::ProseComments.of(header(node.first_line))
     return if prose.empty?
 
-    add_offense(prose.fetch(0).source_range.join(prose.fetch(-1).source_range))
+    add_offense(prose.first.source_range.join(prose.last.source_range))
   end
   # @dynamic on_defs
   alias on_defs on_def

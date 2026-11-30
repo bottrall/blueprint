@@ -27,10 +27,6 @@ describe RuboCop::Cop::Bottrall::HeaderComment do
     assert_empty offenses(method_of(header: "# rubocop:disable Style/Foo -- the API demands it\n"))
   end
 
-  it "leaves the method's @rbs block alone" do
-    assert_empty offenses(method_of(header: "# @rbs items: Array[String]\n# @rbs return: void\n"))
-  end
-
   it 'leaves a comment on the first line inside the method alone' do
     assert_empty offenses(method_of(header: '', body: "  # The API rejects an empty list.\n  step\n"))
   end

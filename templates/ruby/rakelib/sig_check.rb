@@ -78,7 +78,6 @@ module SigCheck
   end
 
   def untyped_parameters(method_type)
-    # Each parameter generated `untyped`, as [the name its tag gives, its prefix].
     block = method_type.block
     # RBS drops a block's name, so a block goes by `&` alone.
     untyped_block = block && block.type.is_a?(RBS::Types::UntypedFunction) ? [[:&, '&']] : []

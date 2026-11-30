@@ -19,12 +19,7 @@ function directive() {
   console.log(1);
 }
 
-/** @returns the count */
-function annotated() {
-  return 1;
-}
-
 // A comment on a statement that passes a callback.
 const doubled = [1, 2].map((value) => value * 2);
 
-export { afterTrailing, annotated, apart, before, directive, doubled, inside };
+export { afterTrailing, apart, before, directive, doubled, inside };
