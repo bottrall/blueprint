@@ -32,7 +32,7 @@ class RuboCop::Cop::Bottrall::EnumeratorShapes < RuboCop::Cop::Base
 
   # @rbs receiver: RuboCop::AST::Node?
   # @rbs return: bool
-  def lazy?: (RuboCop::AST::Node? receiver) -> bool
+  def blockless_map_raises?: (RuboCop::AST::Node? receiver) -> bool
 
   # @rbs nodes: Array[RuboCop::AST::Node]
   # @rbs return: String

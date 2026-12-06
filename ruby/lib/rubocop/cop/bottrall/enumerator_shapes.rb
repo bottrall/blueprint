@@ -43,7 +43,7 @@ class RuboCop::Cop::Bottrall::EnumeratorShapes < RuboCop::Cop::Base
   # @rbs each: RuboCop::AST::SendNode
   # @rbs return: void
   def check_indexed_map(map, enumerator, each)
-    return if lazy?(each.receiver)
+    return if blockless_map_raises?(each.receiver)
 
     range = each.loc.selector.join(map.source_range.end)
     add_offense(range, message: MSG_INDEXED_MAP) do |corrector|
@@ -55,8 +55,8 @@ class RuboCop::Cop::Bottrall::EnumeratorShapes < RuboCop::Cop::Base
 
   # @rbs receiver: RuboCop::AST::Node?
   # @rbs return: bool
-  def lazy?(receiver)
-    receiver.is_a?(RuboCop::AST::SendNode) && (receiver.method?(:lazy) || lazy?(receiver.receiver))
+  def blockless_map_raises?(receiver)
+    receiver.is_a?(RuboCop::AST::SendNode) && (receiver.method?(:lazy) || blockless_map_raises?(receiver.receiver))
   end
 
   # @rbs nodes: Array[RuboCop::AST::Node]

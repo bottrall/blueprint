@@ -151,7 +151,7 @@ Checked against oxlint 1.93.0 with this package installed into a consumer's `nod
 }
 ```
 
-`bottrall/no-comments` leaves alone the shebang, `oxlint-` and `eslint-` disable and enable directives, `@ts-expect-error`, `/// <reference>`, a `v8`, `c8` or `istanbul` `ignore` coverage directive, and a license notice: a comment starting with `SPDX-License-Identifier:` or `Copyright`. Everything else, a JSDoc block included, is reported. Name things so the code says what it does; a why the code can't show is a test named for the behaviour and its reason.
+`bottrall/no-comments` leaves alone the shebang, `oxlint-` and `eslint-` disable and enable directives, `@ts-expect-error`, `/// <reference>`, a `v8`, `c8` or `istanbul` `ignore` coverage directive, and a license notice: a comment starting with `SPDX-License-Identifier:` or `Copyright`. Everything else, a JSDoc block included, is reported. Delete the comment and make the code obvious: rename what's unclear, or redesign what needs explaining. Pin a why in a test only as a last resort.
 
 A repo with generated code turns the rule off for those paths alone, in an `overrides` entry of its `.oxlintrc.json`, so the other rules still lint them:
 

@@ -1,5 +1,5 @@
 const message =
-  "Delete the comment. Name things so the code says what it does; a why the code can't show is a test named for the behaviour and its reason.";
+  "Delete the comment and make the code obvious: rename what's unclear, or redesign what needs explaining. Pin a why in a test only as a last resort.";
 
 const lintDirective = /^\s*(?:oxlint|eslint)-(?:disable|enable)\b/u;
 const typeScriptDirective = /^\s*@ts-expect-error\b/u;
