@@ -6,7 +6,7 @@ How to set up a bottrall project, or bring an existing one in line: the technolo
 
 ### Every repo
 
-- **GitHub**, under `bottrall`, with **GitHub Actions** for CI and releases. Third-party Actions are pinned to commit hashes, with the version in a comment, and Renovate keeps them current; `bottrall/deps`'s fix workflow stays on `@main`.
+- **GitHub**, under `bottrall`, with **GitHub Actions** for CI and releases. Third-party Actions are pinned to commit hashes, with the version in a comment, and Renovate keeps them current; `bottrall/deps`'s fix workflow and blueprint's `rubygems-api-key` action stay on `@main`.
 - **`bin/` scripts** for every task (setup, test, lint, typecheck, build, …). People, CI and agents run the same commands, so a local pass means a CI pass: `bin/ci` runs each `run: bin/...` line of `.github/workflows/ci.yml` in order, so a check added to CI runs locally too.
 - **Conventional Commits** PR titles, squash-merged, so each title becomes the commit on `main`.
 - **release-please** for anything that publishes: it turns those titles into the version bump and changelog. Publishing uses the registry's **trusted publishing**, so no API key is stored anywhere.
@@ -219,7 +219,7 @@ A project that publishes releases through release-please and `release.yml`:
 - **Lockfile.** A `lockfile` job runs `bundle lock` on the release PR, since release-please doesn't update the lockfile's checksums.
 - **Trusted publisher.** Before the first release PR is merged, the user adds a pending trusted publisher on the registry it publishes to: repository `bottrall/<name>`, workflow `release.yml`, environment `release`. Ask them to, and wait for confirmation.
 - **Don't rename.** A trusted publisher is tied to the workflow's file name and the environment, so renaming either stops publishing.
-- **RubyGems owner.** RubyGems lets trusted publishing create a new gem only when the token exchange names the account that will own it, and no release of `rubygems/configure-rubygems-credentials` sends that `owner` yet. So `release.yml` exchanges the OIDC token itself, naming bottrall's RubyGems.org user ID.
+- **RubyGems owner.** RubyGems lets trusted publishing create a new gem only when the token exchange names the account that will own it, and no release of `rubygems/configure-rubygems-credentials` sends that `owner` yet. So `release.yml` exchanges the OIDC token itself through blueprint's [`rubygems-api-key`](.github/actions/rubygems-api-key/action.yml) action, which names bottrall's RubyGems.org user ID. It is a composite action, so its steps run in the calling job and the token still names that repo's `release.yml` and `release` environment, which the trusted publisher matches.
 - **CI on release PRs.** GitHub Actions opens the release PRs, which doesn't trigger CI. Close and reopen one to run its checks before merging.
 
 ## Checking an existing repo

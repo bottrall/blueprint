@@ -1,0 +1,23 @@
+name: RubyGems API key
+description: Exchanges the job's OIDC token for a RubyGems API key, naming bottrall's RubyGems.org account as the gem's owner, and exports it as GEM_HOST_API_KEY. The job needs the id-token write permission.
+
+runs:
+  using: composite
+  steps:
+    - name: Exchange the OIDC token for a RubyGems API key, naming the gem's owner
+      env:
+        BOTTRALL_RUBYGEMS_USER_ID: "240211"
+      shell: bash
+      run: |
+        jwt=$(curl -sS --fail-with-body -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+          "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=rubygems.org" | jq -r .value)
+        response=$(jq -n --arg jwt "$jwt" --arg owner "$BOTTRALL_RUBYGEMS_USER_ID" '{jwt: $jwt, owner: $owner}' |
+          curl -sS -X POST -H "Content-Type: application/json" --data @- \
+            https://rubygems.org/api/v1/oidc/trusted_publisher/exchange_token)
+        key=$(jq -r '.rubygems_api_key // empty' <<<"$response")
+        if [[ -z $key ]]; then
+          echo "::error::RubyGems refused the token exchange: ${response}"
+          exit 1
+        fi
+        echo "::add-mask::${key}"
+        echo "GEM_HOST_API_KEY=${key}" >> "$GITHUB_ENV"
