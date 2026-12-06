@@ -1,5 +1,4 @@
 # Generated from lib/rubocop/cop/bottrall.rb with RBS::Inline
 
-# The `Bottrall/` cop department.
 module RuboCop::Cop::Bottrall
 end

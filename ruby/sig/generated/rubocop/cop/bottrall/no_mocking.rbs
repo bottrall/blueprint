@@ -1,8 +1,5 @@
 # Generated from lib/rubocop/cop/bottrall/no_mocking.rb with RBS::Inline
 
-# Flags `stub`, `Minitest::Mock`, and, for code under one of the
-# `OwnedNamespaces`, methods patched in with `define_singleton_method` or
-# `define_method` (directly, through `singleton_class`, or via `send`).
 class RuboCop::Cop::Bottrall::NoMocking < RuboCop::Cop::Base
   MSG: ::String
 

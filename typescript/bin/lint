@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Lint with oxlint (using the package's own base config) and check formatting with oxfmt; --fix fixes both.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

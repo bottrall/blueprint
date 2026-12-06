@@ -1,5 +1,4 @@
 # Generated from lib/rubocop/bottrall.rb with RBS::Inline
 
-# The plugin's namespace; its cops live under RuboCop::Cop::Bottrall.
 module RuboCop::Bottrall
 end

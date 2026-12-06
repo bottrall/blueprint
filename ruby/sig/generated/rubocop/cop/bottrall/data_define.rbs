@@ -1,7 +1,5 @@
 # Generated from lib/rubocop/cop/bottrall/data_define.rb with RBS::Inline
 
-# rbs-inline and Steep type exactly one `Data.define` shape, so anything else
-# (including `Struct`) is flagged.
 class RuboCop::Cop::Bottrall::DataDefine < RuboCop::Cop::Base
   PLAIN_CLASS: ::String
 

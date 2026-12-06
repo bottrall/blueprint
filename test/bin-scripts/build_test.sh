@@ -1,5 +1,4 @@
 # shellcheck shell=bash
-# bin/build
 
 test_build_ruby_runs_rake_build() {
   repo ruby

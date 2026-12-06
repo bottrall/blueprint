@@ -13,7 +13,6 @@ Gem::Specification.new do |spec|
                      '(config/rbs-inline.yml), and the custom Bottrall/ cops.'
   spec.homepage = 'https://github.com/bottrall/blueprint/tree/main/ruby#readme'
   spec.license = 'MIT'
-  # Every Ruby that isn't end-of-life.
   spec.required_ruby_version = '>= 3.3'
 
   spec.metadata['homepage_uri'] = spec.homepage
@@ -23,15 +22,11 @@ Gem::Specification.new do |spec|
   spec.metadata['rubygems_mfa_required'] = 'true'
   spec.metadata['default_lint_roller_plugin'] = 'RuboCop::Bottrall::Plugin'
 
-  # sig/_private ships too: RBS skips `_`-prefixed directories when the gem's
-  # signatures are loaded as a library, so its stubs stay private.
   spec.files = Dir['lib/**/*.rb', 'sig/**/*.rbs', 'config/*.yml', 'README.md', 'CHANGELOG.md', 'LICENSE']
   spec.require_paths = ['lib']
 
   spec.add_dependency 'lint_roller', '~> 1.1'
-  # 1.72 is the first RuboCop with the lint_roller plugin system.
   spec.add_dependency 'rubocop', '>= 1.72', '< 2'
-  # The first releases that register as lint_roller plugins.
   spec.add_dependency 'rubocop-minitest', '~> 0.41'
   spec.add_dependency 'rubocop-performance', '~> 1.24'
   spec.add_dependency 'rubocop-rake', '~> 0.7'

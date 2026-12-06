@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# Checks lint and formatting in both packages, then lints the Ruby starter with the in-repo cops; --fix
-# fixes what it can in the packages.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=lib/each.sh
 source bin/lib/each.sh
-run_each lint "$@"
+run_in_each_package lint "$@"

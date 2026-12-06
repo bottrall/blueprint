@@ -19,7 +19,6 @@ export default {
   create(context) {
     return {
       TSAsExpression: (node) => {
-        // `as const` narrows to literal types without asserting an unverified shape.
         if (isConstAssertion(node)) {
           return;
         }

@@ -1,5 +1,4 @@
 sources:
-  # Pinned so an upstream push can't break typecheck with no gem change.
   - type: git
     name: ruby/gem_rbs_collection
     remote: https://github.com/ruby/gem_rbs_collection.git

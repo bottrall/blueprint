@@ -1,6 +1,5 @@
 const classBearingName = /^\w*[cC]lass(?:es|Names?)$/u;
 
-// Preact takes `class`; React-style `className` works too. Both feed the Tailwind lint selectors.
 const classAttributes = new Set(["class", "className"]);
 
 const attributeMessage =

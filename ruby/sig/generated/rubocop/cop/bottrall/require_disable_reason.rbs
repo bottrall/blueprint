@@ -1,7 +1,5 @@
 # Generated from lib/rubocop/cop/bottrall/require_disable_reason.rb with RBS::Inline
 
-# Every `rubocop:disable` / `rubocop:todo`, and every coverage exclusion, has
-# to say why: end it with `-- <reason>`.
 class RuboCop::Cop::Bottrall::RequireDisableReason < RuboCop::Cop::Base
   MSG: ::String
 
@@ -11,7 +9,6 @@ class RuboCop::Cop::Bottrall::RequireDisableReason < RuboCop::Cop::Base
 
   COVERAGE_DIRECTIVE: ::Regexp
 
-  # SimpleCov reads `:nocov:` only on a line of its own.
   NOCOV: ::Regexp
 
   REASON: ::Regexp

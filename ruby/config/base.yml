@@ -1,14 +1,3 @@
-# The shared Ruby style. A project inherits it with
-#
-#   plugins:
-#     - rubocop-bottrall
-#   inherit_gem:
-#     rubocop-bottrall:
-#       - config/base.yml
-#   inherit_mode:
-#     merge:
-#       - Exclude
-
 plugins:
   - rubocop-minitest
   - rubocop-performance
@@ -40,7 +29,6 @@ Layout/RedundantLineBreak:
   Enabled: true
   InspectBlocks: false
 
-# An empty `rescue` says `nil`, not a filler comment.
 Lint/SuppressedException:
   AllowComments: false
 
@@ -50,13 +38,9 @@ Metrics:
 Metrics/BlockNesting:
   Enabled: true
 
-# Bottrall/MultipleAssertions replaces it: this one only looks inside a class
-# whose name ends in `Test`, so it misses specs written with a top-level
-# `describe`.
 Minitest/MultipleAssertions:
   Enabled: false
 
-# Disabled in rubocop-performance's defaults, so `NewCops: enable` skips it.
 Performance/SelectMap:
   Enabled: true
 

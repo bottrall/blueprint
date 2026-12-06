@@ -7,7 +7,6 @@ module TestOrder
   extend self
 
   DESCRIBED_METHOD = /\A(?<kind>[#.])(?<name>.+)\z/
-  # rubocop-bottrall's Bottrall::TestMapping.source_path maps a test to its source the same way: keep the two in step.
   TEST_FILE = %r{\A(?<root>.*/)?test/(?<path>.+)_test\.rb\z}
 
   Test = Data.define(:describe, :name, :file, :line, :source, :method_name, :singleton)
@@ -73,8 +72,6 @@ module TestOrder
   end
 
   def furthest(lines, cases)
-    # A line in the method's final `case` counts as the `case` line, so the
-    # tests of its arms tie, whichever order they're written in.
     lines.map { |line| cases.find { |range| range.cover?(line) }&.begin || line }.max
   end
 

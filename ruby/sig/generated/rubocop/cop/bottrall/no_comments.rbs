@@ -1,0 +1,31 @@
+# Generated from lib/rubocop/cop/bottrall/no_comments.rb with RBS::Inline
+
+class RuboCop::Cop::Bottrall::NoComments < RuboCop::Cop::Base
+  MSG: ::String
+
+  ANNOTATION: ::Regexp
+
+  ANNOTATION_CONTINUATION: ::Regexp
+
+  SHEBANG: ::Regexp
+
+  DIRECTIVE: ::Regexp
+
+  LICENSE_NOTICE: ::Regexp
+
+  MACHINE_INSTRUCTION: Regexp
+
+  # @rbs return: void
+  def on_new_investigation: () -> void
+
+  private
+
+  # @rbs above: Parser::Source::Comment
+  # @rbs below: Parser::Source::Comment
+  # @rbs return: bool
+  def continues_annotation?: (Parser::Source::Comment above, Parser::Source::Comment below) -> bool
+
+  # @rbs text: String
+  # @rbs return: bool
+  def machine_instruction?: (String text) -> bool
+end

@@ -9,7 +9,6 @@ const functionTypes = new Set([
   "ArrowFunctionExpression",
 ]);
 
-// A tool loads its config file itself, so the file is an entry point.
 const configFile = /\.config\.[cm]?[jt]s$/u;
 
 function isMember(node, object, property) {
@@ -22,16 +21,15 @@ function isMember(node, object, property) {
   );
 }
 
-function isInParameters(node) {
+function isInDefaultValue(node) {
   const { parent } = node;
   if (!parent) {
     return false;
   }
-  // The only calls or member reads a function's params can hold are default values.
   if (functionTypes.has(parent.type) && parent.params.includes(node)) {
     return true;
   }
-  return isInParameters(parent);
+  return isInDefaultValue(parent);
 }
 
 export default {
@@ -57,7 +55,7 @@ export default {
     }
 
     function check(node) {
-      if (!isInParameters(node)) {
+      if (!isInDefaultValue(node)) {
         context.report({ node, message });
       }
     }

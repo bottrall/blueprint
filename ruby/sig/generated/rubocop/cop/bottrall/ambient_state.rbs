@@ -5,7 +5,6 @@ class RuboCop::Cop::Bottrall::AmbientState < RuboCop::Cop::Base
 
   RESTRICT_ON_SEND: Array[Symbol]
 
-  # Set per frame or per thread, so there is nothing process-wide to inject.
   FRAME_LOCAL: Array[Symbol]
 
   # @rbs node: RuboCop::AST::SendNode

@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Install the gem's dependencies, then the RBS signatures rbs_collection.lock.yaml locks.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

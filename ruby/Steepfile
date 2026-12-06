@@ -11,7 +11,6 @@ target :lib do
 
   check 'lib'
 
-  # The gems' signatures, which bin/setup installs.
   collection_config 'rbs_collection.yaml'
 
   configure_code_diagnostics(D::Ruby.all_error)

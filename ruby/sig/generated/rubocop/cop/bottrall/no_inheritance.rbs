@@ -1,10 +1,5 @@
 # Generated from lib/rubocop/cop/bottrall/no_inheritance.rb with RBS::Inline
 
-# Flags a class with a superclass, unless the superclass is
-#
-# - listed in `AllowedParents` (framework-mandated parents),
-# - named `...Error`, or
-# - a core class that is `Exception` or descends from `StandardError`.
 class RuboCop::Cop::Bottrall::NoInheritance < RuboCop::Cop::Base
   MSG: ::String
 

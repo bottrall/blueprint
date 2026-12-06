@@ -13,7 +13,6 @@ Rake::TestTask.new(:test) do |t|
 end
 
 RuboCop::RakeTask.new(:lint_gem) do |t|
-  # The gem lints with its own .rubocop.yml, never a parent directory's.
   t.options = ['--ignore-parent-exclusion', *ENV.fetch('RUBOCOP_OPTS', '').split]
 end
 
@@ -25,13 +24,11 @@ task :lint_starter do
     'require_path' => 'example/gem',
     'description' => 'An example gem.'
   }
-  # Outside the repo, so no parent .rubocop.yml excludes the copy.
   Dir.mktmpdir('starter') do |dir|
     cp_r "#{__dir__}/../templates/ruby/.", dir
     Dir.glob("#{dir}/**/*", File::FNM_DOTMATCH).select { |path| File.file?(path) }.each do |path|
       File.write(path, File.read(path).gsub(/\{\{([a-z_]+)\}\}/) { placeholders.fetch(Regexp.last_match(1)) })
     end
-    # In this bundle rather than the copy's, whose Gemfile asks for the released gem.
     sh 'rubocop', chdir: dir
   end
 end
@@ -39,7 +36,6 @@ end
 desc 'Lint the gem, then the Ruby starter'
 task lint: %i[lint_gem lint_starter]
 
-# The typecheck tasks are the Ruby starter's, so the gem checks its signatures the way a starter repo does.
 import "#{__dir__}/../templates/ruby/rakelib/typecheck.rake"
 
 desc 'Build the gem into pkg/, then install it into an empty GEM_HOME and check it loads'
@@ -52,8 +48,6 @@ task :build do
   mkdir_p 'tmp'
   Dir.mktmpdir('install', 'tmp') do |dir|
     gem_home = File.expand_path(dir)
-    # The empty GEM_HOME receives only the built gem; its dependencies resolve
-    # from the bundle's gem path, so --local never reaches the network.
     env = { 'GEM_HOME' => gem_home, 'GEM_PATH' => [gem_home, *Gem.path].join(File::PATH_SEPARATOR) }
     check = <<~RUBY
       require 'rubocop-bottrall'

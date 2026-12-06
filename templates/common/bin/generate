@@ -1,12 +1,9 @@
 #!/usr/bin/env bash
-# Regenerates generated files (such as sig/generated) through `rake generate`, or keeps them current with --watch.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=lib/stack.sh
 source bin/lib/stack.sh
 
-# Generation is Rake's alone, so --watch picks `generate:watch` here rather
-# than the TS side it picks in bin/test.
 task=generate
 for arg in "$@"; do
   case $arg in

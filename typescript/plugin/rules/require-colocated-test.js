@@ -6,8 +6,6 @@ import { endsWithPath } from "../paths.js";
 const message =
   "This module exports behavior but has no colocated test — add a sibling `*.test` file.";
 
-// Behavior the testing doc requires a test for: function, component, and class declarations.
-// Plain values, type aliases, and re-exports carry none, so files holding only those are exempt.
 const callableTypes = new Set([
   "FunctionDeclaration",
   "ClassDeclaration",

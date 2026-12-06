@@ -1,6 +1,5 @@
 module AST
   class Node
-    # The collection types it as `String`, so a node can't be a hash key.
     def hash: () -> Integer
             | ...
   end

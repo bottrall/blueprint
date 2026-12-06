@@ -17,7 +17,6 @@ module RuboCop
     def valid?: () -> bool
   end
 
-  # Its methods are module functions.
   module PathUtil
     def self.smart_path: (String path) -> String
   end
@@ -36,8 +35,6 @@ end
 
 module Parser
   module Source
-    # RuboCop adds its comment helpers to parser's comments, not to the
-    # RuboCop::AST::Comment the collection's signatures name.
     class Comment
       include RuboCop::Ext::Comment
     end

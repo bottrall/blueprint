@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Check sig/ and the RBS collection are current, lint sig/, then type-check lib/ with Steep.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

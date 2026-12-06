@@ -1,5 +1,4 @@
 # shellcheck shell=bash
-# bin/lint
 
 test_lint_ruby_runs_rake_lint() {
   repo ruby

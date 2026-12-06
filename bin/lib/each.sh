@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Runs one bin/ script in each package (ruby/, typescript/), always both, and
-# exits non-zero if either failed. Sourced by the root bin/ scripts.
-run_each() {
+run_in_each_package() {
   local script=$1 status=0
   shift
   for pkg in ruby typescript; do
@@ -11,7 +9,6 @@ run_each() {
   return "$status"
 }
 
-# The tests for the starter bin/ scripts in templates/common/bin.
-run_template_tests() {
+run_starter_bin_tests() {
   test/bin-scripts/run
 }

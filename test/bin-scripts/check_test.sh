@@ -1,5 +1,4 @@
 # shellcheck shell=bash
-# bin/check
 
 test_check_mixed_fixes_then_typechecks_then_tests() {
   repo mixed

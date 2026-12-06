@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# rbs-inline and Steep type exactly one `Data.define` shape, so anything else
-# (including `Struct`) is flagged.
 class RuboCop::Cop::Bottrall::DataDefine < RuboCop::Cop::Base
   PLAIN_CLASS = 'use a plain class: frozen when nothing changes, with typed readers and a typed `initialize`'
   PLACEMENT_MSG = "Assign `Data.define` to a bare constant in its owner's body " \
@@ -50,7 +48,6 @@ class RuboCop::Cop::Bottrall::DataDefine < RuboCop::Cop::Base
   def on_class(node)
     name = node.identifier
     nesting = module_nesting(node)
-    # `class Name` opens Name in the innermost scope; only a qualified name is looked up.
     names = name.namespace ? lookups(name, nesting) : [qualify(nesting.first, name)]
     add_offense(name, message: BEHAVIOUR_MSG) if @records.intersect?(names)
   end
@@ -99,7 +96,6 @@ class RuboCop::Cop::Bottrall::DataDefine < RuboCop::Cop::Base
 
   # @rbs return: bool
   def lib_file?
-    # rbs-inline isn't run over tests, so only `lib/` needs the member types.
     config.path_relative_to_config(processed_source.file_path).match?(%r{(?:\A|/)lib/})
   end
 
@@ -109,8 +105,6 @@ class RuboCop::Cop::Bottrall::DataDefine < RuboCop::Cop::Base
   # @rbs return: bool?
   def annotated?(member, arguments, statement)
     line = member.first_line
-    # rbs-inline reads a member's type only from a comment strictly between the
-    # first and last lines of the constant assignment.
     statement.first_line < line && line < statement.last_line &&
       arguments.one? { |argument| argument.first_line == line } &&
       processed_source.comment_at_line(line)&.text&.match?(ANNOTATION)

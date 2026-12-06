@@ -6,7 +6,6 @@ require 'rubocop-bottrall'
 require 'fileutils'
 require 'tmpdir'
 
-# Runs one cop over a source string and returns its offenses or its corrected source.
 module CopHelper
   def offenses(...)
     investigate(...).offenses
@@ -25,8 +24,6 @@ module CopHelper
   def investigate(source, config: {}, path: 'lib/example.rb', options: {}, loaded_path: nil)
     rubocop_config = RuboCop::Config.new({ cop_class.badge.to_s => config }, loaded_path)
     processed = RuboCop::ProcessedSource.new(source, RUBY_VERSION.to_f, path)
-    # Parsing a disable directive reads the registry and config, and without
-    # them the commissioner swallows the error and reports no offenses.
     processed.registry = RuboCop::Cop::Registry.global
     processed.config = rubocop_config
     cops = [cop_class.new(rubocop_config, options)]
@@ -34,7 +31,6 @@ module CopHelper
   end
 end
 
-# Writes file trees for cops that read other files. The including test defines `check`.
 module FileTreeHelper
   def write(root, files)
     files.each do |path, content|

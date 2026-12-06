@@ -2,8 +2,6 @@
 
 require 'lint_roller'
 
-# Registers the cops' defaults (config/default.yml) with RuboCop's plugin
-# system, so `plugins: [rubocop-bottrall]` is all a project needs to load them.
 class RuboCop::Bottrall::Plugin < LintRoller::Plugin
   # @rbs return: LintRoller::About
   def about

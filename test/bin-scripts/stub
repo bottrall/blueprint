@@ -1,12 +1,4 @@
 #!/usr/bin/env bash
-# Stands in for bundle and pnpm: records each command line in $STUB_LOG, lists
-# $STUB_RAKE_TASKS for `bundle exec rake -P` (or, when $STUB_RAKE_FAIL is
-# "status message", prints the message to stderr and exits with the status),
-# and exits 1 when the command line matches one of the newline-separated globs
-# in $STUB_FAIL. The linters' file lists print $STUB_RUBY_FILES (RuboCop's
-# default config), $STUB_RUBOCOP_FILES (the repo's) and $STUB_OXLINT_FILES,
-# and aren't recorded. Each variable named in $STUB_ENV that's set is recorded
-# as NAME=value before the command.
 set -euo pipefail
 
 line=$(basename "$0")
