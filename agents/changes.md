@@ -18,6 +18,6 @@ While writing:
 
 After a change:
 
-- When behaviour changes, find every sentence in the README, guides and comments about it and make each one match what the code checks.
+- When behaviour changes, find every sentence in the README and guides about it and make each one match what the code checks.
 - When a review finds a bug, fix its class: search the diff for the same shape and test each instance.
 - A follow-up you mention in a PR body is an issue you file before merging.

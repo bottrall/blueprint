@@ -1,7 +1,5 @@
 # Generated from lib/rubocop/cop/bottrall/rbs_inline_form.rb with RBS::Inline
 
-# rbs-inline types a method from the comment block ending on the line above its
-# `def`, and silently types `untyped` whatever it can't read there.
 class RuboCop::Cop::Bottrall::RbsInlineForm < RuboCop::Cop::Base
   DOC_STYLE: ::String
 
@@ -19,16 +17,12 @@ class RuboCop::Cop::Bottrall::RbsInlineForm < RuboCop::Cop::Base
 
   KEYWORD_MSG: ::String
 
-  # The parameter names rbs-inline's tokenizer reads as keywords that can't
-  # start a parameter tag. Its other keywords still tag a parameter when a `:`
-  # follows them.
   KEYWORDS: Array[Symbol]
 
   TYPED_PARAMS: Array[Symbol]
 
   SIGILS: Hash[Symbol, String]
 
-  # `@rbs!` embeds RBS rather than annotating the method.
   ANNOTATION: ::Regexp
 
   PARAM_TAG: ::Regexp

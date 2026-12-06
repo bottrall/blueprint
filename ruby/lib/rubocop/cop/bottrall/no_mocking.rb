@@ -1,8 +1,5 @@
 # frozen_string_literal: true
 
-# Flags `stub`, `Minitest::Mock`, and, for code under one of the
-# `OwnedNamespaces`, methods patched in with `define_singleton_method` or
-# `define_method` (directly, through `singleton_class`, or via `send`).
 class RuboCop::Cop::Bottrall::NoMocking < RuboCop::Cop::Base
   MSG = "Don't mock code you own: inject a real lightweight fake instead. " \
         'Mock a genuine third party only at its API boundary.'
@@ -77,8 +74,6 @@ class RuboCop::Cop::Bottrall::NoMocking < RuboCop::Cop::Base
   def built_from_owned_constant?(receiver, node)
     parent = node.parent
     patch = parent.is_a?(RuboCop::AST::BlockNode) && parent.send_node.equal?(node) ? parent : node
-    # Only a local built in the patch's own scope has a type the cop can see:
-    # a block parameter or a helper's return value could be anything.
     scope = patch.each_ancestor(:any_block, :any_def).first || patch.ancestors.fetch(-1)
     scope.each_descendant(:lvasgn).any? do |assignment|
       value = assignment.expression

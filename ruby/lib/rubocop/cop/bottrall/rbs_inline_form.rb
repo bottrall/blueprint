@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# rbs-inline types a method from the comment block ending on the line above its
-# `def`, and silently types `untyped` whatever it can't read there.
 class RuboCop::Cop::Bottrall::RbsInlineForm < RuboCop::Cop::Base
   DOC_STYLE = 'one `# @rbs name: Type` per parameter and `# @rbs return: Type`'
   COLON_METHOD_TYPE_MSG = "Replace the `#:` method type with #{DOC_STYLE}, or with `# @rbs (...) -> Type` " \
@@ -17,14 +15,10 @@ class RuboCop::Cop::Bottrall::RbsInlineForm < RuboCop::Cop::Base
   KEYWORD_MSG = 'Rename `%<name>s`: rbs-inline reads it in a `# @rbs` tag as an RBS keyword and types the ' \
                 'parameter `untyped`.'
 
-  # The parameter names rbs-inline's tokenizer reads as keywords that can't
-  # start a parameter tag. Its other keywords still tag a parameter when a `:`
-  # follows them.
   KEYWORDS = %i[as in out return self unchecked yields].freeze #: Array[Symbol]
   TYPED_PARAMS = %i[arg optarg kwarg kwoptarg restarg kwrestarg blockarg].freeze #: Array[Symbol]
   SIGILS = { restarg: '*', kwrestarg: '**', blockarg: '&' }.freeze #: Hash[Symbol, String]
 
-  # `@rbs!` embeds RBS rather than annotating the method.
   ANNOTATION = /\A#\s*@rbs(?![!\w])\s*(?<body>.*)/
   PARAM_TAG = /\A(?<tag>(?:\*\*?|&)(?:[a-z]\w*)?|[a-z]\w*)\s*:/
   KINDS = {
@@ -56,8 +50,6 @@ class RuboCop::Cop::Bottrall::RbsInlineForm < RuboCop::Cop::Base
   # @rbs node: RuboCop::AST::DefNode
   # @rbs return: Array[Parser::Source::Comment]
   def leading_comments(node)
-    # rbs-inline reads consecutive whole-line comments starting in the same
-    # column, the last on the line above the `def`.
     column = processed_source.comment_at_line(node.first_line - 1)&.loc&.column
     RuboCop::Cop::Bottrall::LeadingComments.of(processed_source, node.first_line)
                                            .take_while { |comment| comment.loc.column == column }
@@ -81,7 +73,6 @@ class RuboCop::Cop::Bottrall::RbsInlineForm < RuboCop::Cop::Base
   # @rbs comment: Parser::Source::Comment
   # @rbs return: String
   def tag(comment)
-    # Only a comment `kind` sorted as a tag reaches here, so it has a body and a tag.
     annotation = body(comment) #: String
     annotation[PARAM_TAG, :tag] #: String
   end
@@ -96,7 +87,6 @@ class RuboCop::Cop::Bottrall::RbsInlineForm < RuboCop::Cop::Base
   # @rbs params: Array[RuboCop::AST::ArgNode]
   # @rbs return: void
   def flag_unknown_tags(tags, params)
-    # A bare `&` tag types the block of a method that yields without naming it.
     names = ['&', *params.map { |param| tag_name(param) }]
     tags.reject { |comment| names.include?(tag(comment)) }
         .each { |comment| add_offense(comment, message: format(UNKNOWN_TAG_MSG, tag: tag(comment))) }
@@ -107,10 +97,8 @@ class RuboCop::Cop::Bottrall::RbsInlineForm < RuboCop::Cop::Base
   # @rbs params: Array[RuboCop::AST::ArgNode]
   # @rbs return: void
   def check_form(node, annotations, params)
-    # An overriding method takes its types from the method it overrides.
     return if annotations.key?(:override)
     return flag(annotations.fetch(:colon_method_type), COLON_METHOD_TYPE_MSG) if annotations.key?(:colon_method_type)
-    # A generic method takes the whole-method form.
     return if annotations.key?(:generic)
 
     underscored = params.select { |param| param.name.to_s.start_with?('_') }

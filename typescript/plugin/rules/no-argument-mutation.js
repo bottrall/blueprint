@@ -14,8 +14,7 @@ const arrayMethods = new Set([
 const collectionMethods = new Set(["add", "clear", "delete", "set"]);
 const collectionTypes = new Set(["Map", "Set", "WeakMap", "WeakSet"]);
 
-function isCollection(parameter) {
-  // Without type information, a parameter is a Map or Set only when its annotation says so.
+function isAnnotatedCollection(parameter) {
   const type = parameter.typeAnnotation?.typeAnnotation;
   return (
     type?.type === "TSTypeReference" &&
@@ -26,7 +25,9 @@ function isCollection(parameter) {
 
 function isMutatingMethod(member, parameter) {
   const method = member.property.name;
-  return arrayMethods.has(method) || (collectionMethods.has(method) && isCollection(parameter));
+  return (
+    arrayMethods.has(method) || (collectionMethods.has(method) && isAnnotatedCollection(parameter))
+  );
 }
 
 function isObjectAssign(callee) {
@@ -53,7 +54,6 @@ function mutatingCall(identifier, parameter) {
 }
 
 function holdsCallerValue(definition) {
-  // A rest parameter (`...items`, `{ ...options }`) is a new array or object built on every call.
   return definition.type === "Parameter" && definition.name.parent.type !== "RestElement";
 }
 

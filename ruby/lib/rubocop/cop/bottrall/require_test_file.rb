@@ -27,7 +27,6 @@ class RuboCop::Cop::Bottrall::RequireTestFile < RuboCop::Cop::Base
   # @rbs file: String
   # @rbs return: bool
   def fixture?(file)
-    # Relative to the project, so a checkout that sits inside a test/ directory is still checked.
     %r{(\A|/)test/(.*/)?lib/}.match?(config.path_relative_to_config(file))
   end
 

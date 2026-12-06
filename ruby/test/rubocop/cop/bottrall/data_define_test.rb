@@ -75,7 +75,7 @@ describe RuboCop::Cop::Bottrall::DataDefine do
       assert_equal [cop_class::MEMBER_MSG], messages("module Shop\n  Line = Data.define(*FIELDS)\nend\n")
     end
 
-    it 'allows members without types outside lib/' do
+    it 'allows members without types outside lib/, since rbs-inline is not run over tests' do
       assert_empty in_test("module Shop\n  Line = Data.define(:sku, :quantity)\nend\n")
     end
 
@@ -87,11 +87,11 @@ describe RuboCop::Cop::Bottrall::DataDefine do
       assert_equal [2], offense_lines("module Shop\n  line = Data.define(\n    :sku #: String\n  )\nend\n")
     end
 
-    it 'flags a member in lib/ typed on the line the assignment starts' do
+    it 'flags a member in lib/ typed on the line the assignment starts, where rbs-inline does not read it' do
       assert_equal [2], offense_lines("module Shop\n  Line = Data.define(:sku) #: String\nend\n")
     end
 
-    it 'flags a member in lib/ typed on the line the assignment ends' do
+    it 'flags a member in lib/ typed on the line the assignment ends, where rbs-inline does not read it' do
       source = "module Shop\n  Line = Data.define(\n    :sku, #: String\n    :code) #: String\nend\n"
 
       assert_equal [4], offense_lines(source)
@@ -199,7 +199,7 @@ describe RuboCop::Cop::Bottrall::DataDefine do
       assert_equal [5], in_test("#{record}module Billing\n  class ::Shop::Orders::Line; end\nend\n")
     end
 
-    it 'allows a class with the same name in a nested module' do
+    it 'allows a class with the same name in a nested module, since a bare `class Name` opens it there' do
       assert_empty in_test("#{record}module Shop::Orders\n  module Admin\n    class Line; end\n  end\nend\n")
     end
   end

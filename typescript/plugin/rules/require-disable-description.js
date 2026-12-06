@@ -2,8 +2,6 @@ const message = "A lint disable directive must explain why — add ` -- <reason>
 
 const directive = /^\s*(?:oxlint|eslint)-disable(?:-next-line|-line)?(?:\s|$)/u;
 
-// The `--` separator introduces the human-readable reason.
-// Without it, oxlint reads the trailing text as rule names and mis-parses the directive.
 const description = /\s--\s*\S/u;
 
 function lacksDescription(comment) {

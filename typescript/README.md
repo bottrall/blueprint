@@ -136,9 +136,7 @@ Checked against oxlint 1.93.0 with this package installed into a consumer's `nod
 | `bottrall/no-screaming-case`           | base                      | `SCREAMING_CASE` variable names (not in `.d.ts` files).                                                                                                                                                                           |
 | `bottrall/require-disable-description` | base                      | `eslint-disable` / `oxlint-disable` directives without a ` -- <reason>`.                                                                                                                                                          |
 | `bottrall/test-order`                  | base                      | In a `*.test.ts(x)`, a `describe(fn, …)` after the `describe` of a function its colocated `*.ts(x)` exports later. Default exports are not checked.                                                                               |
-| `bottrall/header-comment`              | base                      | A prose comment directly above a function, method, default export or function-valued variable, reported once per comment. A why about the whole function goes on the first line inside it.                                        |
-| `bottrall/no-history-comments`         | base                      | History, deferred work or a tool version in a prose comment: "previously", "no longer", "used to", "for now", "yet", TODO, FIXME, "Steep 2.1".                                                                                    |
-| `bottrall/no-test-comments`            | base, test files          | A prose comment in a `*.test.*` or `*.spec.*` file.                                                                                                                                                                               |
+| `bottrall/no-comments`                 | base                      | Every comment but a machine instruction or a license notice.                                                                                                                                                                      |
 | `bottrall/no-unlintable-classes`       | app                       | `class` / `className` values and `cx()` arguments that the Tailwind rules cannot see.                                                                                                                                             |
 | `bottrall/require-colocated-test`      | app, your source override | A module that exports a function, component or class with no sibling `*.test.*` / `*.spec.*` file. Option: `{ "exempt": ["<path suffix>"] }`.                                                                                     |
 | `no-restricted-properties`             | app, unit tests           | `vi.mock`, `vi.doMock` and `vi.spyOn`.                                                                                                                                                                                            |
@@ -153,7 +151,15 @@ Checked against oxlint 1.93.0 with this package installed into a consumer's `nod
 }
 ```
 
-The three comment rules judge prose only. They leave alone the shebang, `/// <reference>`, a comment starting with an `@` tag (`@ts-expect-error`, `/** @type {T} */`, `@jsxImportSource`), `oxlint-` and `eslint-` disable and enable directives, `v8`, `c8` and `istanbul` ignore directives, and `prettier-ignore`. `no-history-comments` matches its words in any case, skips words in backticks and the passive "is used to", and reads a capitalised name before a version ("Steep 2.1") or any name before a three-part one ("oxlint 1.93.0") as a tool version.
+`bottrall/no-comments` leaves alone the shebang, `oxlint-` and `eslint-` disable and enable directives, `@ts-expect-error`, `/// <reference>`, a `v8`, `c8` or `istanbul` `ignore` coverage directive, and a license notice: a comment starting with `SPDX-License-Identifier:` or `Copyright`. Everything else, a JSDoc block included, is reported. Name things so the code says what it does; a why the code can't show is a test named for the behaviour and its reason.
+
+A repo with generated code turns the rule off for those paths alone, in an `overrides` entry of its `.oxlintrc.json`, so the other rules still lint them:
+
+```json
+"overrides": [
+  { "files": ["src/generated/**"], "rules": { "bottrall/no-comments": "off" } }
+]
+```
 
 The rules without a `bottrall/` prefix are oxlint's own. To use a `bottrall/*` rule outside these configs, load the plugin yourself with `"jsPlugins": ["./node_modules/@bottrall/oxlint-config/plugin/index.js"]`.
 

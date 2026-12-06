@@ -7,7 +7,6 @@ class RuboCop::Cop::Bottrall::NoArgumentMutation < RuboCop::Cop::Base
 
   BANG: ::Regexp
 
-  # A *rest or **options parameter is a new array or hash on every call, so it isn't the caller's object.
   CALLER_OWNED: Array[Symbol]
 
   # @rbs return: Class

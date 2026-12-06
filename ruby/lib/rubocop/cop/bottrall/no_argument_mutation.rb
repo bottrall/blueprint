@@ -7,7 +7,6 @@ class RuboCop::Cop::Bottrall::NoArgumentMutation < RuboCop::Cop::Base
     << []= append clear concat delete fill freeze insert pop prepend push replace shift unshift update
   ].to_set.freeze #: Set[Symbol]
   BANG = /\w!\z/
-  # A *rest or **options parameter is a new array or hash on every call, so it isn't the caller's object.
   CALLER_OWNED = %i[arg optarg kwarg kwoptarg].freeze #: Array[Symbol]
 
   # @rbs return: Class
@@ -29,7 +28,6 @@ class RuboCop::Cop::Bottrall::NoArgumentMutation < RuboCop::Cop::Base
   # @rbs variable: RuboCop::Cop::Bottrall::_Variable
   # @rbs return: void
   def check(variable)
-    # A reference a reassignment may reach (items = items.dup) may hold a copy, not the caller's object.
     reached_by_reassignment = variable.assignments.flat_map(&:references)
     variable.references
             .map(&:node)

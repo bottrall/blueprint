@@ -1,8 +1,0 @@
-# Generated from lib/rubocop/cop/bottrall/no_test_comments.rb with RBS::Inline
-
-class RuboCop::Cop::Bottrall::NoTestComments < RuboCop::Cop::Base
-  MSG: String
-
-  # @rbs return: void
-  def on_new_investigation: () -> void
-end

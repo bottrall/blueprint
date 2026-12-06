@@ -5,7 +5,6 @@ class RuboCop::Cop::Bottrall::AmbientState < RuboCop::Cop::Base
         '(its default value may read it).'
 
   RESTRICT_ON_SEND = %i[now today].freeze #: Array[Symbol]
-  # Set per frame or per thread, so there is nothing process-wide to inject.
   FRAME_LOCAL = %i[$~ $_ $! $@ $LAST_MATCH_INFO $LAST_READ_LINE $ERROR_INFO $ERROR_POSITION].freeze #: Array[Symbol]
 
   def_node_matcher :clock?, <<~PATTERN
@@ -51,8 +50,6 @@ class RuboCop::Cop::Bottrall::AmbientState < RuboCop::Cop::Base
   # @rbs node: RuboCop::AST::Node
   # @rbs return: bool?
   def in_method_body?(node)
-    # A default value sits in an `optarg` or `kwoptarg` inside the method's
-    # arguments, so it's reached before the method itself.
     node.each_ancestor(:optarg, :kwoptarg, :any_def).first&.any_def_type?
   end
 end

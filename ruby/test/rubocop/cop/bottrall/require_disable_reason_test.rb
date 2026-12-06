@@ -55,7 +55,7 @@ describe RuboCop::Cop::Bottrall::RequireDisableReason do
     assert_empty offenses("# :nocov: -- a tripwire\nrun\n# :nocov:\n")
   end
 
-  it 'flags the opening marker of each nocov block' do
+  it 'flags the opening marker of each nocov block, since alternate markers open and close a block' do
     assert_equal [4], offense_lines("# :nocov: -- a tripwire\nrun\n# :nocov:\n# :nocov:\nrun\n# :nocov:\n")
   end
 

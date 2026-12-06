@@ -3,6 +3,8 @@
 module RuboCop::Cop::Bottrall::TestMapping
   extend RuboCop::AST::NodePattern::Macros
 
+  TEST_FILE: ::Regexp
+
   # @rbs root: String
   # @rbs return: Array[String]
   def test_files: (String root) -> Array[String]

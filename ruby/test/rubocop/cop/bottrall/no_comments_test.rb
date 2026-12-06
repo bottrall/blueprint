@@ -1,0 +1,75 @@
+# frozen_string_literal: true
+
+require 'test_helper'
+
+describe RuboCop::Cop::Bottrall::NoComments do
+  include CopHelper
+
+  def cop_class = RuboCop::Cop::Bottrall::NoComments
+
+  {
+    'a trailing rbs-inline type' => "NAME = 'x' #: String\n",
+    'an rbs-inline method type' => "#: (String) -> void\ndef run(value) = value\n",
+    'the indented lines of an rbs-inline method type' => "#: (\n#    String\n#  ) -> void\ndef run(value) = value\n",
+    'an rbs-inline type application' => "list = build #[String]\n",
+    'an rbs-inline continuation line' => "#: (\n#|   Integer\n#| ) -> void\ndef run(value) = value\n",
+    'an @rbs tag' => "# @rbs value: String\n# @rbs return: void\ndef run(value) = value\n",
+    'a line continuing an @rbs tag' => "# @rbs value: String\n#   | Integer\ndef run(value) = value\n",
+    'every line of an @rbs! block' => "# @rbs!\n#   type name = String\n#\n#   type age = Integer\n",
+    'a Steep @dynamic annotation' => "# @dynamic name\nattr_reader :name\n",
+    'a Steep @type annotation' => "# @type var name: String\nname = build\n",
+    'a Steep @implements annotation' => "# @implements Comparable\n",
+    'a shebang' => "#!/usr/bin/env ruby\n",
+    'a rubocop directive' => "run # rubocop:disable Style/Foo -- the API demands it\n",
+    'a steep directive' => "run # steep:ignore\n",
+    'a simplecov directive' => "run # simplecov:disable branch -- the guard is a tripwire\n",
+    'a :nocov: directive' => "# :nocov: -- the guard is a tripwire\nrun\n# :nocov:\n",
+    'an SPDX license notice' => "# SPDX-License-Identifier: MIT\n",
+    'a copyright notice' => "# Copyright (c) 2026 Jake Bottrall\n",
+    'a frozen_string_literal magic comment' => "# frozen_string_literal: true\n",
+    'an encoding magic comment' => "# encoding: utf-8\n",
+    'an rbs_inline magic comment' => "# rbs_inline: enabled\n"
+  }.each do |exemption, source|
+    it "leaves #{exemption} alone" do
+      assert_empty offenses(source)
+    end
+  end
+
+  it 'flags a prose comment' do
+    assert_equal [1], offense_lines("# The API rejects an empty list.\nrun\n")
+  end
+
+  it 'flags a comment trailing code' do
+    assert_equal [1], offense_lines("run # the slow path\n")
+  end
+
+  it 'flags a comment in a test file' do
+    assert_equal [1], offense_lines("# Builds the fixture.\nrun\n", path: 'test/example_test.rb')
+  end
+
+  it 'flags each line of a comment, blank and indented ones included' do
+    assert_equal [1, 2, 3], offense_lines("# Steps:\n#\n#   first the header\n")
+  end
+
+  it 'flags an indented comment that code separates from an annotation' do
+    assert_equal [3], offense_lines("# @rbs value: String\nrun(value)\n#   indented\n")
+  end
+
+  it 'flags a prose comment directly below an annotation' do
+    assert_equal [2], offense_lines("# @rbs value: String\n# Validates it.\ndef run(value) = value\n")
+  end
+
+  it 'flags an @-tag no tool reads' do
+    assert_equal [1], offense_lines("# @param value [String]\ndef run(value) = value\n")
+  end
+
+  it 'flags a =begin block' do
+    assert_equal [1], offense_lines("=begin\nThe API rejects an empty list.\n=end\nrun\n")
+  end
+
+  it 'says what to do instead' do
+    assert_equal ['Delete the comment. Name things so the code says what it does; ' \
+                  "a why the code can't show is a test named for the behaviour and its reason."],
+                 offenses("# The API rejects an empty list.\n").map(&:message)
+  end
+end

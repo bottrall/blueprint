@@ -28,11 +28,11 @@ describe RuboCop::Cop::Bottrall::NoArgumentMutation do
       assert_equal [1], offense_lines("def self.add(items, item) = items << item\n")
     end
 
-    it 'allows a rest parameter' do
+    it 'allows a rest parameter, which is a new array on every call' do
       assert_empty offenses("def add(item, *items) = items << item\n")
     end
 
-    it 'allows a keyword rest parameter' do
+    it 'allows a keyword rest parameter, which is a new hash on every call' do
       assert_empty offenses("def tag(**options) = options.merge!(tagged: true)\n")
     end
 
@@ -62,7 +62,7 @@ describe RuboCop::Cop::Bottrall::NoArgumentMutation do
       assert_empty offenses("def add(items, item)\n  items = items.dup\n  items << item\nend\n")
     end
 
-    it 'allows a mutation a conditional reassignment may reach' do
+    it 'allows a mutation a conditional reassignment may reach, since the parameter may hold a copy there' do
       assert_empty offenses("def add(items, item)\n  items = items.dup if item\n  items << item\nend\n")
     end
 

@@ -1,15 +1,13 @@
 const message = "Do not annotate function return types — let them be inferred.";
 
+function isTypeGuard(annotation) {
+  return annotation.type === "TSTypePredicate";
+}
+
 function check(context, node) {
   const annotation = node.returnType?.typeAnnotation;
 
-  if (!annotation) {
-    return;
-  }
-
-  // A type predicate (`x is T`) or assertion signature (`asserts x`) must stay explicit.
-  // Inference collapses it to `boolean`, which destroys the guard.
-  if (annotation.type === "TSTypePredicate") {
+  if (!annotation || isTypeGuard(annotation)) {
     return;
   }
 

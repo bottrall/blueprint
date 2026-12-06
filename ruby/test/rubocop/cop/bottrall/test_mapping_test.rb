@@ -2,6 +2,7 @@
 
 require 'test_helper'
 require 'tmpdir'
+require_relative '../../../../../templates/ruby/test/support/test_order'
 
 describe RuboCop::Cop::Bottrall::TestMapping do
   include FileTreeHelper
@@ -40,6 +41,10 @@ describe RuboCop::Cop::Bottrall::TestMapping do
 
     it 'maps a test in a gem subdirectory to that gem lib' do
       assert_equal 'skyward-orm/lib/shop/cart.rb', mapping.source_path('skyward-orm/test/shop/cart_test.rb')
+    end
+
+    it "reads a test path as the Ruby starter's TestOrder report does, so both map a test to the same source" do
+      assert_equal TestOrder::TEST_FILE, mapping::TEST_FILE
     end
   end
 

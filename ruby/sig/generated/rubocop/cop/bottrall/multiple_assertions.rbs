@@ -1,12 +1,5 @@
 # Generated from lib/rubocop/cop/bottrall/multiple_assertions.rb with RBS::Inline
 
-# A test makes at most `Max` assertions (default 1), so a failure names exactly
-# one broken behaviour. Minitest/MultipleAssertions only looks inside a class
-# whose name ends in `Test`, so it never sees a spec written as a top-level
-# `describe`; this cop checks every `it`, `test` and `specify` block wherever it
-# is, plus `def test_*` methods. It counts `assert*`, `refute*` and `flunk`
-# calls and `must_*` / `wont_*` expectations; in an `if` or `case` only the
-# branch with the most assertions counts, as in Minitest/MultipleAssertions.
 class RuboCop::Cop::Bottrall::MultipleAssertions < RuboCop::Cop::Base
   MSG: ::String
 

@@ -19,7 +19,6 @@ class RuboCop::Cop::Bottrall::EnumeratorShapes < RuboCop::Cop::Base
 
   def_node_matcher :spliced_arrays?, '(array (splat !#literal_value?) (splat !#literal_value?)+)'
 
-  # `+` joins only arrays, and a splatted literal is either not one or reads better written out in place.
   def_node_matcher :literal_value?, '{literal? (begin ... #literal_value?)}'
 
   # @rbs node: RuboCop::AST::SendNode
@@ -57,7 +56,6 @@ class RuboCop::Cop::Bottrall::EnumeratorShapes < RuboCop::Cop::Base
   # @rbs receiver: RuboCop::AST::Node?
   # @rbs return: bool
   def lazy?(receiver)
-    # `Enumerator::Lazy#map` needs a block, so `lazy.map.with_index` raises.
     receiver.is_a?(RuboCop::AST::SendNode) && (receiver.method?(:lazy) || lazy?(receiver.receiver))
   end
 

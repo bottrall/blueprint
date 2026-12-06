@@ -4,6 +4,8 @@ module RuboCop::Cop::Bottrall::TestMapping
   extend self
   extend RuboCop::AST::NodePattern::Macros
 
+  TEST_FILE = %r{\A(?<root>.*/)?test/(?<path>.+)_test\.rb\z}
+
   def_node_matcher :described_name, '(block (send nil? :describe (str $_) ...) ...)'
 
   def_node_matcher :extends_self?, '(module _ (begin <(send nil? :extend (self)) ...>))'
@@ -17,8 +19,7 @@ module RuboCop::Cop::Bottrall::TestMapping
   # @rbs test: String
   # @rbs return: String?
   def source_path(test)
-    # The Ruby starter's test/support/test_order.rb maps a test to its source the same way: keep the two in step.
-    match = %r{\A(?<root>.*/)?test/(?<path>.+)_test\.rb\z}.match(test)
+    match = TEST_FILE.match(test)
     "#{match[:root]}lib/#{match[:path]}.rb" if match
   end
 

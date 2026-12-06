@@ -7,7 +7,6 @@ function sourceOf(filename) {
   const base = /^(?<base>.+)\.test\.tsx?$/u.exec(filename)?.groups.base;
   return (
     base &&
-    // A hook's test is often a `.test.tsx` beside a `.ts`, so both extensions are tried.
     [".ts", ".tsx"]
       .map((extension) => base + extension)
       .find((candidate) => fs.existsSync(candidate))
