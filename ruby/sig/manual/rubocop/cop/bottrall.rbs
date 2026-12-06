@@ -1,8 +1,4 @@
-# The signatures the gem ships can't name a stub in sig/_private, which a
-# project that installs the gem doesn't load, so these stand in for the RuboCop
-# types the cops use that the collection has no signatures for.
 module RuboCop::Cop::Bottrall
-  # What the cops read of RuboCop::Cop::VariableForce's scopes and variables.
   interface _Scope
     def variables: () -> Hash[Symbol, _Variable]
   end
@@ -28,6 +24,5 @@ module RuboCop::Cop::Bottrall
   end
 end
 
-# The collection names it RuboCop::AutoCorrector.
 module RuboCop::Cop::AutoCorrector
 end

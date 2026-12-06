@@ -10,8 +10,6 @@ permissions:
   contents: read
 
 jobs:
-  # rubocop-bottrall: lint (the gem, then templates/ruby with the in-repo cops),
-  # typecheck and build on .ruby-version; tests on every Ruby the gem supports.
   ruby:
     name: rubocop-bottrall ${{ matrix.check }}
     runs-on: ubuntu-latest

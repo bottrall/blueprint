@@ -1,5 +1,4 @@
 # shellcheck shell=bash
-# bin/typecheck
 
 test_typecheck_ruby_runs_rake_typecheck() {
   repo ruby

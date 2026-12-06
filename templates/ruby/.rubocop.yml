@@ -11,7 +11,6 @@ inherit_mode:
     - Exclude
 
 AllCops:
-  # The oldest Ruby the gemspec supports.
   TargetRubyVersion: 3.3
 
 Bottrall/NoMocking:

@@ -10,7 +10,6 @@ module RuboCop
       def contains_comment?: (Parser::Source::Range source_range) -> bool
     end
 
-    # A search for one node type yields only that type's node class.
     module Descendence
       def each_node: (:casgn) -> ::Enumerator[CasgnNode, self]
                    | (:block) -> ::Enumerator[BlockNode, self]
@@ -39,7 +38,6 @@ module RuboCop
                     | ...
     end
 
-    # A constant or constant assignment always has a name.
     class ConstNode
       def const_name: () -> String
     end

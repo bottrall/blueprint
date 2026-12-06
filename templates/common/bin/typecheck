@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
-# Type-checks the code: Steep through `rake typecheck`, and tsc. It also fails when a target in the
-# Steepfile repeats a library or signature line.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=lib/stack.sh
 source bin/lib/stack.sh
 
 parse_args no-paths -- "$@"
-select_stacks "" # no paths, so no router
+select_stacks
 
 steepfile_repeats() {
   awk '

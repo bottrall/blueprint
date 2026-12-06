@@ -1,5 +1,4 @@
 # shellcheck shell=bash
-# bin/setup
 
 test_setup_ruby_installs_the_bundle_then_runs_rake_setup() {
   repo ruby

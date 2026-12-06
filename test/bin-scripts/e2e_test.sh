@@ -1,5 +1,4 @@
 # shellcheck shell=bash
-# bin/e2e
 
 test_e2e_runs_playwright() {
   repo ts

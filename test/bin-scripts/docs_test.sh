@@ -1,5 +1,4 @@
 # shellcheck shell=bash
-# bin/docs
 
 test_docs_runs_rake_docs() {
   repo ruby

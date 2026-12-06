@@ -1,5 +1,4 @@
 # shellcheck shell=bash
-# bin/ci
 
 ci_workflow() {
   file .github/workflows/ci.yml "name: ci

@@ -1,24 +1,20 @@
 #!/usr/bin/env bash
-# Run the Minitest suite, or only the given files; flags go to Minitest.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# Rake's test loader treats every argument that doesn't start with `-` as a
-# file, so a flag's value (`--seed 1`, `-n /pattern/`) is joined onto the flag
-# (`--seed=1`, `-n/pattern/`), which Minitest's option parser accepts.
 files=()
 opts=()
-pending=""
+flag_awaiting_value=""
 for arg in "$@"; do
-  if [ -n "$pending" ]; then
-    case "$pending" in
-      --*) opts+=("$pending=$arg") ;;
-      *)   opts+=("$pending$arg") ;;
+  if [ -n "$flag_awaiting_value" ]; then
+    case "$flag_awaiting_value" in
+      --*) opts+=("$flag_awaiting_value=$arg") ;;
+      *)   opts+=("$flag_awaiting_value$arg") ;;
     esac
-    pending=""
+    flag_awaiting_value=""
   elif [[ "$arg" == -* ]]; then
     case "$arg" in
-      --name|-n|--seed|-s|--exclude|-e|--skip|-S) pending="$arg" ;;
+      --name|-n|--seed|-s|--exclude|-e|--skip|-S) flag_awaiting_value="$arg" ;;
       *) opts+=("$arg") ;;
     esac
   else

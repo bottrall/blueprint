@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Pack the package into a temp dir and check the tarball holds exactly the files consumers need.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

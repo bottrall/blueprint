@@ -1,5 +1,4 @@
 # shellcheck shell=bash
-# bin/generate
 
 test_generate_runs_rake_generate() {
   repo ruby

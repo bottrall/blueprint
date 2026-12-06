@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# Runs both packages' tests, then the starter bin/ script tests.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=lib/each.sh
 source bin/lib/each.sh
 status=0
-run_each test || status=1
+run_in_each_package test || status=1
 echo "==> templates"
-run_template_tests || status=1
+run_starter_bin_tests || status=1
 exit "$status"

@@ -1,5 +1,4 @@
 # shellcheck shell=bash
-# bin/dev
 
 test_dev_ts_runs_mprocs() {
   repo ts

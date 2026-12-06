@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Run the rule and config tests with node --test (pass paths to run only those files).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

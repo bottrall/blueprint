@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Type-checks the gem, the one package with types to check.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 echo "==> ruby: bin/typecheck"

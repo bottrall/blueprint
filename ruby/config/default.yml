@@ -1,5 +1,3 @@
-# Defaults for the Bottrall/ cops, loaded by RuboCop::Bottrall::Plugin.
-
 Bottrall/AmbientState:
   Description: >-
     Process-wide state (the clock, ENV, ObjectSpace, global variables) is a
@@ -8,8 +6,6 @@ Bottrall/AmbientState:
   VersionAdded: '0.3'
   Include:
     - '**/lib/**/*'
-  # Globs for the files that read process-wide state and pass it in, such as
-  # a CLI's entry module.
   EntryPoints: []
 
 Bottrall/DataDefine:
@@ -71,8 +67,6 @@ Bottrall/NoInheritance:
     error class or a framework-mandated parent listed in AllowedParents.
   Enabled: true
   VersionAdded: '0.1'
-  # Framework-mandated parents, as fully qualified constant names
-  # (e.g. `ApplicationRecord`, `RuboCop::Cop::Base`).
   AllowedParents: []
 
 Bottrall/NoMocking:
@@ -84,9 +78,6 @@ Bottrall/NoMocking:
   Include:
     - '**/test/**/*'
     - '**/*_test.rb'
-  # Namespaces whose constants (and locals built from them) may not have
-  # methods patched in with define_singleton_method / define_method. With
-  # none listed, only `stub` and `Minitest::Mock` are flagged.
   OwnedNamespaces: []
 
 Bottrall/RbsInlineForm:

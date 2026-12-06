@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Runs the app locally: every process in mprocs.yaml, else `rake dev`, else the Vite dev server.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=lib/stack.sh

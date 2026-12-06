@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Regenerate sig/generated from the rbs-inline annotations in lib/.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

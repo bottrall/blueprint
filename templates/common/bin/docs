@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Builds the docs through `rake docs`; --serve serves them, --check checks them.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=lib/stack.sh

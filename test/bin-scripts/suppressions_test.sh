@@ -1,5 +1,4 @@
 # shellcheck shell=bash
-# bin/suppressions
 
 test_suppressions_rejects_more_than_one_argument() {
   repo none
