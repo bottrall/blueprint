@@ -21,7 +21,42 @@ module SigCheck
     end
   end
 
+  def shipped_errors(loader, shipped_directories)
+    shipped_directories.each { |directory| loader.add(path: Pathname(directory)) }
+    env = RBS::Environment.from_loader(loader).resolve_type_names
+    shipped = shipped_directories.map { |directory| "#{File.expand_path(directory)}/" }
+    validation_errors(env).filter_map { |error| error.message if shipped?(error, shipped) }.uniq
+  end
+
   private
+
+  def validation_errors(env)
+    builder = RBS::DefinitionBuilder.new(env:)
+    validator = RBS::Validator.new(env:)
+    builds = env.class_decls.keys.flat_map { |name| [[:build_instance, name], [:build_singleton, name]] } +
+             env.interface_decls.keys.map { |name| [:build_interface, name] }
+    types = (env.type_alias_decls.values + env.constant_decls.values).map { |entry| entry.decl.type }
+    builds.flat_map { |build, name| definition_errors(validator) { builder.public_send(build, name) } } +
+      types.flat_map { |type| type_errors(validator, type) }
+  end
+
+  def definition_errors(validator)
+    yield.each_type.flat_map { |type| type_errors(validator, type) }
+  rescue RBS::BaseError => e
+    [e]
+  end
+
+  def type_errors(validator, type)
+    validator.validate_type(type, context: nil)
+    []
+  rescue RBS::BaseError => e
+    [e]
+  end
+
+  def shipped?(error, shipped)
+    name = error.location&.buffer&.name
+    name && shipped.any? { |root| File.expand_path(name.to_s).start_with?(root) }
+  end
 
   def parse(path, content)
     RBS::Parser.parse_signature(RBS::Buffer.new(name: path, content:)).last
