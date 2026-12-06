@@ -29,8 +29,9 @@ for arg in "$@"; do
   esac
 done
 
-parse_args paths "${RUBOCOP_VALUE_FLAGS[@]}" -- ${args[@]+"${args[@]}"}
-select_stacks stack_of
+parse_args ONLY PATHS FLAGS paths "${RUBOCOP_VALUE_FLAGS[@]}" -- ${args[@]+"${args[@]}"}
+select_stacks STACKS RUBY_PATHS TS_PATHS "$ONLY" stack_of ${PATHS[@]+"${PATHS[@]}"}
+require_one_stack_for_flags "${#STACKS[@]}" ${FLAGS[@]+"${FLAGS[@]}"}
 
 lines_also_in() { awk 'FILENAME == ARGV[1] { seen[$0] = 1; next } seen[$0]' "$2" "$1"; }
 lines_not_in() { awk 'FILENAME == ARGV[1] { seen[$0] = 1; next } !seen[$0]' "$2" "$1"; }

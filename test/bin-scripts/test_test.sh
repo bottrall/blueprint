@@ -125,6 +125,12 @@ test_test_mixed_allows_runner_flags_when_paths_pick_one_stack() {
   assert_calls 'bundle exec rake test TEST=test/a_test.rb TESTOPTS=-v'
 }
 
+test_test_mixed_keeps_spaces_inside_flag_values_and_paths() {
+  repo mixed
+  run bin/test -t 'adds two' 'web/my app.test.ts'
+  assert_calls 'pnpm exec vitest run -t adds\ two web/my\ app.test.ts'
+}
+
 test_test_mixed_only_ruby_runs_only_ruby() {
   repo mixed
   run bin/test --only=ruby
