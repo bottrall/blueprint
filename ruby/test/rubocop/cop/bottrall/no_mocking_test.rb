@@ -87,7 +87,7 @@ describe RuboCop::Cop::Bottrall::NoMocking do
     assert_empty offenses_in_test("io = StringIO.new\nio.define_singleton_method(:tty?) { true }\n")
   end
 
-  it 'allows a singleton method defined on a local a helper returned, whose type the cop cannot see' do
+  it 'allows a singleton method defined on a local a helper returned' do
     assert_empty offenses_in_test("host = build_host\nhost.define_singleton_method(:notify) { |*| nil }\n")
   end
 

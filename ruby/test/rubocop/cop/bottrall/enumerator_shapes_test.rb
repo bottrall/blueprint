@@ -8,7 +8,7 @@ describe RuboCop::Cop::Bottrall::EnumeratorShapes do
   def cop_class = RuboCop::Cop::Bottrall::EnumeratorShapes
 
   describe 'indexed map' do
-    it 'allows a lazy chain, since `lazy.map.with_index` raises without a block' do
+    it 'allows a lazy chain' do
       assert_empty offenses("items.lazy.each_with_index.map { |item, index| item * index }\n")
     end
 
@@ -106,11 +106,11 @@ describe RuboCop::Cop::Bottrall::EnumeratorShapes do
       assert_empty offenses("[*items, item]\n")
     end
 
-    it 'allows splatting an array literal, which reads better written out in place' do
+    it 'allows splatting an array literal' do
       assert_empty offenses("[*[1], *items]\n")
     end
 
-    it 'allows splatting a range, which `+` cannot join' do
+    it 'allows splatting a range' do
       assert_empty offenses("[*items, *1..2]\n")
     end
 

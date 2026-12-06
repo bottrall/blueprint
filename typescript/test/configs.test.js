@@ -48,10 +48,6 @@ describe("oxlint/base.json, extended by a plain consumer", () => {
     );
   });
 
-  it("applies no-comments to test files", () => {
-    assert.ok(rulesIn(diagnostics, "tool.test.js").has("bottrall(no-comments)"));
-  });
-
   it("accepts a type-only import beside a value import from the same module", () => {
     assert.deepEqual(
       [

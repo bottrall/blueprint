@@ -84,7 +84,7 @@ describe RuboCop::Cop::Bottrall::NoInheritance do
       assert_equal [1], offense_lines("class Halt < SystemExit; end\n")
     end
 
-    it 'flags a StandardError descendant defined in Ruby, which may not be loaded when the cop runs' do
+    it 'flags a loaded StandardError descendant defined in Ruby and not named like an error' do
       assert_equal [1], offense_lines("class Fault < Psych::Exception; end\n")
     end
   end

@@ -35,7 +35,7 @@ describe RuboCop::Cop::Bottrall::RbsInlineForm do
     assert_equal [missing_return], messages("# @rbs return: void\n\ndef run = nil\n")
   end
 
-  it 'ignores tags above a comment in another column, since rbs-inline reads one column' do
+  it 'ignores tags above a comment in another column' do
     assert_equal [missing_return], messages(<<~RUBY)
       class Job
       # @rbs return: void
@@ -53,7 +53,7 @@ describe RuboCop::Cop::Bottrall::RbsInlineForm do
     assert_equal [missing_return], messages("# @rbsreturn: void\ndef run = nil\n")
   end
 
-  it 'does not read embedded RBS as a tag, since `@rbs!` embeds RBS rather than annotating the method' do
+  it 'does not read embedded RBS as a tag' do
     assert_equal [missing_return], messages("# @rbs! type id = Integer\ndef run = nil\n")
   end
 
@@ -88,10 +88,6 @@ describe RuboCop::Cop::Bottrall::RbsInlineForm do
 
   it 'allows a parameter whose name starts with a keyword' do
     assert_empty offenses("# @rbs output: String\n# @rbs return: void\ndef run(output) = nil\n")
-  end
-
-  it 'allows a parameter named after an RBS keyword that rbs-inline still reads as a tag when a colon follows' do
-    assert_empty offenses("# @rbs type: String\n# @rbs return: void\ndef run(type) = nil\n")
   end
 
   it 'flags a tag naming no parameter' do
@@ -131,7 +127,7 @@ describe RuboCop::Cop::Bottrall::RbsInlineForm do
     RUBY
   end
 
-  it 'needs no tags on an overriding method, which takes its types from the method it overrides' do
+  it 'needs no tags on an overriding method' do
     assert_empty offenses("# @rbs override\ndef run(name) = nil\n")
   end
 

@@ -11,7 +11,7 @@ describe RuboCop::Cop::Bottrall::MultipleAssertions do
     offense_lines(source, config: { 'Max' => max }, path: 'test/example_test.rb')
   end
 
-  it 'flags an it block inside a top-level describe, which Minitest/MultipleAssertions never sees' do
+  it 'flags an it block inside a top-level describe with two assertions' do
     assert_equal [2], check(<<~RUBY)
       describe 'Thing' do
         it 'does two things' do
@@ -57,7 +57,7 @@ describe RuboCop::Cop::Bottrall::MultipleAssertions do
     assert_equal [1], check("it 'x' do\n  assert a\n  expect(b).must_be :empty?\nend\n")
   end
 
-  it 'counts only the larger branch of an if, as Minitest/MultipleAssertions does' do
+  it 'counts only the larger branch of an if' do
     assert_empty check("it 'x' do\n  if c\n    assert a\n  else\n    refute a\n  end\nend\n")
   end
 

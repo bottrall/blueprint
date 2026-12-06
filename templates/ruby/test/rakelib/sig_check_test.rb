@@ -169,7 +169,7 @@ describe SigCheck do
                    untyped('def call: (*untyped rest) -> void', '@rbs rest: String')
     end
 
-    it 'says how to write a block tag missing its `&`, since RBS drops the name of a block' do
+    it 'says how to write a block tag missing its `&`' do
       advice = 'Write the tag as `# @rbs &build: (String) -> void`.'
 
       assert_equal [untyped_message('build: (String) -> void', 'build', advice)],

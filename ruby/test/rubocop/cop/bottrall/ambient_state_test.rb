@@ -58,7 +58,7 @@ describe RuboCop::Cop::Bottrall::AmbientState do
   end
 
   describe 'global variables' do
-    it 'allows a frame-local special variable, which is set per frame or thread, not process-wide' do
+    it 'allows a frame-local special variable' do
       assert_empty offenses(in_method('$ERROR_INFO.message'))
     end
 
