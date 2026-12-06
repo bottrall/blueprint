@@ -6,7 +6,7 @@ class RuboCop::Cop::Bottrall::TestOrder < RuboCop::Cop::Base
   # @rbs return: void
   def on_new_investigation
     ast = processed_source.ast
-    source = RuboCop::Cop::Bottrall::TestMapping.source_path(processed_source.file_path)
+    source = RuboCop::Bottrall::TestPaths.source_path(processed_source.file_path)
     return unless ast && source && File.exist?(source)
 
     ranks = RuboCop::Cop::Bottrall::TestMapping.method_names(source, config).each_with_index.to_h
