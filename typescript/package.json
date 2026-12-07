@@ -36,7 +36,7 @@
     "provenance": true
   },
   "dependencies": {
-    "oxc-parser": "^0.160.0"
+    "oxc-parser": "^0.161.0"
   },
   "devDependencies": {
     "eslint-plugin-better-tailwindcss": "^4.11.0",
@@ -64,5 +64,5 @@
       "optional": true
     }
   },
-  "packageManager": "pnpm@12.23.0"
+  "packageManager": "pnpm@12.26.0"
 }
