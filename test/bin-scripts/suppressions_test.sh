@@ -1,6 +1,12 @@
 # shellcheck shell=bash
 
-test_suppressions_rejects_more_than_one_argument() {
+test_suppressions_rejects_an_unknown_option() {
+  repo none
+  run bin/suppressions --fix
+  assert_status 2
+}
+
+test_suppressions_rejects_more_than_one_base() {
   repo none
   run bin/suppressions origin/main HEAD
   assert_status 2
@@ -136,6 +142,24 @@ test_suppressions_fails_when_it_lists_one() {
   commit
   run bin/suppressions
   assert_status 1
+}
+
+test_suppressions_with_report_passes_when_it_lists_one() {
+  repo none
+  git_repo
+  file lib/a.rb "x # rubocop:disable Foo"
+  commit
+  run bin/suppressions --report
+  assert_status 0
+}
+
+test_suppressions_with_report_lists_them() {
+  repo none
+  git_repo
+  file lib/a.rb "x # rubocop:disable Foo"
+  commit
+  run bin/suppressions --report
+  assert_output "lib/a.rb:1:x # rubocop:disable Foo"
 }
 
 test_suppressions_names_the_label_that_approves_them() {
