@@ -25,38 +25,6 @@ describe RuboCop::Cop::Bottrall::TestMapping do
     end
   end
 
-  describe '.source_path' do
-    it 'returns nil for a file outside a test/ directory' do
-      assert_nil mapping.source_path('shop/cart_test.rb')
-    end
-
-    it 'returns nil for a file in test/ that is not a test' do
-      assert_nil mapping.source_path('test/test_helper.rb')
-    end
-
-    it 'maps a test to the source in the lib/ beside its test/' do
-      assert_equal 'lib/shop/cart.rb', mapping.source_path('test/shop/cart_test.rb')
-    end
-
-    it 'maps a test in a gem subdirectory to that gem lib' do
-      assert_equal 'skyward-orm/lib/shop/cart.rb', mapping.source_path('skyward-orm/test/shop/cart_test.rb')
-    end
-  end
-
-  describe '.test_path' do
-    it 'returns nil for a file outside a lib/ directory' do
-      assert_nil mapping.test_path('app/shop/cart.rb')
-    end
-
-    it 'maps a source to the test in the test/ beside its lib/' do
-      assert_equal 'test/shop/cart_test.rb', mapping.test_path('lib/shop/cart.rb')
-    end
-
-    it 'maps a source in a gem subdirectory to that gem test' do
-      assert_equal 'skyward-orm/test/shop/cart_test.rb', mapping.test_path('skyward-orm/lib/shop/cart.rb')
-    end
-  end
-
   describe '.method_names' do
     def method_names(source)
       Dir.mktmpdir do |root|

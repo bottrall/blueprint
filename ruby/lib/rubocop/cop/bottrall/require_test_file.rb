@@ -9,7 +9,7 @@ class RuboCop::Cop::Bottrall::RequireTestFile < RuboCop::Cop::Base
   def on_new_investigation
     ast = processed_source.ast
     file = processed_source.file_path
-    test = RuboCop::Cop::Bottrall::TestMapping.test_path(file)
+    test = RuboCop::Bottrall::TestPaths.test_path(file)
     return unless ast && test && !fixture?(file) && defines_method?(ast) && !File.exist?(test)
 
     add_offense(source_range(processed_source.buffer, 1, 0), message: format(MSG, test: RuboCop::PathUtil.smart_path(test)))

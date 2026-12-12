@@ -1,0 +1,15 @@
+# Generated from lib/rubocop/bottrall/test_paths.rb with RBS::Inline
+
+module RuboCop
+  module Bottrall
+    module TestPaths
+      # @rbs test: String
+      # @rbs return: String?
+      def source_path: (String test) -> String?
+
+      # @rbs source: String
+      # @rbs return: String?
+      def test_path: (String source) -> String?
+    end
+  end
+end

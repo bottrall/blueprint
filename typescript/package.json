@@ -36,13 +36,13 @@
     "provenance": true
   },
   "dependencies": {
-    "oxc-parser": "^0.160.0"
+    "oxc-parser": "^0.161.0"
   },
   "devDependencies": {
     "eslint-plugin-better-tailwindcss": "^4.11.0",
     "eslint-plugin-jest-dom": "^5.10.2",
     "eslint-plugin-testing-library": "^7.16.2",
-    "oxfmt": "^0.80.0",
+    "oxfmt": "^0.81.0",
     "oxlint": "^1.93.0",
     "tailwindcss": "^4.3.5"
   },
@@ -50,7 +50,7 @@
     "eslint-plugin-better-tailwindcss": "^4.11.0",
     "eslint-plugin-jest-dom": "^5.10.2",
     "eslint-plugin-testing-library": "^7.16.2",
-    "oxfmt": "~0.78.0 || ~0.80.0",
+    "oxfmt": "~0.78.0 || ~0.80.0 || ~0.81.0",
     "oxlint": "^1.93.0"
   },
   "peerDependenciesMeta": {
@@ -64,5 +64,5 @@
       "optional": true
     }
   },
-  "packageManager": "pnpm@12.23.0"
+  "packageManager": "pnpm@12.26.0"
 }
