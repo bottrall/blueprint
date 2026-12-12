@@ -5,7 +5,6 @@ cd "$(dirname "$0")/.."
 source bin/lib/stack.sh
 
 WORKFLOW=.github/workflows/ci.yml
-SUPPRESSIONS_LISTED=1
 
 if (($#)); then fail "takes no arguments; it runs what $WORKFLOW runs"; fi
 if [[ ! -f $WORKFLOW ]]; then
@@ -30,6 +29,8 @@ if ! ((${#commands[@]})); then
   exit 1
 fi
 
+if [[ -x bin/suppressions ]]; then commands+=("bin/suppressions --report"); fi
+
 export TEST_ORDER_REPORT=1
 
 failed=()
@@ -38,13 +39,6 @@ for command in "${commands[@]}"; do
   read -r -a words <<<"$command"
   "${words[@]}" || failed+=("$command")
 done
-
-if [[ -x bin/suppressions ]]; then
-  echo "$SCRIPT: bin/suppressions" >&2
-  suppressions_status=0
-  bin/suppressions || suppressions_status=$?
-  if ((suppressions_status > SUPPRESSIONS_LISTED)); then failed+=(bin/suppressions); fi
-fi
 
 if ((${#failed[@]})); then
   for command in "${failed[@]}"; do echo "$SCRIPT: $command failed" >&2; done

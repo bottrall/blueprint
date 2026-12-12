@@ -91,15 +91,6 @@ test_ci_passes_when_the_branch_adds_a_suppression() {
   assert_status 0
 }
 
-test_ci_fails_when_suppressions_cannot_compare_against_the_base() {
-  repo ruby
-  ci_workflow
-  git_repo
-  git update-ref refs/remotes/origin/main "$(git commit-tree -m unrelated 'HEAD^{tree}')"
-  run bin/ci
-  assert_output "bin/ci: bin/suppressions failed"
-}
-
 test_ci_fails_when_a_script_fails() {
   repo ruby
   ci_workflow

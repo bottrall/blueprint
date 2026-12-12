@@ -18,6 +18,7 @@ jobs:
     outputs:
       gem: ${{ steps.release.outputs['ruby--release_created'] }}
       npm: ${{ steps.release.outputs['typescript--release_created'] }}
+      prs: ${{ steps.release.outputs.prs }}
     steps:
       - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         id: release
@@ -25,30 +26,33 @@ jobs:
   lockfile:
     name: Lock the gem's release PR, since release-please leaves Gemfile.lock's CHECKSUMS stale
     needs: release-please
-    if: needs.release-please.outputs.gem != 'true'
+    if: needs.release-please.outputs.prs != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    env:
-      BRANCH: release-please--branches--main--components--rubocop-bottrall
+      pull-requests: read
     steps:
-      - id: branch
+      - id: gem-pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRS: ${{ needs.release-please.outputs.prs }}
         run: |
-          if git ls-remote --exit-code --heads "https://github.com/${GITHUB_REPOSITORY}.git" "$BRANCH" >/dev/null; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          fi
+          for number in $(jq '.[].number | select(. > 0)' <<<"$PRS"); do
+            gh pr view "$number" --repo "$GITHUB_REPOSITORY" --json files,headRefName \
+              --jq 'select(any(.files[]; .path | startswith("ruby/"))) | "branch=\(.headRefName)"' >> "$GITHUB_OUTPUT"
+          done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: steps.branch.outputs.exists == 'true'
+        if: steps.gem-pr.outputs.branch != ''
         with:
-          ref: ${{ env.BRANCH }}
+          ref: ${{ steps.gem-pr.outputs.branch }}
       - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
-        if: steps.branch.outputs.exists == 'true'
+        if: steps.gem-pr.outputs.branch != ''
         with:
           working-directory: ruby
-      - if: steps.branch.outputs.exists == 'true'
+      - if: steps.gem-pr.outputs.branch != ''
         working-directory: ruby
         run: bundle lock
-      - if: steps.branch.outputs.exists == 'true'
+      - if: steps.gem-pr.outputs.branch != ''
         run: |
           if git diff --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"

@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.3.0](https://github.com/bottrall/blueprint/compare/rubocop-bottrall/v0.2.0...rubocop-bottrall/v0.3.0) (2026-12-12)
+
+
+### Features
+
+* add ambient-state cops for process-wide state ([#64](https://github.com/bottrall/blueprint/issues/64)) ([450cb11](https://github.com/bottrall/blueprint/commit/450cb1160c1ba5e8db02d703ede900a614c9f4dc))
+* add Bottrall/DataDefine cop for typed-field records only ([#62](https://github.com/bottrall/blueprint/issues/62)) ([854fcb0](https://github.com/bottrall/blueprint/commit/854fcb0fd26349a895fa813fecade034b7946cf4))
+* add Bottrall/EnumeratorShapes cop ([#66](https://github.com/bottrall/blueprint/issues/66)) ([fa75f96](https://github.com/bottrall/blueprint/commit/fa75f9677d6af441666acd3b10f2d428269e2203))
+* add Bottrall/NoMethodShadowing cop ([#65](https://github.com/bottrall/blueprint/issues/65)) ([ace7e3c](https://github.com/bottrall/blueprint/commit/ace7e3cd52cc6d57be465c1216b13700c2992b46))
+* add Bottrall/RbsInlineForm cop for annotation form ([#63](https://github.com/bottrall/blueprint/issues/63)) ([95f0a3c](https://github.com/bottrall/blueprint/commit/95f0a3c87a1b85afa33b32bf505d3941021ac524))
+* add comment cops and oxlint twins for test, history, header ([#70](https://github.com/bottrall/blueprint/issues/70)) ([bc8f410](https://github.com/bottrall/blueprint/commit/bc8f410b09df6639ca925fc86a0159cfe36859c6))
+* add DescribeSigil cop for describe '.x' and '#x' ([#78](https://github.com/bottrall/blueprint/issues/78)) ([22b6413](https://github.com/bottrall/blueprint/commit/22b6413ad00e37d3d496bc2e654e0eb22e337545))
+* add no-argument-mutation rules for Ruby and TypeScript ([#57](https://github.com/bottrall/blueprint/issues/57)) ([ebbfdf0](https://github.com/bottrall/blueprint/commit/ebbfdf037571e39d781ee0eb384bd4cba2a051de))
+* add RequireTestFile cop for modules of behaviour ([#76](https://github.com/bottrall/blueprint/issues/76)) ([010e899](https://github.com/bottrall/blueprint/commit/010e899ab4dc0f80c7b85d28bc2c5a74c3f8b4cc))
+* add run-time test-order check to the Ruby starter ([#79](https://github.com/bottrall/blueprint/issues/79)) ([8333921](https://github.com/bottrall/blueprint/commit/8333921d6093f042a39f12140126fc0a8ca28250))
+* add TestOrder cop and test-order oxlint rule ([#75](https://github.com/bottrall/blueprint/issues/75)) ([f5c9917](https://github.com/bottrall/blueprint/commit/f5c991790795b05b85bfaa499c5e24f5e94140a4))
+* check the lint surface and Steepfile duplicates in starters ([#71](https://github.com/bottrall/blueprint/issues/71)) ([71c596b](https://github.com/bottrall/blueprint/commit/71c596b1fd8f171f8f41d1cc6b5a7304477ca2f6)), closes [#49](https://github.com/bottrall/blueprint/issues/49)
+* drop Bottrall/NoMethodShadowing cop ([#87](https://github.com/bottrall/blueprint/issues/87)) ([f853595](https://github.com/bottrall/blueprint/commit/f85359538a2eba9bec9cc22be968925086df8f50)), closes [#84](https://github.com/bottrall/blueprint/issues/84)
+* flag a prose comment above a method of any length ([#88](https://github.com/bottrall/blueprint/issues/88)) ([cc5b378](https://github.com/bottrall/blueprint/commit/cc5b3788c35d28ff2b904005e356c5d46839e1ac))
+* gate branch coverage at 100% in the starters ([#67](https://github.com/bottrall/blueprint/issues/67)) ([ad6165b](https://github.com/bottrall/blueprint/commit/ad6165b73edc51e4b42a7aef21fd3a707f60f615))
+* replace the comment cops with Bottrall/NoComments ([#93](https://github.com/bottrall/blueprint/issues/93)) ([bc48a79](https://github.com/bottrall/blueprint/commit/bc48a79b5e764f6cb74e9258fa2b98291a2eedc5))
+* share one test-path mapping between the cops and the Ruby starter ([#107](https://github.com/bottrall/blueprint/issues/107)) ([1d8a192](https://github.com/bottrall/blueprint/commit/1d8a192c059b86ae4effb80d8a8caff542df6ce1)), closes [#94](https://github.com/bottrall/blueprint/issues/94)
+* tighten base.yml cop settings ([#56](https://github.com/bottrall/blueprint/issues/56)) ([4b61a64](https://github.com/bottrall/blueprint/commit/4b61a64650e1b67dc3c97bf754f8ff2b1bd31300))
+* type-check ruby/ with rbs-inline and Steep ([#81](https://github.com/bottrall/blueprint/issues/81)) ([8e42f7d](https://github.com/bottrall/blueprint/commit/8e42f7df8de7d30da4a02aa88260b411b972f5f0))
+
+
+### Bug Fixes
+
+* lint the Ruby starter in CI and fix HeaderComment crash ([#80](https://github.com/bottrall/blueprint/issues/80)) ([63f7373](https://github.com/bottrall/blueprint/commit/63f7373f8840fc6206b657301f542c2ecafab541))
+
 ## [0.2.0](https://github.com/bottrall/blueprint/compare/rubocop-bottrall/v0.1.0...rubocop-bottrall/v0.2.0) (2026-11-15)
 
 
