@@ -9,7 +9,9 @@ select_stacks STACKS RUBY_PATHS TS_PATHS "$ONLY" ""
 require_one_stack_for_flags "${#STACKS[@]}" ${FLAGS[@]+"${FLAGS[@]}"}
 
 run_ruby() {
-  if ! has_rake_task build; then
+  local rake_tasks
+  rake_tasks=$(list_rake_tasks)
+  if ! has_rake_task build "$rake_tasks"; then
     skip_stack "no rake build task"
     return 0
   fi

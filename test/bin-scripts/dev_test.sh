@@ -51,6 +51,20 @@ test_dev_ruby_without_a_dev_task_succeeds() {
   assert_status 0
 }
 
+test_dev_fails_with_rake_status_when_rake_cannot_run() {
+  repo ruby
+  rake_fails 7 "rake aborted!"
+  run bin/dev
+  assert_status 7
+}
+
+test_dev_shows_rake_stderr_when_rake_cannot_run() {
+  repo ruby
+  rake_fails 7 "rake aborted!"
+  run bin/dev
+  assert_output "rake aborted!"
+}
+
 test_dev_fails_when_the_server_fails() {
   repo ruby
   rake_tasks dev

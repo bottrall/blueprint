@@ -83,6 +83,10 @@ Bottrall/RbsInlineForm:
   Enabled: false
 ```
 
+### Mapping tests to sources
+
+`require 'rubocop/bottrall/test_paths'` loads `RuboCop::Bottrall::TestPaths` without loading RuboCop, so a test run can map files the way the cops do: `.source_path('skyward-orm/test/x/y_test.rb')` is `'skyward-orm/lib/x/y.rb'`, `.test_path('lib/x/y.rb')` is `'test/x/y_test.rb'`, and each returns `nil` for a path that isn't a test or a source. The Ruby starter's test-order report ([`test/support/test_order.rb`](../templates/ruby/test/support/test_order.rb)) uses it.
+
 ## Development
 
 | Command | What it does |

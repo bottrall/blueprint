@@ -15,6 +15,7 @@ Bottrall/NoInheritance:
 Style/ClassAndModuleChildren:
   Exclude:
     - 'lib/rubocop/bottrall/version.rb'
+    - 'lib/rubocop/bottrall/test_paths.rb'
 
 Naming/FileName:
   Exclude:

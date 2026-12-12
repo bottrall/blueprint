@@ -20,10 +20,11 @@ has_ruby() { [[ -f Gemfile ]]; }
 has_ts() { [[ -f package.json ]]; }
 has_vite_config() { compgen -G 'vite.config.*' >/dev/null; }
 
+list_rake_tasks() { bundle exec rake -P; }
+
 has_rake_task() {
-  local every_task
-  every_task=$(bundle exec rake -P) || exit
-  grep -qx "rake $1" <<<"$every_task"
+  local task=$1 rake_tasks=$2
+  grep -qx "rake $task" <<<"$rake_tasks"
 }
 
 set_array() {

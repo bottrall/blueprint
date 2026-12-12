@@ -7,14 +7,6 @@ module RuboCop::Cop::Bottrall::TestMapping
   # @rbs return: Array[String]
   def test_files: (String root) -> Array[String]
 
-  # @rbs test: String
-  # @rbs return: String?
-  def source_path: (String test) -> String?
-
-  # @rbs source: String
-  # @rbs return: String?
-  def test_path: (String source) -> String?
-
   # @rbs source: String
   # @rbs config: RuboCop::Config
   # @rbs return: Array[String]
