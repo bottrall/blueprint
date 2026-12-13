@@ -170,6 +170,15 @@ The rules without a `bottrall/` prefix are oxlint's own. To use a `bottrall/*` r
 
 0.2.0 turns on the `import` plugin, so `import/no-named-as-default` reports a default import that shares its name with one of the module's named exports, such as `import preact from "@preact/preset-vite"`. Import the named export instead: `import { preact } from "@preact/preset-vite"`.
 
+0.2.0 also turns on these rules, so code that passed 0.1.0 can fail them:
+
+- `bottrall/no-comments` reports every comment but the exempt ones (see [Rules](#rules)). This is usually the largest batch.
+- `bottrall/ambient-state` reports `Date.now()`, `new Date()`, `Math.random()` and `process.env` outside a default value or a config file. List the files that read them on purpose, such as `src/main.tsx`, in its `entryPoints` option (see [Rules](#rules)); without it, every entry point is reported.
+- `bottrall/no-argument-mutation` reports a parameter mutated in place.
+- `bottrall/test-order` reports a `describe` out of the order of its module's exports.
+- `import/consistent-type-specifier-style` reports an inline `import { type B } from "m"`; write `import type { B } from "m"` instead. `no-duplicate-imports` allows that separate type import beside the value import.
+- In `app.json`, `vitest/no-restricted-matchers` reports snapshot matchers in unit tests.
+
 ## Contributing
 
 Everything runs through `bin/`, from this directory:
