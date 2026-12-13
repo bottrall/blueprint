@@ -2,13 +2,18 @@
 
 class RuboCop::Cop::Bottrall::DataDefine < RuboCop::Cop::Base
   PLAIN_CLASS = 'use a plain class: frozen when nothing changes, with typed readers and a typed `initialize`'
-  PLACEMENT_MSG = "Assign `Data.define` to a bare constant in its owner's body " \
-                  "(`module Shop; Line = Data.define(...)`), or #{PLAIN_CLASS}.".freeze #: String
+  PLAIN_CLASS_MSG = "Or #{PLAIN_CLASS}.".freeze #: String
+  BARE_CONSTANT = "Assign `Data.define` to a bare constant in its owner's body"
+  PLACEMENT_MSG = "#{BARE_CONSTANT} (`module Shop; Line = Data.define(...)`).".freeze #: String
+  NAMESPACE_MSG = 'A `Data` record is never a namespace: put a record and the records it holds under a module, each ' \
+                  'a bare constant in its body (`module Shop::Orders; Order = Data.define(...); ' \
+                  'Line = Data.define(...); end`).'
+  COMPACT_MSG = "#{BARE_CONSTANT}, not `Owner::Name =`. #{NAMESPACE_MSG}".freeze #: String
   RECEIVER_MSG = 'Write `Data.define`, not `::Data.define`: rbs-inline only recognises the bare name.'
-  MEMBER_MSG = "Give `Data.define` symbol members only, or #{PLAIN_CLASS}.".freeze #: String
+  MEMBER_MSG = 'Give `Data.define` symbol members only.'
   ANNOTATION_MSG = 'Put each `Data.define` member on a line of its own between `Data.define(` and `)`, with a ' \
-                   "trailing `#: Type`, or #{PLAIN_CLASS}.".freeze #: String
-  BLOCK_MSG = "Don't give `Data.define` a block: Steep can't see what it defines. Instead, #{PLAIN_CLASS}.".freeze #: String
+                   'trailing `#: Type` (untyped: %<members>s).'
+  BLOCK_MSG = "Don't give `Data.define` a block: Steep can't see what it defines."
   BEHAVIOUR_MSG = "Don't add behaviour to a `Data.define` record: Steep can't see it. Instead, #{PLAIN_CLASS}.".freeze #: String
   STRUCT_MSG = 'Never use `Struct`: rbs-inline makes its members optional but types them non-nil. For a record ' \
                "other code only reads, use a `Data.define` of typed fields; otherwise, #{PLAIN_CLASS}.".freeze #: String
@@ -49,7 +54,10 @@ class RuboCop::Cop::Bottrall::DataDefine < RuboCop::Cop::Base
     name = node.identifier
     nesting = module_nesting(node)
     names = name.namespace ? lookups(name, nesting) : [qualify(nesting.first, name)]
-    add_offense(name, message: BEHAVIOUR_MSG) if @records.intersect?(names)
+    return unless @records.intersect?(names)
+
+    holds_records = node.each_descendant(:send).any? { |send| data_define_receiver(send) }
+    add_offense(name, message: holds_records ? NAMESPACE_MSG : BEHAVIOUR_MSG)
   end
 
   private
@@ -71,17 +79,36 @@ class RuboCop::Cop::Bottrall::DataDefine < RuboCop::Cop::Base
     value = node.block_node || node
     parent = value.parent
     assignment = parent if parent.is_a?(RuboCop::AST::CasgnNode)
-    add_offense(node, message: PLACEMENT_MSG) unless owner_body_constant?(assignment)
-    add_offense(receiver, message: RECEIVER_MSG) if receiver.absolute?
-    add_offense(node.block_node, message: BLOCK_MSG) if node.block_literal?
-    members, others = node.arguments.partition(&:sym_type?)
-    others.each { |argument| add_offense(argument, message: MEMBER_MSG) }
-    return unless lib_file?
+    compact = assignment&.namespace&.const_type?
+    placement = placement_problem(assignment, compact)
+    shape = [placement, *member_problems(node, assignment || value), (BLOCK_MSG if node.block_literal?)].compact
+    plain_class = PLAIN_CLASS_MSG unless shape.empty? || compact
+    problems = [(RECEIVER_MSG if receiver.absolute?), *shape, plain_class].compact
+    add_offense(node, message: problems.join(' ')) unless problems.empty?
+  end
 
-    statement = assignment || value
-    members.reject { |member| annotated?(member, node.arguments, statement) }.each do |member|
-      add_offense(member, message: ANNOTATION_MSG)
+  # @rbs assignment: RuboCop::AST::CasgnNode?
+  # @rbs compact: bool?
+  # @rbs return: String?
+  def placement_problem(assignment, compact)
+    if compact
+      COMPACT_MSG
+    elsif !owner_body_constant?(assignment)
+      PLACEMENT_MSG
     end
+  end
+
+  # @rbs node: RuboCop::AST::SendNode
+  # @rbs statement: RuboCop::AST::Node
+  # @rbs return: Array[String?]
+  def member_problems(node, statement)
+    members, others = node.arguments.partition(&:sym_type?)
+    untyped = members.reject { |member| annotated?(member, node.arguments, statement) }
+    names = untyped.map { |member| "`#{member.source}`" }.join(', ')
+    [
+      (MEMBER_MSG unless others.empty?),
+      (format(ANNOTATION_MSG, members: names) if lib_file? && untyped.any?)
+    ]
   end
 
   # @rbs assignment: RuboCop::AST::CasgnNode?
