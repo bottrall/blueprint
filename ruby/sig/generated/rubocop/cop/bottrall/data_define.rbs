@@ -3,15 +3,23 @@
 class RuboCop::Cop::Bottrall::DataDefine < RuboCop::Cop::Base
   PLAIN_CLASS: ::String
 
+  PLAIN_CLASS_MSG: String
+
+  BARE_CONSTANT: ::String
+
   PLACEMENT_MSG: String
+
+  NAMESPACE_MSG: ::String
+
+  COMPACT_MSG: String
 
   RECEIVER_MSG: ::String
 
-  MEMBER_MSG: String
+  MEMBER_MSG: ::String
 
-  ANNOTATION_MSG: String
+  ANNOTATION_MSG: ::String
 
-  BLOCK_MSG: String
+  BLOCK_MSG: ::String
 
   BEHAVIOUR_MSG: String
 
@@ -46,6 +54,16 @@ class RuboCop::Cop::Bottrall::DataDefine < RuboCop::Cop::Base
   # @rbs receiver: RuboCop::AST::ConstNode
   # @rbs return: void
   def check_data_define: (RuboCop::AST::SendNode node, RuboCop::AST::ConstNode receiver) -> void
+
+  # @rbs assignment: RuboCop::AST::CasgnNode?
+  # @rbs compact: bool?
+  # @rbs return: String?
+  def placement_problem: (RuboCop::AST::CasgnNode? assignment, bool? compact) -> String?
+
+  # @rbs node: RuboCop::AST::SendNode
+  # @rbs statement: RuboCop::AST::Node
+  # @rbs return: Array[String?]
+  def member_problems: (RuboCop::AST::SendNode node, RuboCop::AST::Node statement) -> Array[String?]
 
   # @rbs assignment: RuboCop::AST::CasgnNode?
   # @rbs return: bool?

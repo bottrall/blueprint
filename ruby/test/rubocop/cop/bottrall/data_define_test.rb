@@ -41,6 +41,25 @@ describe RuboCop::Cop::Bottrall::DataDefine do
       assert_equal [1], in_test("Shop::Line = Data.define(:sku)\n")
     end
 
+    it 'says a record in the compact Owner::Name form goes under a module, not in a plain class' do
+      assert_equal [cop_class::COMPACT_MSG], messages("Shop::Line = Data.define(:sku)\n")
+    end
+
+    it 'flags a compact Owner::Name form with untyped members in lib/ once' do
+      assert_equal [1], offense_lines("Shop::Line = Data.define(:sku, :code)\n")
+    end
+
+    it 'names the untyped members of a compact Owner::Name form in the one message' do
+      message = "#{cop_class::COMPACT_MSG} #{format(cop_class::ANNOTATION_MSG, members: '`:sku`, `:code`')}"
+
+      assert_equal [message], messages("Shop::Line = Data.define(:sku, :code)\n", path: 'lib/shop.rb')
+    end
+
+    it 'treats a top-level-qualified constant as misplaced, not namespaced' do
+      assert_equal ["#{cop_class::PLACEMENT_MSG} #{cop_class::PLAIN_CLASS_MSG}"],
+                   messages("::Line = Data.define(:sku)\n")
+    end
+
     it 'flags one assigned at the top level' do
       assert_equal [1], in_test("Line = Data.define(:sku)\n")
     end
@@ -50,7 +69,7 @@ describe RuboCop::Cop::Bottrall::DataDefine do
     end
 
     it 'says where to assign it' do
-      assert_equal [cop_class::PLACEMENT_MSG], messages("Line = Data.define(:sku)\n")
+      assert_equal ["#{cop_class::PLACEMENT_MSG} #{cop_class::PLAIN_CLASS_MSG}"], messages("Line = Data.define(:sku)\n")
     end
 
     it 'flags a top-level-qualified Data.define' do
@@ -60,19 +79,20 @@ describe RuboCop::Cop::Bottrall::DataDefine do
     it 'flags a block' do
       source = "module Shop\n  Line = Data.define(:sku) do\n    def code = sku.upcase\n  end\nend\n"
 
-      assert_equal [cop_class::BLOCK_MSG], messages(source)
+      assert_equal ["#{cop_class::BLOCK_MSG} #{cop_class::PLAIN_CLASS_MSG}"], messages(source)
     end
 
     it 'flags an empty block' do
-      assert_equal [cop_class::BLOCK_MSG], messages("module Shop\n  Line = Data.define(:sku) {}\nend\n")
+      assert_equal [2], in_test("module Shop\n  Line = Data.define(:sku) {}\nend\n")
     end
 
     it 'flags a member that is not a symbol' do
-      assert_equal [cop_class::MEMBER_MSG], messages("module Shop\n  Line = Data.define('sku')\nend\n")
+      assert_equal ["#{cop_class::MEMBER_MSG} #{cop_class::PLAIN_CLASS_MSG}"],
+                   messages("module Shop\n  Line = Data.define('sku')\nend\n")
     end
 
     it 'flags a splatted member list' do
-      assert_equal [cop_class::MEMBER_MSG], messages("module Shop\n  Line = Data.define(*FIELDS)\nend\n")
+      assert_equal [2], in_test("module Shop\n  Line = Data.define(*FIELDS)\nend\n")
     end
 
     it 'allows members without types outside lib/' do
@@ -94,7 +114,7 @@ describe RuboCop::Cop::Bottrall::DataDefine do
     it 'flags a member in lib/ typed on the line the assignment ends' do
       source = "module Shop\n  Line = Data.define(\n    :sku, #: String\n    :code) #: String\nend\n"
 
-      assert_equal [4], offense_lines(source)
+      assert_equal [2], offense_lines(source)
     end
 
     it 'allows a member in lib/ typed on the opening line of a call below its constant' do
@@ -104,21 +124,40 @@ describe RuboCop::Cop::Bottrall::DataDefine do
     end
 
     it 'flags members in lib/ that share a typed line' do
-      assert_equal [3, 3], offense_lines("module Shop\n  Line = Data.define(\n    :sku, :code #: String\n  )\nend\n")
+      assert_equal [2], offense_lines("module Shop\n  Line = Data.define(\n    :sku, :code #: String\n  )\nend\n")
     end
 
     it 'flags a member in lib/ without a type' do
-      assert_equal [3], offense_lines("module Shop\n  Line = Data.define(\n    :sku\n  )\nend\n")
+      assert_equal [2], offense_lines("module Shop\n  Line = Data.define(\n    :sku\n  )\nend\n")
     end
 
     it 'flags a member in lib/ whose comment is not a type' do
-      assert_equal [3], offense_lines("module Shop\n  Line = Data.define(\n    :sku # the stock code\n  )\nend\n")
+      assert_equal [2], offense_lines("module Shop\n  Line = Data.define(\n    :sku # the stock code\n  )\nend\n")
     end
 
     it 'says how to type a member' do
       source = "module Shop\n  Line = Data.define(:sku)\nend\n"
+      message = "#{format(cop_class::ANNOTATION_MSG, members: '`:sku`')} #{cop_class::PLAIN_CLASS_MSG}"
 
-      assert_equal [cop_class::ANNOTATION_MSG], messages(source, path: 'lib/shop.rb')
+      assert_equal [message], messages(source, path: 'lib/shop.rb')
+    end
+
+    it 'flags untyped members in lib/ once' do
+      assert_equal [2], offense_lines("module Shop\n  Line = Data.define(:sku, :code)\nend\n")
+    end
+
+    it 'names every untyped member in its message' do
+      source = "module Shop\n  Line = Data.define(\n    :sku, #: String\n    :code,\n    :quantity\n  )\nend\n"
+      message = "#{format(cop_class::ANNOTATION_MSG, members: '`:code`, `:quantity`')} #{cop_class::PLAIN_CLASS_MSG}"
+
+      assert_equal [message], messages(source, path: 'lib/shop.rb')
+    end
+
+    it 'names every problem of one Data.define in one message' do
+      message = [cop_class::RECEIVER_MSG, cop_class::PLACEMENT_MSG, cop_class::MEMBER_MSG, cop_class::BLOCK_MSG,
+                 cop_class::PLAIN_CLASS_MSG].join(' ')
+
+      assert_equal [message], messages("line = ::Data.define('sku') {}\n")
     end
   end
 
@@ -197,6 +236,12 @@ describe RuboCop::Cop::Bottrall::DataDefine do
 
     it 'flags a reopen by top-level-qualified name' do
       assert_equal [5], in_test("#{record}module Billing\n  class ::Shop::Orders::Line; end\nend\n")
+    end
+
+    it 'says a reopen that holds a record makes the record a namespace' do
+      source = "#{record}class Shop::Orders::Line\n  Part = Data.define(:code)\nend\n"
+
+      assert_equal [cop_class::NAMESPACE_MSG], messages(source)
     end
 
     it 'allows a class with the same name in a nested module' do
