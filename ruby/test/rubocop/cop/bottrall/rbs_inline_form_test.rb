@@ -95,9 +95,13 @@ describe RuboCop::Cop::Bottrall::RbsInlineForm do
                  messages("# @rbs name: String\n# @rbs return: void\ndef run = nil\n")
   end
 
-  it 'flags a named block tag on an anonymous block' do
-    assert_equal [unknown_tag('&build'), missing_tag('&')],
-                 messages("# @rbs &build: () -> void\n# @rbs return: void\ndef run(&) = nil\n")
+  it 'allows a named block tag on an anonymous block' do
+    assert_empty offenses(<<~RUBY)
+      # @rbs name: String
+      # @rbs &build: () -> void
+      # @rbs return: void
+      def run(name, &) = nil
+    RUBY
   end
 
   it 'allows a tag for an anonymous block' do
@@ -108,9 +112,17 @@ describe RuboCop::Cop::Bottrall::RbsInlineForm do
     assert_empty offenses("# @rbs &: () -> void\n# @rbs return: void\ndef run = yield\n")
   end
 
-  it 'flags a named block tag on a method that yields' do
-    assert_equal [unknown_tag('&block')],
-                 messages("# @rbs &block: () -> void\n# @rbs return: void\ndef run = yield\n")
+  it 'allows a named block tag on a method that yields' do
+    assert_empty offenses("# @rbs &build: () -> void\n# @rbs return: void\ndef run = yield\n")
+  end
+
+  it 'flags only the tag when a block tag is not named after the block' do
+    assert_equal [unknown_tag('&build')],
+                 messages("# @rbs &build: () -> void\n# @rbs return: void\ndef run(&block) = nil\n")
+  end
+
+  it 'flags only the tag when a bare block tag names a named block' do
+    assert_equal [unknown_tag('&')], messages("# @rbs &: () -> void\n# @rbs return: void\ndef run(&block) = nil\n")
   end
 
   it 'allows a tag for every kind of parameter' do

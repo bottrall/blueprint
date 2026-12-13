@@ -83,13 +83,24 @@ class RuboCop::Cop::Bottrall::RbsInlineForm < RuboCop::Cop::Base
     "#{SIGILS[param.type]}#{param.name}"
   end
 
+  # @rbs name: String
+  # @rbs return: String
+  def slot(name)
+    name.start_with?('&') ? '&' : name
+  end
+
   # @rbs tags: Array[Parser::Source::Comment]
   # @rbs params: Array[RuboCop::AST::ArgNode]
   # @rbs return: void
   def flag_unknown_tags(tags, params)
-    names = ['&', *params.map { |param| tag_name(param) }]
-    tags.reject { |comment| names.include?(tag(comment)) }
-        .each { |comment| add_offense(comment, message: format(UNKNOWN_TAG_MSG, tag: tag(comment))) }
+    names = params.map { |param| tag_name(param) }
+    named_block = params.any? { |param| param.blockarg_type? && param.name }
+    tags.each do |comment|
+      name = tag(comment)
+      next if names.include?(name) || (!named_block && slot(name) == '&')
+
+      add_offense(comment, message: format(UNKNOWN_TAG_MSG, tag: name))
+    end
   end
 
   # @rbs node: RuboCop::AST::DefNode
@@ -123,8 +134,8 @@ class RuboCop::Cop::Bottrall::RbsInlineForm < RuboCop::Cop::Base
   # @rbs params: Array[RuboCop::AST::ArgNode]
   # @rbs return: void
   def check_tags(node, annotations, params)
-    tagged = annotations.fetch(:tag, []).map { |comment| tag(comment) }
-    params.reject { |param| tagged.include?(tag_name(param)) }
+    tagged = annotations.fetch(:tag, []).map { |comment| slot(tag(comment)) }
+    params.reject { |param| tagged.include?(slot(tag_name(param))) }
           .each { |param| add_offense(param, message: format(MISSING_TAG_MSG, tag: tag_name(param))) }
     add_offense(node.loc.keyword.join(node.loc.name), message: MISSING_RETURN_MSG) unless annotations.key?(:return)
   end

@@ -58,6 +58,10 @@ class RuboCop::Cop::Bottrall::RbsInlineForm < RuboCop::Cop::Base
   # @rbs return: String
   def tag_name: (RuboCop::AST::ArgNode param) -> String
 
+  # @rbs name: String
+  # @rbs return: String
+  def slot: (String name) -> String
+
   # @rbs tags: Array[Parser::Source::Comment]
   # @rbs params: Array[RuboCop::AST::ArgNode]
   # @rbs return: void
