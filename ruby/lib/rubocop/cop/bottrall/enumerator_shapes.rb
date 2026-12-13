@@ -17,9 +17,9 @@ class RuboCop::Cop::Bottrall::EnumeratorShapes < RuboCop::Cop::Base
 
   def_node_matcher :compacted_single?, '(call (array !splat) :compact)'
 
-  def_node_matcher :spliced_arrays?, '(array (splat !#literal_value?) (splat !#literal_value?)+)'
+  def_node_matcher :spliced_arrays?, '(array (splat !#literal_or_conditional?) (splat !#literal_or_conditional?)+)'
 
-  def_node_matcher :literal_value?, '{literal? (begin ... #literal_value?)}'
+  def_node_matcher :literal_or_conditional?, '{literal? if (begin ... #literal_or_conditional?)}'
 
   # @rbs node: RuboCop::AST::SendNode
   # @rbs return: void
