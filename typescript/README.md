@@ -28,7 +28,7 @@ pnpm add -D @bottrall/oxlint-config oxlint oxfmt
 
 `"plugins": []` matters: without it oxlint adds its default plugins (including `oxc`) on top of the shared ones. `ignorePatterns` is yours because `extends` does not carry it (see [What `extends` carries](#what-extends-carries)).
 
-`base.json` enables the `import` plugin and requires a type-only import to be its own top-level `import type { B } from "m"`, beside `import { a } from "m"` when the module also gives values (`consistent-type-specifier-style` set to `prefer-top-level`, and `no-duplicate-imports` set to allow separate type imports). An inline `import { type B } from "m"` is reported: under the shared tsconfig's `verbatimModuleSyntax` it compiles to a runtime `import {} from "m"`, which loads the module for nothing. It turns off its rules that fight named exports (`exports-last`, `group-exports`, `no-named-export`, `prefer-default-export`), the default exports a tool's config or plugin API requires (`no-anonymous-default-export`), `node:` imports (`no-nodejs-modules`), side-effect imports such as a stylesheet or `@testing-library/jest-dom/vitest` (`no-unassigned-import`), namespace imports such as `import * as z from "zod"` (`no-namespace`) and a cap on imports per file (`max-dependencies`). The plugin's other rules in the enabled categories stay on, among them `first`, `newline-after-import`, `no-duplicates`, `no-mutable-exports`, `no-named-as-default`, `no-named-as-default-member` and `no-self-import`.
+`base.json` enables the `import` plugin and requires a type-only import to be its own top-level `import type { B } from "m"`, beside `import { a } from "m"` when the module also gives values (`consistent-type-specifier-style` set to `prefer-top-level`, and `no-duplicate-imports` set to allow separate type imports). An inline `import { type B } from "m"` is reported: under the shared tsconfig's `verbatimModuleSyntax` it compiles to a runtime `import {} from "m"`, which loads the module for nothing. It turns off its rules that fight named exports (`exports-last`, `group-exports`, `no-named-export`, `prefer-default-export`), the default exports a tool's config or plugin API requires (`no-anonymous-default-export`), `node:` imports (`no-nodejs-modules`), side-effect imports such as a stylesheet or `@testing-library/jest-dom/vitest` (`no-unassigned-import`), namespace imports such as `import * as z from "zod"` (`no-namespace`) and a cap on imports per file (`max-dependencies`). The plugin's other rules in the enabled categories stay on, among them `first`, `newline-after-import`, `no-duplicates`, `no-mutable-exports`, `no-named-as-default`, `no-named-as-default-member` and `no-self-import`. `no-named-as-default` is off in `*.config.*` files, where a tool's documented import often names a default export like the package's named one (`import preact from "@preact/preset-vite"`).
 
 `.oxfmtrc.json` (oxfmt has no `extends`, so this is copied, not shared):
 
@@ -162,6 +162,10 @@ A repo with generated code turns the rule off for those paths alone, in an `over
 ```
 
 The rules without a `bottrall/` prefix are oxlint's own. To use a `bottrall/*` rule outside these configs, load the plugin yourself with `"jsPlugins": ["./node_modules/@bottrall/oxlint-config/plugin/index.js"]`.
+
+## Upgrading from 0.1.0
+
+0.2.0 removed `bottrall/no-default-export` for oxlint's own `import/no-default-export`, and oxlint fails to load a config that still names it (`Rule 'no-default-export' not found in plugin 'bottrall'`). Rename it in your `.oxlintrc.json` and in any disable directive that names it. 0.2.0 also removed `bottrall/no-mocking`, which only `app.json` named.
 
 ## Contributing
 

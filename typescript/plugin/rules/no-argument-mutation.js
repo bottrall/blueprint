@@ -1,4 +1,5 @@
-const message = "Don't mutate an argument: return a new value instead, for example `[*x].freeze`.";
+const message =
+  "Don't mutate an argument: return a new value instead, for example `[...x]` or `{ ...x }`.";
 
 const arrayMethods = new Set([
   "copyWithin",

@@ -71,6 +71,14 @@ describe("oxlint/base.json, extended by a plain consumer", () => {
     );
   });
 
+  it("reports a default import named like one of the module's named exports", () => {
+    assert.ok(rulesIn(diagnostics, "tool.js").has("import(no-named-as-default)"));
+  });
+
+  it("lets a config file default-import a preset named like its named export", () => {
+    assert.equal(rulesIn(diagnostics, "tool.config.js").has("import(no-named-as-default)"), false);
+  });
+
   it("orders a unit test's describes by its source's exports", () => {
     assert.ok(rulesIn(diagnostics, "typed.test.ts").has("bottrall(test-order)"));
   });
