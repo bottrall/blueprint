@@ -77,6 +77,7 @@ The three `eslint-plugin-*` packages are optional peer dependencies: `app.json` 
 - The `overrides` entry is where the source-only rules live, because only you know where your source is. Add more globs to `files` (for example `"world/**/*.ts"`) or more entries for project-specific rules such as `no-restricted-imports` boundaries. A `require-colocated-test` entry point with no test of its own can be skipped with `["error", { "exempt": ["src/main.tsx"] }]`.
 - The unit-test rules are already scoped to `**/*.test.{ts,tsx}`. Name Playwright specs `*.spec.ts` (Playwright's default) so they stay out of that block.
 - `app.json` turns off `react/immutability`. It reports every write to a value a hook returned, and writing `signal.value` from a `useSignal` is how Preact signals hold state.
+- `app.json` turns off the `vitest/padding-around-*` rules, which require blank lines around test blocks and `expect` groups. Blank lines are layout, which oxfmt owns, not lint.
 - `app.json` turns away `react` and `react-dom` imports with `no-restricted-imports`. If you set `no-restricted-imports` yourself for some files, your options replace these for those files, so repeat the two `paths` entries.
 - `app.json` turns away `vi.mock`, `vi.doMock` and `vi.spyOn` in unit tests with `no-restricted-properties`. If you set `no-restricted-properties` yourself for test files, repeat the three `vi` entries for the same reason.
 
@@ -110,7 +111,7 @@ The three `eslint-plugin-*` packages are optional peer dependencies: `app.json` 
 
 ## What `extends` carries
 
-Checked against oxlint 1.93.0 with this package installed into a consumer's `node_modules`:
+Checked against oxlint 1.97.0 with this package installed into a consumer's `node_modules`:
 
 | Key in a shared config                                      | Reaches the consumer?                                                                                                                                          |
 | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |

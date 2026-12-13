@@ -138,6 +138,15 @@ describe("oxlint/app.json, extended by a Preact app consumer", () => {
     );
   });
 
+  it("leaves blank lines in unit tests to the formatter", () => {
+    assert.deepEqual(
+      [...rulesIn(diagnostics, "src/blank-lines.test.ts")].filter((rule) =>
+        rule.startsWith("vitest(padding-around-"),
+      ),
+      [],
+    );
+  });
+
   it("keeps the unit-test rules off Playwright specs", () => {
     assert.deepEqual([...rulesIn(diagnostics, "e2e/smoke.spec.ts")], []);
   });

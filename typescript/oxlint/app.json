@@ -204,6 +204,14 @@
             "rejects.toMatchFileSnapshot": "Don't snapshot — assert the specific value the test is about."
           }
         ],
+        "vitest/padding-around-after-all-blocks": "off",
+        "vitest/padding-around-after-each-blocks": "off",
+        "vitest/padding-around-all": "off",
+        "vitest/padding-around-before-all-blocks": "off",
+        "vitest/padding-around-before-each-blocks": "off",
+        "vitest/padding-around-describe-blocks": "off",
+        "vitest/padding-around-expect-groups": "off",
+        "vitest/padding-around-test-blocks": "off",
         "vitest/prefer-called-once": "off",
         "vitest/prefer-expect-assertions": "off",
         "vitest/prefer-importing-vitest-globals": "off",
