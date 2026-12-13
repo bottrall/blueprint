@@ -66,13 +66,5 @@
 
     "unicorn/max-nested-calls": "off",
     "unicorn/no-null": "off"
-  },
-  "overrides": [
-    {
-      "files": ["**/*.config.{js,cjs,mjs,ts,cts,mts}"],
-      "rules": {
-        "import/no-named-as-default": "off"
-      }
-    }
-  ]
+  }
 }
