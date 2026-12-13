@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1](https://github.com/bottrall/blueprint/compare/oxlint-config-v0.2.0...oxlint-config-v0.2.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* oxlint-config 0.2.0 upgrade notes and TS mutation message ([#122](https://github.com/bottrall/blueprint/issues/122)) ([b6840e5](https://github.com/bottrall/blueprint/commit/b6840e56e00b5446b985fc72f95b349319ffcc6d))
+* turn off vitest's padding-around rules in app.json ([#123](https://github.com/bottrall/blueprint/issues/123)) ([bcf3b48](https://github.com/bottrall/blueprint/commit/bcf3b4885123c202d125a1eb00bf3b9f2433a261)), closes [#117](https://github.com/bottrall/blueprint/issues/117)
+
 ## [0.2.0](https://github.com/bottrall/blueprint/compare/oxlint-config-v0.1.0...oxlint-config-v0.2.0) (2026-12-12)
 
 
