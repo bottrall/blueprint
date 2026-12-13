@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.1](https://github.com/bottrall/blueprint/compare/rubocop-bottrall/v0.3.0...rubocop-bottrall/v0.3.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* a Data record is never a namespace in Bottrall/DataDefine ([#125](https://github.com/bottrall/blueprint/issues/125)) ([c788c23](https://github.com/bottrall/blueprint/commit/c788c23ed361584e478cd8a50751dd6488e51db9)), closes [#112](https://github.com/bottrall/blueprint/issues/112)
+* leave splatted conditionals alone in Bottrall/EnumeratorShapes ([#118](https://github.com/bottrall/blueprint/issues/118)) ([2229ba0](https://github.com/bottrall/blueprint/commit/2229ba07272b4a74facaea30d80c06223130c778)), closes [#113](https://github.com/bottrall/blueprint/issues/113)
+
 ## [0.3.0](https://github.com/bottrall/blueprint/compare/rubocop-bottrall/v0.2.0...rubocop-bottrall/v0.3.0) (2026-12-12)
 
 
