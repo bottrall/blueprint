@@ -5,5 +5,5 @@ class RuboCop::Cop::Bottrall::EnumeratorShapes
 
   def spliced_arrays?: (RuboCop::AST::Node node) -> true?
 
-  def literal_value?: (RuboCop::AST::Node node) -> true?
+  def literal_or_conditional?: (RuboCop::AST::Node node) -> true?
 end

@@ -118,6 +118,18 @@ describe RuboCop::Cop::Bottrall::EnumeratorShapes do
       assert_empty offenses("[*(1..2), *items]\n")
     end
 
+    it 'allows splatting an if modifier' do
+      assert_empty offenses("[*(item if keep), *others]\n")
+    end
+
+    it 'allows splatting an unless modifier' do
+      assert_empty offenses("[*items, *(item unless skip)]\n")
+    end
+
+    it 'allows splatting a ternary' do
+      assert_empty offenses("[*(keep ? item : nil), *others]\n")
+    end
+
     it 'flags splatting two arrays' do
       assert_equal [1], offense_lines("[*items, *others]\n")
     end
