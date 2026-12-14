@@ -19,5 +19,6 @@ While writing:
 After a change:
 
 - When behaviour changes, find every sentence in the README and guides about it and make each one match what the code checks.
+- Docs describe the code as it is. What changed, since which version and how to upgrade go in the PR title and body, which become the changelog, never in a README, guide or comment. A breaking change gets a `!` in its title and a `BREAKING CHANGE:` footer saying what users must do.
 - When a review finds a bug, fix its class: search the diff for the same shape and test each instance.
 - A follow-up you mention in a PR body is an issue you file before merging.
