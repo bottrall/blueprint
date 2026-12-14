@@ -164,21 +164,6 @@ A repo with generated code turns the rule off for those paths alone, in an `over
 
 The rules without a `bottrall/` prefix are oxlint's own. To use a `bottrall/*` rule outside these configs, load the plugin yourself with `"jsPlugins": ["./node_modules/@bottrall/oxlint-config/plugin/index.js"]`.
 
-## Upgrading from 0.1.0
-
-0.2.0 removed `bottrall/no-default-export` for oxlint's own `import/no-default-export`, and oxlint fails to load a config that still names it (`Rule 'no-default-export' not found in plugin 'bottrall'`). Rename it in your `.oxlintrc.json` and in any disable directive that names it. 0.2.0 also removed `bottrall/no-mocking`, which only `app.json` named.
-
-0.2.0 turns on the `import` plugin, so `import/no-named-as-default` reports a default import that shares its name with one of the module's named exports, such as `import preact from "@preact/preset-vite"`. Import the named export instead: `import { preact } from "@preact/preset-vite"`.
-
-0.2.0 also turns on these rules, so code that passed 0.1.0 can fail them:
-
-- `bottrall/no-comments` reports every comment but the exempt ones (see [Rules](#rules)). This is usually the largest batch.
-- `bottrall/ambient-state` reports `Date.now()`, `new Date()`, `Math.random()` and `process.env` outside a default value or a config file. List the files that read them on purpose, such as `src/main.tsx`, in its `entryPoints` option (see [Rules](#rules)); without it, every entry point is reported.
-- `bottrall/no-argument-mutation` reports a parameter mutated in place.
-- `bottrall/test-order` reports a `describe` out of the order of its module's exports.
-- `import/consistent-type-specifier-style` reports an inline `import { type B } from "m"`; write `import type { B } from "m"` instead. `no-duplicate-imports` allows that separate type import beside the value import.
-- In `app.json`, `vitest/no-restricted-matchers` reports snapshot matchers in unit tests.
-
 ## Contributing
 
 Everything runs through `bin/`, from this directory:
