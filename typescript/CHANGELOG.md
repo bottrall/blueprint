@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/bottrall/blueprint/compare/oxlint-config-v0.2.1...oxlint-config-v0.2.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies ([#129](https://github.com/bottrall/blueprint/issues/129)) ([1085d23](https://github.com/bottrall/blueprint/commit/1085d23d7285699bdb52f54ad6684826e22f1019))
+
 ## [0.2.1](https://github.com/bottrall/blueprint/compare/oxlint-config-v0.2.0...oxlint-config-v0.2.1) (2026-12-13)
 
 
