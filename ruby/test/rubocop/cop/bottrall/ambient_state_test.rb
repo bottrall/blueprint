@@ -40,6 +40,10 @@ describe RuboCop::Cop::Bottrall::AmbientState do
       assert_empty offenses(in_method("Config::ENV['HOME']"))
     end
 
+    it 'allows a class under ObjectSpace, which holds no process-wide state' do
+      assert_empty offenses(in_method('@reloaders = ObjectSpace::WeakKeyMap.new'))
+    end
+
     it 'flags ENV[]' do
       assert_equal [2], offense_lines(in_method("ENV['HOME']"))
     end
