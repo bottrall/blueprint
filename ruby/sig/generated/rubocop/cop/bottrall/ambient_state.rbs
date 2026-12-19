@@ -28,6 +28,10 @@ class RuboCop::Cop::Bottrall::AmbientState < RuboCop::Cop::Base
   # @rbs return: void
   def check: (RuboCop::AST::Node node) -> void
 
+  # @rbs node: RuboCop::AST::ConstNode
+  # @rbs return: bool
+  def namespace?: (RuboCop::AST::ConstNode node) -> bool
+
   # @rbs node: RuboCop::AST::Node
   # @rbs return: bool?
   def in_method_body?: (RuboCop::AST::Node node) -> bool?

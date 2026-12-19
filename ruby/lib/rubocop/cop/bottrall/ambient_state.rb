@@ -25,7 +25,7 @@ class RuboCop::Cop::Bottrall::AmbientState < RuboCop::Cop::Base
   # @rbs node: RuboCop::AST::ConstNode
   # @rbs return: void
   def on_const(node)
-    check(node) if process_constant?(node)
+    check(node) if process_constant?(node) && !namespace?(node)
   end
 
   # @rbs node: RuboCop::AST::VarNode | RuboCop::AST::AsgnNode
@@ -45,6 +45,13 @@ class RuboCop::Cop::Bottrall::AmbientState < RuboCop::Cop::Base
     return unless in_method_body?(node)
 
     add_offense(node)
+  end
+
+  # @rbs node: RuboCop::AST::ConstNode
+  # @rbs return: bool
+  def namespace?(node)
+    parent = node.parent
+    parent.is_a?(RuboCop::AST::ConstNode) && parent.namespace.equal?(node)
   end
 
   # @rbs node: RuboCop::AST::Node
