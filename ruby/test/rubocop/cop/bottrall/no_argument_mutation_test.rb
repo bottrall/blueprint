@@ -93,11 +93,14 @@ describe RuboCop::Cop::Bottrall::NoArgumentMutation do
     %w[
       items<<1 items[0]=1 items.append(1) items.clear items.concat([1]) items.delete(1) items.fill(0) items.freeze
       items.insert(0,1) items.pop items.prepend(1) items.push(1) items.replace([]) items.shift items.unshift(1)
-      items.update(a:1)
     ].each do |call|
       it "flags #{call}" do
         assert_equal [1], offense_lines("def change(items) = #{call}\n")
       end
+    end
+
+    it 'allows update, which RBS members and other APIs define to return a copy' do
+      assert_empty offenses("def rename(member) = member.update(name: :call)\n")
     end
 
     it 'flags freezing a parameter into an instance variable' do
