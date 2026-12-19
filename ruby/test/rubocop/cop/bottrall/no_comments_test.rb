@@ -22,6 +22,9 @@ describe RuboCop::Cop::Bottrall::NoComments do
     'a shebang' => "#!/usr/bin/env ruby\n",
     'an SPDX license notice' => "# SPDX-License-Identifier: MIT\n",
     'a copyright notice' => "# Copyright (c) 2026 Jake Bottrall\n",
+    'a release-please version block' => "# x-release-please-start-version\nVERSION = '1.0.0'\n# x-release-please-end\n",
+    'a release-please marker on the version line' => "VERSION = '1.0.0' # x-release-please-version\n",
+    'a release-please major marker' => "MAJOR = 1 # x-release-please-major\n",
     'a frozen_string_literal magic comment' => "# frozen_string_literal: true\n",
     'an encoding magic comment' => "# encoding: utf-8\n",
     'an rbs_inline magic comment' => "# rbs_inline: enabled\n"
@@ -71,6 +74,10 @@ describe RuboCop::Cop::Bottrall::NoComments do
     it "flags #{suppression}" do
       assert_equal [1], offense_lines(source)
     end
+  end
+
+  it 'flags prose after a release-please marker' do
+    assert_equal [1], offense_lines("VERSION = '1.0.0' # x-release-please-version, bumped on release\n")
   end
 
   it 'flags a =begin block' do

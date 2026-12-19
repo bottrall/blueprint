@@ -151,7 +151,7 @@ Checked against oxlint 1.97.0 with this package installed into a consumer's `nod
 }
 ```
 
-`bottrall/no-comments` leaves alone the shebang, `/// <reference>`, and a license notice: a comment starting with `SPDX-License-Identifier:` or `Copyright`. Everything else is reported, a JSDoc block, an `oxlint-` or `eslint-` directive, a `@ts-` directive and a `v8`, `c8` or `istanbul` `ignore` coverage directive included. Delete the comment and make the code obvious: rename what's unclear, or redesign what needs explaining. Pin a why in a test only as a last resort.
+`bottrall/no-comments` leaves alone the shebang, `/// <reference>`, a release-please marker standing alone in its comment (`// x-release-please-version`, `// x-release-please-start-version` … `// x-release-please-end`, and the `major`, `minor` and `patch` forms), and a license notice: a comment starting with `SPDX-License-Identifier:` or `Copyright`. Everything else is reported, a JSDoc block, an `oxlint-` or `eslint-` directive, a `@ts-` directive and a `v8`, `c8` or `istanbul` `ignore` coverage directive included. Delete the comment and make the code obvious: rename what's unclear, or redesign what needs explaining. Pin a why in a test only as a last resort.
 
 The rules without a `bottrall/` prefix are oxlint's own. To use a `bottrall/*` rule outside these configs, load the plugin yourself with `"jsPlugins": ["./node_modules/@bottrall/oxlint-config/plugin/index.js"]`.
 

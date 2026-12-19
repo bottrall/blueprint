@@ -3,8 +3,10 @@ const message =
 
 const tripleSlashReference = /^\/\s*<reference\b/u;
 const licenseNotice = /^[\s*]*(?:SPDX-License-Identifier:|Copyright\b)/u;
+const releasePleaseMarker =
+  /^\s*x-release-please-(?:(?:start-)?(?:version|major|minor|patch)|end)\s*$/u;
 
-const machineInstructions = [tripleSlashReference, licenseNotice];
+const machineInstructions = [tripleSlashReference, licenseNotice, releasePleaseMarker];
 
 function isMachineInstruction(comment) {
   return (
