@@ -92,7 +92,11 @@ run_ts() {
   return "$status"
 }
 
-status=0
-run_stacks "${STACKS[@]}" || status=$?
-if ! ((${#PATHS[@]})); then bin/suppressions || status=$?; fi
-exit "$status"
+lint_and_check_suppressions() {
+  local status=0
+  run_stacks "${STACKS[@]}" || status=$?
+  if ! ((${#PATHS[@]})); then bin/suppressions || status=$?; fi
+  return "$status"
+}
+
+lint_and_check_suppressions
