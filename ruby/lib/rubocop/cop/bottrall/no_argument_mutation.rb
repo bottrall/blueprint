@@ -4,7 +4,7 @@ class RuboCop::Cop::Bottrall::NoArgumentMutation < RuboCop::Cop::Base
   MSG = "Don't mutate an argument: return a new value instead, for example `[*x].freeze`."
 
   MUTATORS = %i[
-    << []= append clear concat delete fill freeze insert pop prepend push replace shift unshift update
+    << []= append clear concat delete fill freeze insert pop prepend push replace shift unshift
   ].to_set.freeze #: Set[Symbol]
   BANG = /\w!\z/
   CALLER_OWNED = %i[arg optarg kwarg kwoptarg].freeze #: Array[Symbol]
