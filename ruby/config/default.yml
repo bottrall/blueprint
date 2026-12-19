@@ -55,9 +55,10 @@ Bottrall/NoArgumentMutation:
 Bottrall/NoComments:
   Description: >-
     No comments except machine instructions and license notices: magic
-    comments, a shebang, rbs-inline and Steep annotations, `rubocop:`,
-    `steep:` and `simplecov:` directives, `:nocov:`, and a line starting with
-    `SPDX-License-Identifier:` or `Copyright`.
+    comments, a shebang, rbs-inline and Steep type annotations, and a line
+    starting with `SPDX-License-Identifier:` or `Copyright`. A directive that
+    switches a check off (`rubocop:`, `steep:`, `simplecov:`, `:nocov:`) is
+    a comment like any other.
   Enabled: true
   VersionAdded: '0.3'
 
@@ -93,14 +94,6 @@ Bottrall/RbsInlineForm:
     - '**/lib/**/*.rb'
   Exclude:
     - '**/test/**/*'
-
-Bottrall/RequireDisableReason:
-  Description: >-
-    Every `rubocop:disable` / `rubocop:todo` directive, and every SimpleCov
-    coverage exclusion (`simplecov:disable`, an opening `:nocov:`), carries a
-    reason after ` -- `.
-  Enabled: true
-  VersionAdded: '0.1'
 
 Bottrall/RequireTestFile:
   Description: >-

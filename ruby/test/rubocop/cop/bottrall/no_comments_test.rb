@@ -20,10 +20,6 @@ describe RuboCop::Cop::Bottrall::NoComments do
     'a Steep @type annotation' => "# @type var name: String\nname = build\n",
     'a Steep @implements annotation' => "# @implements Comparable\n",
     'a shebang' => "#!/usr/bin/env ruby\n",
-    'a rubocop directive' => "run # rubocop:disable Style/Foo -- the API demands it\n",
-    'a steep directive' => "run # steep:ignore\n",
-    'a simplecov directive' => "run # simplecov:disable branch -- the guard is a tripwire\n",
-    'a :nocov: directive' => "# :nocov: -- the guard is a tripwire\nrun\n# :nocov:\n",
     'an SPDX license notice' => "# SPDX-License-Identifier: MIT\n",
     'a copyright notice' => "# Copyright (c) 2026 Jake Bottrall\n",
     'a frozen_string_literal magic comment' => "# frozen_string_literal: true\n",
@@ -61,6 +57,20 @@ describe RuboCop::Cop::Bottrall::NoComments do
 
   it 'flags an @-tag no tool reads' do
     assert_equal [1], offense_lines("# @param value [String]\ndef run(value) = value\n")
+  end
+
+  {
+    'a rubocop:disable directive' => "run # rubocop:disable Style/Foo -- the API demands it\n",
+    'a rubocop:todo directive' => "run # rubocop:todo Style/Foo\n",
+    'a rubocop:enable directive' => "# rubocop:enable Style/Foo\n",
+    'a steep:ignore directive' => "run # steep:ignore\n",
+    'a simplecov:disable directive' => "# simplecov:disable branch\n",
+    'a :nocov: marker' => "# :nocov:\n",
+    'a :nocov: marker written like an rbs-inline annotation' => "#:nocov:\n"
+  }.each do |suppression, source|
+    it "flags #{suppression}" do
+      assert_equal [1], offense_lines(source)
+    end
   end
 
   it 'flags a =begin block' do

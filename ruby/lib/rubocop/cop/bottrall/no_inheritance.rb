@@ -3,7 +3,7 @@
 class RuboCop::Cop::Bottrall::NoInheritance < RuboCop::Cop::Base
   MSG = "Compose, don't inherit: pass collaborators in, share code through a mixin, and describe " \
         'contracts as RBS interfaces. Only errors and the framework parents in AllowedParents may be ' \
-        'superclasses; for a one-off framework parent, add a scoped disable with a reason.'
+        'superclasses: list a framework-mandated parent there.'
 
   # @rbs node: RuboCop::AST::ClassNode
   # @rbs return: void

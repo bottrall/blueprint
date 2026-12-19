@@ -50,6 +50,9 @@ Style/CaseLikeIf:
 Style/ClassAndModuleChildren:
   EnforcedStyle: compact
 
+Style/DisableCopsWithinSourceCodeDirective:
+  Enabled: true
+
 Style/Documentation:
   Enabled: false
 

@@ -1,6 +1,6 @@
 plugins:
   - rubocop-bottrall:
-      require_path: ./lib/rubocop-bottrall
+      require_path: ./lib/rubocop/bottrall
       plugin_class_name: RuboCop::Bottrall::Plugin
 
 inherit_from:
@@ -11,12 +11,3 @@ Bottrall/NoInheritance:
   AllowedParents:
     - LintRoller::Plugin
     - RuboCop::Cop::Base
-
-Style/ClassAndModuleChildren:
-  Exclude:
-    - 'lib/rubocop/bottrall/version.rb'
-    - 'lib/rubocop/bottrall/test_paths.rb'
-
-Naming/FileName:
-  Exclude:
-    - 'lib/rubocop-bottrall.rb'
