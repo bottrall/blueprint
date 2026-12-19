@@ -112,10 +112,8 @@ module SigCheck
   end
 
   def block_as_tagged?(method, tag)
-    tagged = RBS::Parser.parse_method_type(tag[:type].delete_prefix('?')).type
+    tagged = tagged_type(tag)
     method.overloads.filter_map { |overload| overload.method_type.block }.any? { |block| block.type == tagged }
-  rescue RBS::ParsingError
-    false
   end
 
   def untyped_parameters(method_type)
@@ -145,22 +143,21 @@ module SigCheck
     elsif tag[:name].start_with?('_')
       'rbs-inline ignores a tag whose name starts with `_`: give the method the whole-method form, ' \
         '`# @rbs (String _name) -> void`.'
-    elsif !valid_type?(tag)
+    elsif !tagged_type(tag)
       "`#{tag[:type]}` isn't valid RBS: fix the type."
     else
       "rbs-inline reads `#{tag[:name]}` in a tag as a keyword: rename the parameter."
     end
   end
 
-  def valid_type?(tag)
+  def tagged_type(tag)
     if tag[:prefix] == '&'
-      RBS::Parser.parse_method_type(tag[:type].delete_prefix('?'))
+      RBS::Parser.parse_method_type(tag[:type].delete_prefix('?'))&.type
     else
       RBS::Parser.parse_type(tag[:type])
     end
-    true
   rescue RBS::ParsingError
-    false
+    nil
   end
 
   def location(node)
