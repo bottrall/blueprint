@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.0](https://github.com/bottrall/blueprint/compare/rubocop-bottrall/v0.3.2...rubocop-bottrall/v0.4.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* Bottrall/RequireDisableReason is gone: delete it from .rubocop.yml. Bottrall/NoComments and Style/DisableCopsWithinSourceCodeDirective now report every rubocop:disable, rubocop:todo and rubocop:enable directive, and NoComments also reports steep: and simplecov: directives and :nocov:. Delete each one and fix the code it hid: restructure until the cop or Steep passes, test a branch coverage skipped, and delete a branch no test can reach. The gem's entry file is now rubocop/bottrall: a `plugins: [rubocop-bottrall]` entry and `gem 'rubocop-bottrall', require: false` keep working, but replace an explicit `require 'rubocop-bottrall'` with `require 'rubocop/bottrall'`.
+
+### Features
+
+* remove Bottrall/RequireDisableReason and let no comment switch a cop off ([#134](https://github.com/bottrall/blueprint/issues/134)) ([93f0483](https://github.com/bottrall/blueprint/commit/93f0483e7c337977ecd76b4004dbbb9d9d4c66e0))
+
 ## [0.3.2](https://github.com/bottrall/blueprint/compare/rubocop-bottrall/v0.3.1...rubocop-bottrall/v0.3.2) (2026-12-14)
 
 
