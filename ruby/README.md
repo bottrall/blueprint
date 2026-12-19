@@ -89,7 +89,7 @@ Bottrall/RbsInlineForm:
 | Command | What it does |
 |---|---|
 | `bin/setup` | Install dependencies and the gems' RBS signatures |
-| `bin/test [paths] [minitest flags]` | Run the tests |
+| `bin/test [paths] [minitest flags]` | Run the gem's tests, then the Ruby starter's, gating `templates/ruby/rakelib/` and `templates/ruby/test/support/` at 100% branch coverage; with `paths`, only those gem tests run, and with flags, both run without the gate |
 | `bin/lint [--fix] [paths]` | Lint the gem with its own plugin, `config/base.yml` and `config/rbs-inline.yml`, then lint `templates/ruby`, its placeholders filled, with this gem; `--fix` and `paths` apply to the gem only |
 | `bin/typecheck` | Check `sig/` and the RBS collection are current, lint `sig/`, then type-check `lib/` with Steep |
 | `bin/generate` | Regenerate `sig/generated` from the rbs-inline annotations in `lib/` |
