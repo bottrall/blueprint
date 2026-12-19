@@ -154,6 +154,24 @@ describe RuboCop::Cop::Bottrall::RbsInlineForm do
     assert_empty offenses("# @rbs [T] (T value) -> Array[T]\ndef wrap(value) = [value]\n")
   end
 
+  it 'allows a whole-method annotation on an overloaded method' do
+    assert_empty offenses("# @rbs () { (R) -> void } -> self | () -> Enumerator[R, self]\ndef each(&) = self\n")
+  end
+
+  it 'allows a whole-method annotation whose overloads continue on the lines below' do
+    assert_empty offenses("# @rbs () { (R) -> void } -> self\n#    | () -> Enumerator[R, self]\ndef each(&) = self\n")
+  end
+
+  it 'flags a whole-method annotation whose only | is inside a type' do
+    assert_equal [cop_class::METHOD_TYPE_MSG],
+                 messages("# @rbs (String | Integer name) -> (String | nil)\ndef run(name) = nil\n")
+  end
+
+  it 'flags #: method types on an overloaded method' do
+    assert_equal [cop_class::COLON_METHOD_TYPE_MSG] * 2,
+                 messages("#: () { (R) -> void } -> self\n#: () -> Enumerator[R, self]\ndef each(&) = self\n")
+  end
+
   it 'allows a whole-method annotation on a method with a _-named parameter' do
     assert_empty offenses("# @rbs (String _prompt) -> void\ndef ask(_prompt) = nil\n")
   end

@@ -3,9 +3,9 @@
 class RuboCop::Cop::Bottrall::RbsInlineForm < RuboCop::Cop::Base
   DOC_STYLE = 'one `# @rbs name: Type` per parameter and `# @rbs return: Type`'
   COLON_METHOD_TYPE_MSG = "Replace the `#:` method type with #{DOC_STYLE}, or with `# @rbs (...) -> Type` " \
-                          'for a generic method or one with a `_`-named parameter.'.freeze #: String
-  METHOD_TYPE_MSG = "Replace the whole-method `# @rbs (...) -> Type` with #{DOC_STYLE}: only a generic " \
-                    'method or one with a `_`-named parameter takes it.'.freeze #: String
+                          'for a generic or overloaded method or one with a `_`-named parameter.'.freeze #: String
+  METHOD_TYPE_MSG = "Replace the whole-method `# @rbs (...) -> Type` with #{DOC_STYLE}: only a generic or " \
+                    'overloaded method or one with a `_`-named parameter takes it.'.freeze #: String
   UNDERSCORE_MSG = 'rbs-inline ignores a `# @rbs %<name>s:` tag and types `%<name>s` `untyped`: annotate the ' \
                    'whole method with `# @rbs (...) -> Type` instead.'
   MISSING_TAG_MSG = 'Add `# @rbs %<tag>s: Type` above the method: rbs-inline types an untagged parameter `untyped`.'
@@ -20,6 +20,7 @@ class RuboCop::Cop::Bottrall::RbsInlineForm < RuboCop::Cop::Base
   SIGILS = { restarg: '*', kwrestarg: '**', blockarg: '&' }.freeze #: Hash[Symbol, String]
 
   ANNOTATION = /\A#\s*@rbs(?![!\w])\s*(?<body>.*)/
+  INNERMOST_GROUP = /\([^()\[\]{}]*\)|\[[^()\[\]{}]*\]|\{[^()\[\]{}]*\}/
   PARAM_TAG = /\A(?<tag>(?:\*\*?|&)(?:[a-z]\w*)?|[a-z]\w*)\s*:/
   KINDS = {
     return: /\Areturn\s*:/,
@@ -103,12 +104,27 @@ class RuboCop::Cop::Bottrall::RbsInlineForm < RuboCop::Cop::Base
 
     underscored = params.select { |param| param.name.to_s.start_with?('_') }
     if annotations.key?(:method_type)
-      flag(annotations.fetch(:method_type), METHOD_TYPE_MSG) unless underscored.any?
+      flag(annotations.fetch(:method_type), METHOD_TYPE_MSG) unless underscored.any? || overloaded?(annotations)
     elsif underscored.any?
       underscored.each { |param| add_offense(param, message: format(UNDERSCORE_MSG, name: param.name)) }
     else
       check_tags(node, annotations, params)
     end
+  end
+
+  # @rbs annotations: Hash[Symbol?, Array[Parser::Source::Comment]]
+  # @rbs return: bool
+  def overloaded?(annotations)
+    method_type = annotations.fetch(:method_type).map { |comment| body(comment) }
+    continuations = annotations.fetch(nil, []).map { |comment| comment.text.delete_prefix('#') }
+    top_level((method_type + continuations).join(' ')).include?('|')
+  end
+
+  # @rbs text: String
+  # @rbs return: String
+  def top_level(text)
+    outer = text.gsub(INNERMOST_GROUP, '')
+    outer == text ? text : top_level(outer)
   end
 
   # @rbs comments: Array[Parser::Source::Comment]
