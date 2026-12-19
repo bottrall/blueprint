@@ -202,6 +202,11 @@ describe SigCheck do
                    untyped('def call: () ?{ (?) -> untyped } -> void', '@rbs &name: (String) ->')
     end
 
+    it 'says to fix a block tag with no type after its `?`' do
+      assert_equal [untyped_message('&name: ?', 'name', "`?` isn't valid RBS: fix the type.")],
+                   untyped('def call: () ?{ (?) -> untyped } -> void', '@rbs &name: ?')
+    end
+
     it 'says to rename a parameter whose valid optional block type rbs-inline ignored' do
       assert_equal [untyped_message('&out: ? (String) -> void', 'out', rename('out'))],
                    untyped('def call: () ?{ (?) -> untyped } -> void', '@rbs &out: ? (String) -> void')
