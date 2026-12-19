@@ -25,6 +25,8 @@ class RuboCop::Cop::Bottrall::RbsInlineForm < RuboCop::Cop::Base
 
   ANNOTATION: ::Regexp
 
+  INNERMOST_GROUP: ::Regexp
+
   PARAM_TAG: ::Regexp
 
   KINDS: Hash[Symbol, Regexp]
@@ -68,6 +70,14 @@ class RuboCop::Cop::Bottrall::RbsInlineForm < RuboCop::Cop::Base
   # @rbs params: Array[RuboCop::AST::ArgNode]
   # @rbs return: void
   def check_form: (RuboCop::AST::DefNode node, Hash[Symbol?, Array[Parser::Source::Comment]] annotations, Array[RuboCop::AST::ArgNode] params) -> void
+
+  # @rbs annotations: Hash[Symbol?, Array[Parser::Source::Comment]]
+  # @rbs return: bool
+  def overloaded?: (Hash[Symbol?, Array[Parser::Source::Comment]] annotations) -> bool
+
+  # @rbs text: String
+  # @rbs return: String
+  def top_level: (String text) -> String
 
   # @rbs comments: Array[Parser::Source::Comment]
   # @rbs message: String
