@@ -1,10 +1,8 @@
 # frozen_string_literal: true
 
-require_relative 'lib/rubocop/bottrall/version'
-
 Gem::Specification.new do |spec|
   spec.name = 'rubocop-bottrall'
-  spec.version = RuboCop::Bottrall::VERSION
+  spec.version = File.read("#{__dir__}/lib/rubocop/bottrall/version.rb")[/VERSION = '(.+)'/, 1]
   spec.authors = ['Jake Bottrall']
   spec.email = ['jakebottrall@gmail.com']
 

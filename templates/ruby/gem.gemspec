@@ -1,10 +1,8 @@
 # frozen_string_literal: true
 
-require_relative 'lib/{{require_path}}/version'
-
 Gem::Specification.new do |spec|
   spec.name = '{{name}}'
-  spec.version = {{module}}::VERSION
+  spec.version = File.read("#{__dir__}/lib/{{require_path}}/version.rb")[/VERSION = '(.+)'/, 1]
   spec.authors = ['Jake Bottrall']
   spec.email = ['jakebottrall@gmail.com']
 
