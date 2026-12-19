@@ -1,8 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { endsWithPath } from "../paths.js";
-
 const message =
   "This module exports behavior but has no colocated test — add a sibling `*.test` file.";
 
@@ -13,14 +11,8 @@ const callableTypes = new Set([
   "FunctionExpression",
 ]);
 
-function isExempt(filename, exemptSuffixes) {
-  if (/\.(?:test|spec)\.[cm]?[jt]sx?$/u.test(filename)) {
-    return true;
-  }
-  if (filename.endsWith(".d.ts")) {
-    return true;
-  }
-  return endsWithPath(filename, exemptSuffixes);
+function isTestOrDeclaration(filename) {
+  return /\.(?:test|spec)\.[cm]?[jt]sx?$/u.test(filename) || filename.endsWith(".d.ts");
 }
 
 function isCallable(declaration) {
@@ -68,21 +60,14 @@ export default {
   meta: {
     type: "suggestion",
     docs: { description: "Require a colocated test file for every module that exports behavior." },
-    schema: [
-      {
-        type: "object",
-        properties: { exempt: { type: "array", items: { type: "string" } } },
-        additionalProperties: false,
-      },
-    ],
+    schema: [],
   },
   create(context) {
     const filename = context.physicalFilename ?? context.filename;
-    const exemptSuffixes = context.options[0]?.exempt ?? [];
 
     return {
       Program: (node) => {
-        if (!filename || isExempt(filename, exemptSuffixes)) {
+        if (!filename || isTestOrDeclaration(filename)) {
           return;
         }
         if (!exportsBehavior(node.body)) {

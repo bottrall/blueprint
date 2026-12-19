@@ -37,11 +37,7 @@
     },
     {
       "files": ["require-colocated-test/**"],
-      "rules": { "bottrall/require-colocated-test": ["error", { "exempt": ["valid-exempt.ts"] }] }
-    },
-    {
-      "files": ["require-disable-description/**"],
-      "rules": { "bottrall/require-disable-description": "error" }
+      "rules": { "bottrall/require-colocated-test": "error" }
     },
     {
       "files": ["test-order/**"],

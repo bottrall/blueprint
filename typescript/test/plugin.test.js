@@ -8,7 +8,7 @@ describe("plugin", () => {
     assert.equal(plugin.meta.name, "bottrall");
   });
 
-  it("defines the eleven shared rules", () => {
+  it("defines the ten shared rules", () => {
     assert.deepEqual(Object.keys(plugin.rules).toSorted(), [
       "ambient-state",
       "no-argument-mutation",
@@ -19,7 +19,6 @@ describe("plugin", () => {
       "no-type-casts",
       "no-unlintable-classes",
       "require-colocated-test",
-      "require-disable-description",
       "test-order",
     ]);
   });
