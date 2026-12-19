@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0](https://github.com/bottrall/blueprint/compare/oxlint-config-v0.2.2...oxlint-config-v0.3.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* bottrall/require-disable-description is gone: delete it from any .oxlintrc.json that names it. bottrall/no-comments now reports every oxlint-disable, eslint-disable, @ts-expect-error, @ts-ignore, @ts-nocheck and v8, c8 or istanbul ignore comment, and typescript/ban-ts-comment reports a described @ts-expect-error too. Delete each one and fix the code it hid, testing any branch coverage skipped and deleting a branch no test can reach. bottrall/require-colocated-test no longer takes options: delete its { "exempt": [...] } and give each file it named a colocated test. Delete any override that turns bottrall/no-comments off for generated code.
+
+### Features
+
+* remove bottrall/require-disable-description and let no comment switch a rule off ([#135](https://github.com/bottrall/blueprint/issues/135)) ([b1de620](https://github.com/bottrall/blueprint/commit/b1de620601bf9f8c93c579a342485ee50cc71569))
+
 ## [0.2.2](https://github.com/bottrall/blueprint/compare/oxlint-config-v0.2.1...oxlint-config-v0.2.2) (2026-12-19)
 
 
