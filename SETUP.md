@@ -170,17 +170,9 @@ gh api -X POST repos/bottrall/<name>/rulesets --input - <<'JSON'
 JSON
 ```
 
-### Labels
-
-The `suppressions` check fails while a PR adds a lint or type suppression, until the PR carries the `suppression-approved` label. Only the owner applies it, and it approves only the commit it was applied to: after a later push, the owner applies it again. Applying it runs the check again, which skips, and GitHub counts a skipped check as passing. Create it:
-
-```sh
-gh label create suppression-approved --repo bottrall/<name> --description "The owner approves this PR's new suppressions"
-```
-
 ### Required checks
 
-Once the first PR's CI has run, require every check CI shows (`gh pr checks <n>`) plus `pr-title` and `suppressions`. A required check must report on every push, which is why `pr-title` runs on `synchronize` as well as when the title changes. Add a rule to the ruleset with one `context` per check name: fetch the ruleset (`gh api repos/bottrall/<name>/rulesets/<id>`), add the rule below to its `rules`, and `PUT` it back. Whenever CI gains or renames a job, update the list.
+Once the first PR's CI has run, require every check CI shows (`gh pr checks <n>`) plus `pr-title`. A required check must report on every push, which is why `pr-title` runs on `synchronize` as well as when the title changes. Add a rule to the ruleset with one `context` per check name: fetch the ruleset (`gh api repos/bottrall/<name>/rulesets/<id>`), add the rule below to its `rules`, and `PUT` it back. Whenever CI gains or renames a job, update the list.
 
 ```json
 {
@@ -191,8 +183,7 @@ Once the first PR's CI has run, require every check CI shows (`gh pr checks <n>`
     "required_status_checks": [
       { "context": "lint" },
       { "context": "typecheck" },
-      { "context": "pr-title" },
-      { "context": "suppressions" }
+      { "context": "pr-title" }
     ]
   }
 }

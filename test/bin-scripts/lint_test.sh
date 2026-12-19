@@ -101,57 +101,6 @@ test_lint_ruby_passes_without_a_rubocop_yml() {
   assert_status 0
 }
 
-test_lint_ruby_passes_a_commented_out_include_on_a_bottrall_cop() {
-  repo ruby
-  file .rubocop.yml $'Bottrall/NoMocking:\n  # Include:\n  Enabled: true\n'
-  run bin/lint
-  assert_status 0
-}
-
-test_lint_ruby_fails_when_a_bottrall_cop_sets_include() {
-  repo ruby
-  file .rubocop.yml $'Bottrall/NoMocking:\n  Include:\n    - test/a_test.rb\n'
-  run bin/lint
-  assert_status 1
-}
-
-test_lint_ruby_names_the_bottrall_cop_that_sets_include() {
-  repo ruby
-  file .rubocop.yml $'AllCops:\n  NewCops: enable\nBottrall/NoMocking:\n  OwnedNamespaces:\n    - Shop\n  Include:\n    - test/a_test.rb\n'
-  run bin/lint
-  assert_output ".rubocop.yml:6: Bottrall/NoMocking sets Include:, which replaces the files the cop picks itself: delete it, and list any file the cop must skip under its Exclude:"
-}
-
-test_lint_ruby_fails_when_a_bottrall_cop_sets_include_inline() {
-  repo ruby
-  file .rubocop.yml $'Bottrall/NoMocking: { Include: [test/a_test.rb] }\n'
-  run bin/lint
-  assert_status 1
-}
-
-test_lint_ruby_passes_include_on_a_cop_after_a_bottrall_one() {
-  repo ruby
-  file .rubocop.yml $'Bottrall/NoMocking:\n  Enabled: true\nStyle/StaticClass:\n  Include:\n    - lib/**/*\n'
-  run bin/lint
-  assert_status 0
-}
-
-test_lint_ruby_passes_exclude_on_a_bottrall_cop() {
-  repo ruby
-  file .rubocop.yml $'Bottrall/NoMocking:\n  Exclude:\n    - test/a_test.rb\n'
-  run bin/lint
-  assert_status 0
-}
-
-test_lint_ruby_checks_the_includes_after_the_surface_fails() {
-  repo ruby
-  file exe/tool
-  ruby_files exe/tool
-  file .rubocop.yml $'Bottrall/NoMocking:\n  Include:\n    - test/a_test.rb\n'
-  run bin/lint
-  assert_output ".rubocop.yml:2: Bottrall/NoMocking sets Include:"
-}
-
 test_lint_ts_runs_oxlint_then_oxfmt() {
   repo ts
   run bin/lint
@@ -331,6 +280,43 @@ test_lint_mixed_rejects_runner_flags_for_both_stacks() {
 test_lint_mixed_allows_fix_for_both_stacks() {
   repo mixed
   run bin/lint --fix
+  assert_status 0
+}
+
+test_lint_fails_on_a_suppression() {
+  repo ruby
+  file lib/a.rb "x # rubocop:disable Foo"
+  run bin/lint
+  assert_status 1
+}
+
+test_lint_lists_the_suppressions() {
+  repo ts
+  file web/a.ts "// oxlint-disable-next-line no-console"
+  oxlint_files web/a.ts
+  run bin/lint
+  assert_output "web/a.ts:1:// oxlint-disable-next-line no-console"
+}
+
+test_lint_lists_the_suppressions_after_a_linter_fails() {
+  repo mixed
+  file lib/a.rb "x # rubocop:disable Foo"
+  fails 'bundle exec rake lint*' 'pnpm exec oxlint*'
+  run bin/lint
+  assert_output "lib/a.rb:1:x # rubocop:disable Foo"
+}
+
+test_lint_with_fix_still_fails_on_a_suppression() {
+  repo ruby
+  file lib/a.rb "x # rubocop:disable Foo"
+  run bin/lint --fix
+  assert_status 1
+}
+
+test_lint_with_paths_skips_the_suppressions() {
+  repo ruby
+  file lib/a.rb "x # rubocop:disable Foo"
+  run bin/lint lib/b.rb
   assert_status 0
 }
 

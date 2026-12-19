@@ -63,32 +63,12 @@ test_ci_runs_every_script_after_one_fails() {
   assert_calls 'bundle exec rake lint' 'bundle exec rake typecheck' 'bundle exec rake test'
 }
 
-test_ci_runs_without_suppressions_when_the_repo_deleted_it() {
+test_ci_fails_on_a_suppression_lint_finds() {
   repo ruby
   ci_workflow
-  rm bin/suppressions
-  run bin/ci
-  assert_status 0
-}
-
-test_ci_lists_the_suppressions_the_branch_adds() {
-  repo ruby
-  ci_workflow
-  git_repo
   file lib/a.rb "x # rubocop:disable Foo"
-  commit
   run bin/ci
-  assert_output "lib/a.rb:1:x # rubocop:disable Foo"
-}
-
-test_ci_passes_when_the_branch_adds_a_suppression() {
-  repo ruby
-  ci_workflow
-  git_repo
-  file lib/a.rb "x # rubocop:disable Foo"
-  commit
-  run bin/ci
-  assert_status 0
+  assert_status 1
 }
 
 test_ci_fails_when_a_script_fails() {

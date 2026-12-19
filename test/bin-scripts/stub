@@ -28,7 +28,15 @@ case $line in
 esac
 for file in $files; do echo "$file"; done
 
+matches() {
+  local pattern=$1
+  if [[ $pattern == *'*' ]]; then
+    [[ $line == "${pattern%'*'}"* ]]
+  else
+    [[ $line == "$pattern" ]]
+  fi
+}
+
 while IFS= read -r pattern; do
-  # shellcheck disable=SC2053 # -- the pattern is a glob on purpose
-  if [[ -n $pattern && $line == $pattern ]]; then exit 1; fi
+  if [[ -n $pattern ]] && matches "$pattern"; then exit 1; fi
 done <<<"${STUB_FAIL:-}"
