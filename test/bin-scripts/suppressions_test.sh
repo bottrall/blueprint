@@ -30,19 +30,28 @@ test_suppressions_fails_on_a_suppression_already_committed() {
   assert_status 1
 }
 
-test_suppressions_lists_a_suppression_in_a_file_git_has_not_seen() {
+test_suppressions_lists_a_suppression_in_a_file_staged_but_not_committed() {
   repo none
   git_repo
   file lib/a.rb "x # rubocop:disable Foo"
+  git add lib/a.rb
   run bin/suppressions
   assert_output "lib/a.rb:1:x # rubocop:disable Foo"
 }
 
-test_suppressions_skips_a_file_git_ignores() {
+test_suppressions_skips_a_gem_bundler_installed_into_an_untracked_directory() {
   repo none
-  file .gitignore "tmp/"
+  file .gitignore "/tmp/"
   git_repo
-  file tmp/a.rb "x # rubocop:disable Foo"
+  file vendor/bundle/ruby/3.4.0/gems/foo-1.0/lib/foo.rb "x # rubocop:disable Foo"
+  run bin/suppressions
+  assert_status 0
+}
+
+test_suppressions_skips_the_config_of_a_gem_bundler_installed() {
+  repo none
+  git_repo
+  file vendor/bundle/ruby/3.4.0/gems/foo-1.0/.rubocop.yml $'Style/Foo:\n  Exclude:\n    - lib/foo.rb\n'
   run bin/suppressions
   assert_status 0
 }

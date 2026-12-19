@@ -67,6 +67,7 @@ test_ci_fails_on_a_suppression_lint_finds() {
   repo ruby
   ci_workflow
   file lib/a.rb "x # rubocop:disable Foo"
+  git_repo
   run bin/ci
   assert_status 1
 }

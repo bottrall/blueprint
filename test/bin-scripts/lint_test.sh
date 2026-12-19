@@ -286,6 +286,7 @@ test_lint_mixed_allows_fix_for_both_stacks() {
 test_lint_fails_on_a_suppression() {
   repo ruby
   file lib/a.rb "x # rubocop:disable Foo"
+  git_repo
   run bin/lint
   assert_status 1
 }
@@ -293,6 +294,7 @@ test_lint_fails_on_a_suppression() {
 test_lint_lists_the_suppressions() {
   repo ts
   file web/a.ts "// oxlint-disable-next-line no-console"
+  git_repo
   oxlint_files web/a.ts
   run bin/lint
   assert_output "web/a.ts:1:// oxlint-disable-next-line no-console"
@@ -301,6 +303,7 @@ test_lint_lists_the_suppressions() {
 test_lint_lists_the_suppressions_after_a_linter_fails() {
   repo mixed
   file lib/a.rb "x # rubocop:disable Foo"
+  git_repo
   fails 'bundle exec rake lint*' 'pnpm exec oxlint*'
   run bin/lint
   assert_output "lib/a.rb:1:x # rubocop:disable Foo"
@@ -309,6 +312,7 @@ test_lint_lists_the_suppressions_after_a_linter_fails() {
 test_lint_with_fix_still_fails_on_a_suppression() {
   repo ruby
   file lib/a.rb "x # rubocop:disable Foo"
+  git_repo
   run bin/lint --fix
   assert_status 1
 }
@@ -316,6 +320,7 @@ test_lint_with_fix_still_fails_on_a_suppression() {
 test_lint_with_paths_skips_the_suppressions() {
   repo ruby
   file lib/a.rb "x # rubocop:disable Foo"
+  git_repo
   run bin/lint lib/b.rb
   assert_status 0
 }
