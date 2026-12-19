@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.1](https://github.com/bottrall/blueprint/compare/rubocop-bottrall/v0.4.0...rubocop-bottrall/v0.4.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* allow the whole-method [@rbs](https://github.com/rbs) form on an overloaded method in Bottrall/RbsInlineForm ([#142](https://github.com/bottrall/blueprint/issues/142)) ([3f741af](https://github.com/bottrall/blueprint/commit/3f741af01493530d10e70f1566241925c3b4f37e))
+* give a gem a version.rb that passes every rule without exclusions ([#143](https://github.com/bottrall/blueprint/issues/143)) ([cd434b8](https://github.com/bottrall/blueprint/commit/cd434b843e0408552ef745acce25ae81a8dbf649))
+* leave release-please markers alone in Bottrall/NoComments and bottrall/no-comments ([#141](https://github.com/bottrall/blueprint/issues/141)) ([4708a71](https://github.com/bottrall/blueprint/commit/4708a71e9de0230f5d0dfb828f77c5bfbf50525a))
+* let Bottrall/AmbientState leave classes under ObjectSpace alone ([#138](https://github.com/bottrall/blueprint/issues/138)) ([0498e19](https://github.com/bottrall/blueprint/commit/0498e1929731bfeec86e3c29cf974d3ca1d21525))
+* stop Bottrall/NoArgumentMutation reading every update as Hash#update ([#139](https://github.com/bottrall/blueprint/issues/139)) ([f78b7f5](https://github.com/bottrall/blueprint/commit/f78b7f55aedb277a688b8768fd6be4ad809d118e))
+
 ## [0.4.0](https://github.com/bottrall/blueprint/compare/rubocop-bottrall/v0.3.2...rubocop-bottrall/v0.4.0) (2026-12-19)
 
 

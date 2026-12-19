@@ -267,6 +267,81 @@ test_suppressions_passes_an_override_that_turns_rules_on() {
   assert_status 0
 }
 
+test_suppressions_lists_a_coverage_exclude_in_the_vitest_config() {
+  repo none
+  file vitest.config.ts 'export default defineConfig({
+  test: {
+    coverage: {
+      provider: "v8",
+      exclude: ["src/main.tsx"],
+      thresholds: { branches: 100 },
+    },
+  },
+});
+'
+  git_repo
+  run bin/suppressions
+  assert_output 'vitest.config.ts:5:      exclude: ["src/main.tsx"],'
+}
+
+test_suppressions_lists_a_coverage_exclude_on_the_coverage_line() {
+  repo none
+  file web/vite.config.mts 'export default { test: { coverage: { exclude: ["src/main.tsx"] } } };
+'
+  git_repo
+  run bin/suppressions
+  assert_output 'web/vite.config.mts:1:export default { test: { coverage: { exclude: ["src/main.tsx"] } } };'
+}
+
+test_suppressions_lists_a_quoted_coverage_exclude() {
+  repo none
+  file vitest.config.js "export default {
+  test: {
+    'coverage': {
+      'exclude': ['src/main.tsx'],
+    },
+  },
+};
+"
+  git_repo
+  run bin/suppressions
+  assert_output "vitest.config.js:4:      'exclude': ['src/main.tsx'],"
+}
+
+test_suppressions_passes_a_vitest_config_without_a_coverage_exclude() {
+  repo none
+  file vitest.config.ts 'export default defineConfig({
+  test: {
+    include: ["src/**/*.test.{ts,tsx}"],
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      thresholds: { perFile: true, branches: 100 },
+    },
+  },
+});
+'
+  git_repo
+  run bin/suppressions
+  assert_status 0
+}
+
+test_suppressions_passes_an_exclude_after_the_coverage_block() {
+  repo none
+  file vitest.config.ts 'export default defineConfig({
+  test: {
+    coverage: {
+      provider: "v8",
+    },
+    exclude: ["e2e/**"],
+  },
+});
+'
+  git_repo
+  run bin/suppressions
+  assert_status 0
+}
+
 test_suppressions_lists_a_disable_in_the_shellcheckrc() {
   repo none
   file .shellcheckrc $'source-path=SCRIPTDIR\ndisable=SC2086\n'
