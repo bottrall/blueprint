@@ -9,8 +9,6 @@ class RuboCop::Cop::Bottrall::NoComments < RuboCop::Cop::Base
 
   SHEBANG: ::Regexp
 
-  DIRECTIVE: ::Regexp
-
   LICENSE_NOTICE: ::Regexp
 
   MACHINE_INSTRUCTION: Regexp

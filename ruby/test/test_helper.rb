@@ -2,7 +2,7 @@
 
 require 'minitest/autorun'
 require 'minitest/spec'
-require 'rubocop-bottrall'
+require 'rubocop/bottrall'
 require 'fileutils'
 require 'tmpdir'
 

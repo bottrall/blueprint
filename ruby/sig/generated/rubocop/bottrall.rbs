@@ -1,4 +1,2 @@
 # Generated from lib/rubocop/bottrall.rb with RBS::Inline
 
-module RuboCop::Bottrall
-end
