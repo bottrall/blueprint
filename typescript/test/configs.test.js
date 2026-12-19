@@ -35,13 +35,7 @@ describe("oxlint/base.json, extended by a plain consumer", () => {
 
   it("applies the universal bottrall rules", () => {
     assert.deepEqual(
-      [
-        "ambient-state",
-        "no-comments",
-        "no-inheritance",
-        "no-screaming-case",
-        "require-disable-description",
-      ]
+      ["ambient-state", "no-comments", "no-inheritance", "no-screaming-case"]
         .map((rule) => `bottrall(${rule})`)
         .filter((rule) => !rulesIn(diagnostics, "tool.js").has(rule)),
       [],
@@ -75,12 +69,8 @@ describe("oxlint/base.json, extended by a plain consumer", () => {
     assert.ok(rulesIn(diagnostics, "typed.test.ts").has("bottrall(test-order)"));
   });
 
-  it("reports unused disable directives", () => {
-    assert.ok(
-      diagnostics.some(
-        ({ file, message }) => file === "tool.js" && message.startsWith("Unused eslint-disable"),
-      ),
-    );
+  it("bans every @ts- directive comment, described or not", () => {
+    assert.ok(rulesIn(diagnostics, "typed.ts").has("typescript(ban-ts-comment)"));
   });
 });
 

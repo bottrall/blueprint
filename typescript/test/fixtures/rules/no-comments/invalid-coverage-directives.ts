@@ -1,6 +1,6 @@
-// v8 ignore next
+// v8 ignore next ✗
 export const guarded = () => 1;
-// c8 ignore next
+// c8 ignore next ✗
 export const guardedByC8 = () => 2;
-/* istanbul ignore next */
+/* istanbul ignore next ✗ */
 export const guardedByIstanbul = () => 3;

@@ -7,7 +7,6 @@ import noScreamingCase from "./rules/no-screaming-case.js";
 import noTypeCasts from "./rules/no-type-casts.js";
 import noUnlintableClasses from "./rules/no-unlintable-classes.js";
 import requireColocatedTest from "./rules/require-colocated-test.js";
-import requireDisableDescription from "./rules/require-disable-description.js";
 import testOrder from "./rules/test-order.js";
 
 export default {
@@ -22,7 +21,6 @@ export default {
     "no-type-casts": noTypeCasts,
     "no-unlintable-classes": noUnlintableClasses,
     "require-colocated-test": requireColocatedTest,
-    "require-disable-description": requireDisableDescription,
     "test-order": testOrder,
   },
 };
