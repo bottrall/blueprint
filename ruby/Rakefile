@@ -6,11 +6,23 @@ require 'rubocop/rake_task'
 require 'rbconfig'
 require 'tmpdir'
 
-Rake::TestTask.new(:test) do |t|
+STARTER = File.expand_path('../templates/ruby', __dir__)
+
+Rake::TestTask.new(:test_gem) do |t|
   t.libs << 'test' << 'lib'
   t.test_files = FileList['test/**/*_test.rb']
   t.warning = false
 end
+
+Rake::TestTask.new(:test_starter) do |t|
+  t.libs << 'test/starter' << "#{STARTER}/test" << 'lib'
+  t.test_files = FileList["#{STARTER}/test/**/*_test.rb"]
+  t.ruby_opts << '-rstarter_coverage' unless ENV.key?('TESTOPTS')
+  t.warning = false
+end
+
+desc 'Test the gem, then the Ruby starter, gating its rakelib/ and test/support/ at 100% branch coverage'
+task test: ENV.key?('TEST') ? %i[test_gem] : %i[test_gem test_starter]
 
 RuboCop::RakeTask.new(:lint_gem) do |t|
   t.options = ['--ignore-parent-exclusion', *ENV.fetch('RUBOCOP_OPTS', '').split]
@@ -25,7 +37,7 @@ task :lint_starter do
     'description' => 'An example gem.'
   }
   Dir.mktmpdir('starter') do |dir|
-    cp_r "#{__dir__}/../templates/ruby/.", dir
+    cp_r "#{STARTER}/.", dir
     Dir.glob("#{dir}/**/*", File::FNM_DOTMATCH).select { |path| File.file?(path) }.each do |path|
       File.write(path, File.read(path).gsub(/\{\{([a-z_]+)\}\}/) { placeholders.fetch(Regexp.last_match(1)) })
     end
@@ -36,7 +48,7 @@ end
 desc 'Lint the gem, then the Ruby starter'
 task lint: %i[lint_gem lint_starter]
 
-import "#{__dir__}/../templates/ruby/rakelib/typecheck.rake"
+import "#{STARTER}/rakelib/typecheck.rake"
 
 desc 'Build the gem into pkg/, then install it into an empty GEM_HOME and check it loads'
 task :build do
