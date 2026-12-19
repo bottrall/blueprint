@@ -63,7 +63,21 @@ Copy `common/` and the stack's folder into the new repo. A private repo leaves o
 ### Ruby layout
 
 - **Entry point.** `lib/<require_path>.rb` sets up Zeitwerk and defines the top-level module.
-- **Version.** A project that releases keeps its version in the `VERSION` constant in `lib/<require_path>/version.rb`, which release-please bumps.
+- **Version.** A project that releases keeps its version in `lib/<require_path>/version.rb`, which release-please bumps. The file assigns the constant under its namespace without reopening it, whether that's a module or a class, and `sig/manual/<require_path>/version.rbs` declares it, since rbs-inline skips a constant assigned that way:
+
+  ```ruby
+  # frozen_string_literal: true
+
+  Riffer::Rig::VERSION = '0.1.0'
+  ```
+
+  ```rbs
+  module Riffer::Rig
+    VERSION: String
+  end
+  ```
+
+  The starter gemspec reads the version out of that file rather than requiring it, since the namespace doesn't exist yet when the gemspec loads. Reopening the namespace instead (`module Riffer::Rig; VERSION = '0.1.0'; end`) fails Steep's `MethodDefinitionMissing` when the namespace has methods, and `Style/StaticClass` when it's a class.
 - **Tests.** `test/` mirrors `lib/`; fixtures go in `test/fixtures/<topic>/` and shared test helpers in `test/support/`.
 - **Signatures.** Create `sig/generated/`, `sig/manual/` and `sig/_private/`, each with a `.keep` until it has files.
 

@@ -1,0 +1,3 @@
+module RuboCop::Bottrall
+  VERSION: String
+end
