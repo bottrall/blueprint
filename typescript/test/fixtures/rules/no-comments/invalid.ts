@@ -11,3 +11,5 @@ const typed = 1;
 // A comment that mentions eslint-disable in prose. ✗
 
 export { total, typed };
+
+export const prose = "1.0.0"; // x-release-please-version, bumped on release ✗

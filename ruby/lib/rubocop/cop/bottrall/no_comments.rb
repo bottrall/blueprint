@@ -8,7 +8,8 @@ class RuboCop::Cop::Bottrall::NoComments < RuboCop::Cop::Base
   ANNOTATION_CONTINUATION = /\A#(?:\s{2,}\S|\s*\z)/
   SHEBANG = /\A#!/
   LICENSE_NOTICE = /\A#\s*(?:SPDX-License-Identifier:|Copyright\b)/
-  MACHINE_INSTRUCTION = Regexp.union(SHEBANG, LICENSE_NOTICE) #: Regexp
+  RELEASE_PLEASE_MARKER = /\A#\s*x-release-please-(?:(?:start-)?(?:version|major|minor|patch)|end)\s*\z/
+  MACHINE_INSTRUCTION = Regexp.union(SHEBANG, LICENSE_NOTICE, RELEASE_PLEASE_MARKER) #: Regexp
 
   # @rbs return: void
   def on_new_investigation

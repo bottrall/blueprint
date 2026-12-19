@@ -11,6 +11,8 @@ class RuboCop::Cop::Bottrall::NoComments < RuboCop::Cop::Base
 
   LICENSE_NOTICE: ::Regexp
 
+  RELEASE_PLEASE_MARKER: ::Regexp
+
   MACHINE_INSTRUCTION: Regexp
 
   # @rbs return: void
