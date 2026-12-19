@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/bottrall/blueprint/compare/oxlint-config-v0.3.0...oxlint-config-v0.3.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* leave release-please markers alone in Bottrall/NoComments and bottrall/no-comments ([#141](https://github.com/bottrall/blueprint/issues/141)) ([4708a71](https://github.com/bottrall/blueprint/commit/4708a71e9de0230f5d0dfb828f77c5bfbf50525a))
+
 ## [0.3.0](https://github.com/bottrall/blueprint/compare/oxlint-config-v0.2.2...oxlint-config-v0.3.0) (2026-12-19)
 
 
