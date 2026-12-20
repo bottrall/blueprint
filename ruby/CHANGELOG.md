@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.2](https://github.com/bottrall/blueprint/compare/rubocop-bottrall/v0.4.1...rubocop-bottrall/v0.4.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* run the Ruby starter's tests and gate its branch coverage in blueprint ([#148](https://github.com/bottrall/blueprint/issues/148)) ([6be3ac7](https://github.com/bottrall/blueprint/commit/6be3ac71f97fe151423ff12342968cab4c1b2707))
+
 ## [0.4.1](https://github.com/bottrall/blueprint/compare/rubocop-bottrall/v0.4.0...rubocop-bottrall/v0.4.1) (2026-12-19)
 
 
