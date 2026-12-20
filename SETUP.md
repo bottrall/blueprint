@@ -1,6 +1,6 @@
 # Setting up a project
 
-How to set up a bottrall project, or bring an existing one in line: the technologies to use, the reference files in [`references/`](references/), and everything outside the code (GitHub settings, Renovate, releases). There's no generator. Start from the references, adapt them to the project, and follow the steps here.
+How to set up a new bottrall project: the technologies to use, the reference files in [`references/`](references/), and everything outside the code (GitHub settings, Renovate, releases). There's no generator. Start from the references, adapt them to the project, and follow the steps here.
 
 ## Technologies
 
@@ -45,7 +45,7 @@ How to set up a bottrall project, or bring an existing one in line: the technolo
 | [`references/ruby/`](references/ruby/)             | Ruby repos       | The `bin/` scripts, the CI and release workflows, release-please, and the Bundler, lint and type configs |
 | [`references/typescript/`](references/typescript/) | TypeScript repos | The `bin/` scripts, the CI workflow, `package.json`, and the lint, format, build and test configs        |
 
-Start a new repo from `common/` and the stack's folder, adapting each file to the project. For an existing repo, they're the source of an idea to bring across, adapted to that repo, not files to copy. A private repo leaves out `CODE_OF_CONDUCT.md` and `SECURITY.md` until it goes public. Then:
+Start a new repo from `common/` and the stack's folder, adapting each file to the project. A private repo leaves out `CODE_OF_CONDUCT.md` and `SECURITY.md` until it goes public. Then:
 
 - **Fill in the placeholders**, then check none are left (`grep -rn '{{[a-z_]*}}' .`):
   - `{{name}}`: the project's name, e.g. `riffer-rig`;
@@ -115,7 +115,7 @@ Start `AGENTS.md` from [`references/common/AGENTS.md`](references/common/AGENTS.
 
 ## GitHub settings
 
-Apply these to every repo. Each is a `gh api` call.
+Apply these to the new repo. Each is a `gh api` call.
 
 ### Merging
 
@@ -224,17 +224,3 @@ A project that publishes releases through release-please and `release.yml`:
 - **Don't rename.** A trusted publisher is tied to the workflow's file name and the environment, so renaming either stops publishing.
 - **RubyGems owner.** RubyGems lets trusted publishing create a new gem only when the token exchange names the account that will own it, and no release of `rubygems/configure-rubygems-credentials` sends that `owner` yet. So `release.yml` exchanges the OIDC token itself, naming bottrall's RubyGems.org user ID.
 - **CI on release PRs.** GitHub Actions opens the release PRs, which doesn't trigger CI. Close and reopen one to run its checks before merging.
-
-## Checking an existing repo
-
-Report what differs from this file, worst first, and fix it through PRs only when the user asks.
-
-1. **Reference files.** The repo follows `references/` in intent, not to the letter:
-   - CI runs only `bin/*` scripts;
-   - the release flow builds in an unprivileged job, publishes that file from `release`, and doesn't re-run CI;
-   - the Rakefile's task names match;
-   - `package.json` has no `scripts`.
-2. **Shared configs.** The repo uses `rubocop-bottrall` or `@bottrall/oxlint-config` at the latest release, with no local copies of their cops or rules.
-3. **Exemptions.** The code fits the rules: `bin/lint` passes, so no inline suppression is left. Each config exemption (a cop's `Exclude:` or `AllowedMethods` entry, `Enabled: false`, an oxlint override, a Steepfile `ignore`, a coverage exclude) is as narrow as it will go, has a comment beside it saying why, and is there because the rule is genuinely wrong for that code. Report one that a refactor could replace, and one whose rule is wrong for every repo, which belongs as a fix in blueprint.
-4. **AGENTS.md.** It has the sections of `references/common/AGENTS.md`, saying the same things, adapted to the repo.
-5. **Settings.** They match [GitHub settings](#github-settings).
