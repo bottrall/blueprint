@@ -9,13 +9,13 @@
     "preact",
     "tailwindcss"
   ],
-  "homepage": "https://github.com/bottrall/blueprint/tree/main/packages/oxlint-config#readme",
-  "bugs": "https://github.com/bottrall/blueprint/issues",
+  "homepage": "https://github.com/bottrall/workshop/tree/main/packages/oxlint-config#readme",
+  "bugs": "https://github.com/bottrall/workshop/issues",
   "license": "MIT",
   "author": "Jake Bottrall",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/bottrall/blueprint.git",
+    "url": "git+https://github.com/bottrall/workshop.git",
     "directory": "packages/oxlint-config"
   },
   "files": [

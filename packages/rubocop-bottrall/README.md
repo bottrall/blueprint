@@ -98,7 +98,7 @@ Bottrall/RbsInlineForm:
 
 ## Contributing
 
-Bug reports and pull requests are welcome at https://github.com/bottrall/blueprint.
+Bug reports and pull requests are welcome at https://github.com/bottrall/workshop.
 
 ## License
 

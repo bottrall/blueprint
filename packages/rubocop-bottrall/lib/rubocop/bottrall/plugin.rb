@@ -8,7 +8,7 @@ class RuboCop::Bottrall::Plugin < LintRoller::Plugin
     LintRoller::About.new(
       name: 'rubocop-bottrall',
       version: RuboCop::Bottrall::VERSION,
-      homepage: 'https://github.com/bottrall/blueprint/tree/main/packages/rubocop-bottrall',
+      homepage: 'https://github.com/bottrall/workshop/tree/main/packages/rubocop-bottrall',
       description: 'The shared Ruby style and custom cops for bottrall projects.'
     )
   end
