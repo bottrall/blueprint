@@ -1,21 +1,24 @@
 # shellcheck shell=bash
 
+SHELLCHECK_DISABLE="shellcheck disable"
+SHELLCHECK_SOURCE="shellcheck source"
+
 test_lint_ruby_runs_rake_lint() {
   repo ruby
   run bin/lint
-  assert_calls 'bundle exec rake lint'
+  assert_calls 'bundle exec rake lint RUBOCOP_OPTS=--ignore-disable-comments'
 }
 
 test_lint_ruby_fix_passes_autocorrect() {
   repo ruby
   run bin/lint --fix
-  assert_calls 'bundle exec rake lint RUBOCOP_OPTS=-a'
+  assert_calls 'bundle exec rake lint RUBOCOP_OPTS=--ignore-disable-comments\ -a'
 }
 
 test_lint_ruby_passes_flags_and_paths_to_rubocop() {
   repo ruby
   run bin/lint --fix --format simple lib/a.rb
-  assert_calls 'bundle exec rake lint RUBOCOP_OPTS=-a\ --format\ simple\ lib/a.rb'
+  assert_calls 'bundle exec rake lint RUBOCOP_OPTS=--ignore-disable-comments\ -a\ --format\ simple\ lib/a.rb'
 }
 
 test_lint_ruby_checks_the_surface_after_rubocop_fails() {
@@ -230,20 +233,20 @@ test_lint_ts_passes_a_file_oxlint_lints() {
 test_lint_mixed_runs_ruby_then_ts() {
   repo mixed
   run bin/lint
-  assert_calls 'bundle exec rake lint' 'pnpm exec oxlint' 'pnpm exec oxfmt --check'
+  assert_calls 'bundle exec rake lint RUBOCOP_OPTS=--ignore-disable-comments' 'pnpm exec oxlint' 'pnpm exec oxfmt --check'
 }
 
 test_lint_mixed_fix_fixes_both() {
   repo mixed
   run bin/lint --fix
-  assert_calls 'bundle exec rake lint RUBOCOP_OPTS=-a' 'pnpm exec oxlint --fix' 'pnpm exec oxfmt --write'
+  assert_calls 'bundle exec rake lint RUBOCOP_OPTS=--ignore-disable-comments\ -a' 'pnpm exec oxlint --fix' 'pnpm exec oxfmt --write'
 }
 
 test_lint_mixed_runs_ts_after_ruby_fails() {
   repo mixed
   fails 'bundle exec rake lint*'
   run bin/lint
-  assert_calls 'bundle exec rake lint' 'pnpm exec oxlint' 'pnpm exec oxfmt --check'
+  assert_calls 'bundle exec rake lint RUBOCOP_OPTS=--ignore-disable-comments' 'pnpm exec oxlint' 'pnpm exec oxfmt --check'
 }
 
 test_lint_mixed_fails_when_ruby_fails() {
@@ -256,7 +259,7 @@ test_lint_mixed_fails_when_ruby_fails() {
 test_lint_mixed_routes_each_path_to_its_linter() {
   repo mixed
   run bin/lint lib/a.rb web/b.tsx Gemfile
-  assert_calls 'bundle exec rake lint RUBOCOP_OPTS=lib/a.rb\ Gemfile' 'pnpm exec oxlint web/b.tsx' 'pnpm exec oxfmt --check web/b.tsx'
+  assert_calls 'bundle exec rake lint RUBOCOP_OPTS=--ignore-disable-comments\ lib/a.rb\ Gemfile' 'pnpm exec oxlint web/b.tsx' 'pnpm exec oxfmt --check web/b.tsx'
 }
 
 test_lint_mixed_starts_only_ts_for_ts_paths() {
@@ -283,45 +286,202 @@ test_lint_mixed_allows_fix_for_both_stacks() {
   assert_status 0
 }
 
-test_lint_fails_on_a_suppression() {
+test_lint_ruby_runs_rubocop_so_no_disable_comment_hides_an_offence() {
   repo ruby
-  file lib/a.rb "x # rubocop:disable Foo"
+  run bin/lint --only=ruby
+  assert_calls 'bundle exec rake lint RUBOCOP_OPTS=--ignore-disable-comments'
+}
+
+test_lint_fails_on_an_oxlint_directive_that_disables_no_comments() {
+  repo ts
+  file web/a.ts "/* oxlint-disable bottrall/no-comments, no-console */
+console.log(1);
+"
+  oxlint_files web/a.ts
   git_repo
   run bin/lint
   assert_status 1
 }
 
-test_lint_lists_the_suppressions() {
+test_lint_lists_each_directive_with_its_file_and_line() {
+  repo ts
+  file web/a.ts "const a = 1;
+/* oxlint-disable bottrall/no-comments, no-console */
+"
+  oxlint_files web/a.ts
+  git_repo
+  run bin/lint
+  assert_output "web/a.ts:2:/* oxlint-disable bottrall/no-comments, no-console */"
+}
+
+test_lint_says_how_to_fix_a_directive() {
   repo ts
   file web/a.ts "// oxlint-disable-next-line no-console"
-  git_repo
   oxlint_files web/a.ts
+  git_repo
+  run bin/lint
+  assert_output "bin/lint: each line above switches a check off inline, which isn't allowed: delete it and fix the code, or, if the rule is genuinely wrong for this code, exempt the code in the linter's config instead, with a comment beside it saying why"
+}
+
+test_lint_lists_an_eslint_directive_after_code() {
+  repo ts
+  file web/a.js "console.log(1); // eslint-disable-line no-console"
+  oxlint_files web/a.js
+  git_repo
+  run bin/lint
+  assert_output "web/a.js:1:console.log(1); // eslint-disable-line no-console"
+}
+
+test_lint_lists_a_directive_in_a_jsx_comment() {
+  repo ts
+  file web/a.tsx "const a = <div>{/* oxlint-disable-next-line no-console */}</div>;"
+  oxlint_files web/a.tsx
+  git_repo
+  run bin/lint
+  assert_output "web/a.tsx:1:"
+}
+
+test_lint_lists_a_directive_on_its_own_line_in_a_block_comment() {
+  repo ts
+  file web/a.mjs "/*
+  eslint-disable no-console
+*/"
+  oxlint_files web/a.mjs
+  git_repo
+  run bin/lint
+  assert_output "web/a.mjs:2:  eslint-disable no-console"
+}
+
+test_lint_passes_js_that_names_a_directive_in_a_string() {
+  repo ts
+  file web/a.ts "const banned = 'oxlint-disable';
+const example = '// eslint-disable-next-line';
+"
+  oxlint_files web/a.ts
+  git_repo
+  run bin/lint
+  assert_status 0
+}
+
+test_lint_passes_docs_that_mention_directives() {
+  repo mixed
+  file README.md "Never write \`// oxlint-disable\`, \`/* eslint-disable */\` or \`# ${SHELLCHECK_DISABLE}=SC2086\`.
+# ${SHELLCHECK_DISABLE}=SC2086
+// oxlint-disable no-console
+"
+  file docs/lint.txt "# ${SHELLCHECK_DISABLE}=SC2086"
+  git_repo
+  run bin/lint
+  assert_status 0
+}
+
+test_lint_passes_a_directive_in_a_file_git_does_not_track() {
+  repo ts
+  git_repo
+  file web/a.ts "// oxlint-disable-next-line no-console"
+  file bin/tool "#!/usr/bin/env bash
+# ${SHELLCHECK_DISABLE}=SC2086"
+  oxlint_files web/a.ts
+  run bin/lint
+  assert_status 0
+}
+
+test_lint_passes_a_tracked_file_deleted_from_the_checkout() {
+  repo ts
+  file bin/tool "#!/usr/bin/env bash
+# ${SHELLCHECK_DISABLE}=SC2086"
+  git_repo
+  rm bin/tool
+  run bin/lint
+  assert_status 0
+}
+
+test_lint_fails_on_a_shellcheck_directive_in_a_script() {
+  repo ruby
+  file bin/tool "#!/usr/bin/env bash
+# ${SHELLCHECK_DISABLE}=SC2086
+echo \$1"
+  git_repo
+  run bin/lint
+  assert_status 1
+}
+
+test_lint_lists_a_shellcheck_directive_in_a_script_named_by_its_shebang() {
+  repo ruby
+  file script/tool "#!/bin/sh
+echo \$1 # ${SHELLCHECK_DISABLE}=SC2086"
+  git_repo
+  run bin/lint
+  assert_output "script/tool:2:echo \$1 # ${SHELLCHECK_DISABLE}=SC2086"
+}
+
+test_lint_lists_a_shellcheck_directive_in_a_sh_file() {
+  repo ruby
+  file lib/helpers.sh "  # ${SHELLCHECK_SOURCE}=x.sh disable=SC1091"
+  git_repo
+  run bin/lint
+  assert_output "lib/helpers.sh:1:  # ${SHELLCHECK_SOURCE}=x.sh disable=SC1091"
+}
+
+test_lint_passes_a_shellcheck_directive_outside_a_shell_script() {
+  repo ruby
+  file lib/a.rb "# ${SHELLCHECK_DISABLE}=SC2086"
+  file bin/console "#!/usr/bin/env ruby
+# ${SHELLCHECK_DISABLE}=SC2086"
+  git_repo
+  run bin/lint
+  assert_status 0
+}
+
+test_lint_passes_a_script_that_names_a_shellcheck_directive_in_a_string() {
+  repo ruby
+  file bin/tool "#!/usr/bin/env bash
+echo \"# ${SHELLCHECK_DISABLE}=SC2086 is banned\""
+  git_repo
+  run bin/lint
+  assert_status 0
+}
+
+test_lint_passes_a_disable_in_the_shellcheckrc() {
+  repo ruby
+  file .shellcheckrc "disable=SC2086"
+  git_repo
+  run bin/lint
+  assert_status 0
+}
+
+test_lint_lists_the_directives_after_a_linter_fails() {
+  repo mixed
+  file web/a.ts "// oxlint-disable-next-line no-console"
+  oxlint_files web/a.ts
+  git_repo
+  fails 'bundle exec rake lint*' 'pnpm exec oxlint'
   run bin/lint
   assert_output "web/a.ts:1:// oxlint-disable-next-line no-console"
 }
 
-test_lint_lists_the_suppressions_after_a_linter_fails() {
-  repo mixed
-  file lib/a.rb "x # rubocop:disable Foo"
-  git_repo
-  fails 'bundle exec rake lint*' 'pnpm exec oxlint*'
-  run bin/lint
-  assert_output "lib/a.rb:1:x # rubocop:disable Foo"
-}
-
-test_lint_with_fix_still_fails_on_a_suppression() {
-  repo ruby
-  file lib/a.rb "x # rubocop:disable Foo"
+test_lint_with_fix_still_fails_on_a_directive() {
+  repo ts
+  file web/a.ts "// oxlint-disable-next-line no-console"
+  oxlint_files web/a.ts
   git_repo
   run bin/lint --fix
   assert_status 1
 }
 
-test_lint_with_paths_skips_the_suppressions() {
-  repo ruby
-  file lib/a.rb "x # rubocop:disable Foo"
+test_lint_with_paths_skips_the_directive_check() {
+  repo ts
+  file web/a.ts "// oxlint-disable-next-line no-console"
   git_repo
-  run bin/lint lib/b.rb
+  run bin/lint web/b.ts
+  assert_status 0
+}
+
+test_lint_passes_a_ruby_disable_comment_rubocop_reports_itself() {
+  repo ruby
+  file lib/a.rb "x # rubocop:disable Style/DisableCopsWithinSourceCodeDirective"
+  git_repo
+  run bin/lint
   assert_status 0
 }
 

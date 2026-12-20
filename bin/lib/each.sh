@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# shellcheck source=../../templates/common/bin/lib/directives.sh
+source templates/common/bin/lib/directives.sh
+
 run_in_each_package() {
   local script=$1 status=0
   shift
@@ -11,4 +14,8 @@ run_in_each_package() {
 
 run_starter_bin_tests() {
   test/bin-scripts/run
+}
+
+check_directives_outside_packages() {
+  check_inline_directives . ':(exclude)ruby' ':(exclude)typescript'
 }

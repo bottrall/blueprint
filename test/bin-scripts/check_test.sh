@@ -6,7 +6,7 @@ test_check_mixed_fixes_then_typechecks_then_tests() {
   file tsconfig.json '{}'
   run bin/check
   assert_calls \
-    'bundle exec rake lint RUBOCOP_OPTS=-a' 'pnpm exec oxlint --fix' 'pnpm exec oxfmt --write' \
+    'bundle exec rake lint RUBOCOP_OPTS=--ignore-disable-comments\ -a' 'pnpm exec oxlint --fix' 'pnpm exec oxfmt --write' \
     'bundle exec rake typecheck' 'pnpm exec tsc --noEmit' \
     'bundle exec rake test' 'pnpm exec vitest run --coverage'
 }
@@ -16,14 +16,14 @@ test_check_runs_every_step_after_one_fails() {
   file Steepfile
   fails 'bundle exec rake lint*'
   run bin/check
-  assert_calls 'bundle exec rake lint RUBOCOP_OPTS=-a' 'bundle exec rake typecheck' 'bundle exec rake test'
+  assert_calls 'bundle exec rake lint RUBOCOP_OPTS=--ignore-disable-comments\ -a' 'bundle exec rake typecheck' 'bundle exec rake test'
 }
 
 test_check_skips_a_step_the_repo_has_deleted() {
   repo ruby
   rm bin/typecheck
   run bin/check
-  assert_calls 'bundle exec rake lint RUBOCOP_OPTS=-a' 'bundle exec rake test'
+  assert_calls 'bundle exec rake lint RUBOCOP_OPTS=--ignore-disable-comments\ -a' 'bundle exec rake test'
 }
 
 test_check_fails_when_a_step_fails() {

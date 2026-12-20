@@ -33,7 +33,7 @@ test_ci_runs_each_script_ci_runs_once_in_order() {
   ci_workflow
   run bin/ci
   assert_calls \
-    'bundle exec rake lint' 'pnpm exec oxlint' 'pnpm exec oxfmt --check' \
+    'bundle exec rake lint RUBOCOP_OPTS=--ignore-disable-comments' 'pnpm exec oxlint' 'pnpm exec oxfmt --check' \
     'bundle exec rake typecheck' 'pnpm exec tsc --noEmit' \
     'bundle exec rake test' 'pnpm exec vitest run --coverage' \
     'pnpm exec playwright test --config e2e/playwright.config.ts'
@@ -44,7 +44,7 @@ test_ci_switches_on_the_test_order_report() {
   ci_workflow
   stub_env TEST_ORDER_REPORT
   run bin/ci
-  assert_calls 'TEST_ORDER_REPORT=1 bundle exec rake lint' 'TEST_ORDER_REPORT=1 bundle exec rake test'
+  assert_calls 'TEST_ORDER_REPORT=1 bundle exec rake lint RUBOCOP_OPTS=--ignore-disable-comments' 'TEST_ORDER_REPORT=1 bundle exec rake test'
 }
 
 test_ci_passes_when_every_script_passes() {
@@ -60,13 +60,14 @@ test_ci_runs_every_script_after_one_fails() {
   ci_workflow
   fails 'bundle exec rake lint*'
   run bin/ci
-  assert_calls 'bundle exec rake lint' 'bundle exec rake typecheck' 'bundle exec rake test'
+  assert_calls 'bundle exec rake lint RUBOCOP_OPTS=--ignore-disable-comments' 'bundle exec rake typecheck' 'bundle exec rake test'
 }
 
-test_ci_fails_on_a_suppression_lint_finds() {
-  repo ruby
+test_ci_fails_on_an_inline_directive_lint_finds() {
+  repo ts
   ci_workflow
-  file lib/a.rb "x # rubocop:disable Foo"
+  file web/a.ts "// oxlint-disable-next-line no-console"
+  oxlint_files web/a.ts
   git_repo
   run bin/ci
   assert_status 1
