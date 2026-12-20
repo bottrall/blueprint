@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  ruby:
+  rubocop-bottrall:
     name: rubocop-bottrall ${{ matrix.check }}
     runs-on: ubuntu-latest
     strategy:
@@ -31,7 +31,7 @@ jobs:
       - run: bin/setup
       - run: bin/${{ matrix.check }}
 
-  ruby-test:
+  rubocop-bottrall-test:
     name: rubocop-bottrall test (ruby ${{ matrix.ruby }})
     runs-on: ubuntu-latest
     strategy:
@@ -52,7 +52,7 @@ jobs:
           bundler-cache: true
       - run: bin/test
 
-  typescript:
+  oxlint-config:
     name: oxlint-config ${{ matrix.check }}
     runs-on: ubuntu-latest
     strategy:
