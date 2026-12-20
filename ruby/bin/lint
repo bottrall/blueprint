@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# shellcheck source=lib/directives.sh
+source bin/lib/directives.sh
 
 opts=()
 for arg in "$@"; do
@@ -11,4 +13,7 @@ for arg in "$@"; do
   fi
 done
 
-exec bundle exec rake lint RUBOCOP_OPTS="${opts[*]}"
+status=0
+bundle exec rake lint RUBOCOP_OPTS="${opts[*]+"${opts[*]}"}" || status=$?
+check_inline_directives . || status=$?
+exit "$status"

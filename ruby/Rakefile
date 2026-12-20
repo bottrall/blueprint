@@ -25,7 +25,7 @@ desc 'Test the gem, then the Ruby starter, gating its rakelib/ and test/support/
 task test: ENV.key?('TEST') ? %i[test_gem] : %i[test_gem test_starter]
 
 RuboCop::RakeTask.new(:lint_gem) do |t|
-  t.options = ['--ignore-parent-exclusion', *ENV.fetch('RUBOCOP_OPTS', '').split]
+  t.options = ['--ignore-parent-exclusion', '--ignore-disable-comments', *ENV.fetch('RUBOCOP_OPTS', '').split]
 end
 
 desc 'Lint a copy of templates/ruby, its placeholders filled, with this gem'
@@ -41,7 +41,7 @@ task :lint_starter do
     Dir.glob("#{dir}/**/*", File::FNM_DOTMATCH).select { |path| File.file?(path) }.each do |path|
       File.write(path, File.read(path).gsub(/\{\{([a-z_]+)\}\}/) { placeholders.fetch(Regexp.last_match(1)) })
     end
-    sh 'rubocop', chdir: dir
+    sh 'rubocop', '--ignore-disable-comments', chdir: dir
   end
 end
 
