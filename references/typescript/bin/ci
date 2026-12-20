@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+bin/lint
+bin/typecheck
+bin/test
+bin/build
+bin/e2e

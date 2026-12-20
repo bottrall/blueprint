@@ -2,4 +2,4 @@
 # out of language stats.
 **/Gemfile.lock linguist-generated=true
 **/pnpm-lock.yaml linguist-generated=true
-ruby/sig/generated/** linguist-generated=true
+packages/rubocop-bottrall/sig/generated/** linguist-generated=true

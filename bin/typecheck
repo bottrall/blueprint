@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-echo "==> ruby: bin/typecheck"
-exec ruby/bin/typecheck
+echo "==> rubocop-bottrall: bin/typecheck"
+exec packages/rubocop-bottrall/bin/typecheck

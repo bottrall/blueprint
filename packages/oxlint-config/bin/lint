@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+fix=false
+paths=()
+for arg in "$@"; do
+  case "$arg" in
+    --fix) fix=true ;;
+    *) paths+=("$arg") ;;
+  esac
+done
+
+status=0
+if [ "$fix" = true ]; then
+  pnpm exec oxlint --fix "${paths[@]}" || status=$?
+  pnpm exec oxfmt --write "${paths[@]}" || status=$?
+else
+  pnpm exec oxlint "${paths[@]}" || status=$?
+  pnpm exec oxfmt --check "${paths[@]}" || status=$?
+fi
+if git grep -n -E '(//|/\*) *(oxlint|eslint)-disable' -- '*.js' '*.ts' '*.tsx' ':(exclude)test/fixtures'; then
+  echo "bin/lint: a lint rule can't be switched off with a comment" >&2
+  status=1
+fi
+exit "$status"
