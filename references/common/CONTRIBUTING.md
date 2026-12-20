@@ -27,8 +27,6 @@ Everything runs through `bin/`, never a tool directly.
 | `bin/check`                | `bin/lint --fix`, then `bin/typecheck`, then `bin/test`: run it before calling a change done |
 | `bin/ci`                   | runs exactly what CI runs, without fixing anything: run it before you push                   |
 
-In a repo with both Ruby and TypeScript, each script runs the Ruby side then the TypeScript side; `--only=ruby` or `--only=ts` picks one.
-
 ## Pull requests
 
 PR titles are [Conventional Commits](https://www.conventionalcommits.org/) (`feat: add X`, `fix: handle Y`), because each becomes the squash commit on `main` and the changelog is built from them; CI checks the title. `feat:` releases a minor version and `fix:` a patch. Fill in the PR template: the problem, the solution, and the proof that it works.
