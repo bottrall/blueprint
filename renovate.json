@@ -1,4 +1,13 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>bottrall/deps"]
+  "extends": ["github>bottrall/workshop"],
+  "packageRules": [
+    {
+      "description": "fix.yml and renovate.yml hold the App token and mint Anthropic tokens, and every repo runs fix.yml from main, so Actions updates here get their own PR and wait for review",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions",
+      "groupSlug": "github-actions",
+      "automerge": false
+    }
+  ]
 }
