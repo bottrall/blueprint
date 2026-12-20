@@ -238,5 +238,6 @@ Report what differs from this file, worst first, and fix it through PRs only whe
    - the Rakefile's task names match;
    - `package.json` has no `scripts`.
 3. **Shared configs.** The repo uses `rubocop-bottrall` or `@bottrall/oxlint-config` at the latest release, with no local copies of their cops or rules.
-4. **AGENTS.md.** It's assembled as above, with the shared sections verbatim.
-5. **Settings.** They match [GitHub settings](#github-settings).
+4. **Exemptions.** The code fits the rules: `bin/lint` passes, so no inline suppression is left. Each config exemption (a cop's `Exclude:` or `AllowedMethods` entry, `Enabled: false`, an oxlint override, a Steepfile `ignore`, a coverage exclude) is as narrow as it will go, has a comment beside it saying why, and is there because the rule is genuinely wrong for that code. Report one that a refactor could replace, and one whose rule is wrong for every repo, which belongs as a fix in blueprint.
+5. **AGENTS.md.** It's assembled as above, with the shared sections verbatim.
+6. **Settings.** They match [GitHub settings](#github-settings).

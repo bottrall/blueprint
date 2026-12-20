@@ -50,4 +50,13 @@ else
   echo "shellcheck: not installed, skipped"
 fi
 
-if ((${#failures[@]} || lint_status)); then exit 1; fi
+directive_status=0
+(
+  cd "$HERE/../.."
+  # shellcheck source=../../bin/lib/each.sh
+  source bin/lib/each.sh
+  check_directives_outside_packages
+) || directive_status=$?
+if ((directive_status == 0)); then echo "inline directives: none"; fi
+
+if ((${#failures[@]} || lint_status || directive_status)); then exit 1; fi
