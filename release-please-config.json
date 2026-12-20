@@ -4,7 +4,7 @@
   "bump-patch-for-minor-pre-major": false,
   "separate-pull-requests": true,
   "packages": {
-    "ruby": {
+    "packages/rubocop-bottrall": {
       "release-type": "ruby",
       "package-name": "rubocop-bottrall",
       "component": "rubocop-bottrall",
@@ -12,7 +12,7 @@
       "include-component-in-tag": true,
       "initial-version": "0.1.0"
     },
-    "typescript": {
+    "packages/oxlint-config": {
       "release-type": "node",
       "package-name": "@bottrall/oxlint-config",
       "component": "oxlint-config",

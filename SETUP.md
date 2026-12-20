@@ -1,6 +1,6 @@
 # Setting up a project
 
-How to set up a bottrall project, or bring an existing one in line: the technologies to use, the starter files to copy from [`templates/`](templates/), and everything outside the code (GitHub settings, Renovate, releases). There's no generator. Copy the files, edit them for the project, and follow the steps here.
+How to set up a bottrall project, or bring an existing one in line: the technologies to use, the reference files in [`references/`](references/), and everything outside the code (GitHub settings, Renovate, releases). There's no generator. Start from the references, adapt them to the project, and follow the steps here.
 
 ## Technologies
 
@@ -11,7 +11,7 @@ How to set up a bottrall project, or bring an existing one in line: the technolo
 - **Conventional Commits** PR titles, squash-merged, so each title becomes the commit on `main`.
 - **release-please** for anything that publishes: it turns those titles into the version bump and changelog. Publishing uses the registry's **trusted publishing**, so no API key is stored anywhere.
 - **Renovate**, configured centrally in `bottrall/deps`, for weekly dependency updates.
-- **AGENTS.md** for the conventions, built from the shared sections in [`agents/`](agents/README.md). No `CLAUDE.md` and no `.claude/` directory.
+- **AGENTS.md** for the conventions, started from [`references/common/AGENTS.md`](references/common/AGENTS.md). No `CLAUDE.md` and no `.claude/` directory.
 - **MIT** license.
 
 ### Ruby
@@ -19,8 +19,8 @@ How to set up a bottrall project, or bring an existing one in line: the technolo
 - **Ruby**, pinned in `.ruby-version` for development. A gem supports and tests every Ruby that hasn't reached end-of-life: the gemspec's `required_ruby_version` and `.rubocop.yml`'s `TargetRubyVersion` name the oldest of them, and CI tests each one plus `head` (allowed to fail). When a Ruby reaches end-of-life, raise the floor and drop it from CI.
 - **Bundler**, with the lockfile committed.
 - **Zeitwerk** for loading. A file's path matches its constant's name, and nothing in `lib/` is `require`d.
-- **Minitest**, with the spec DSL (`describe` / `it`), and **SimpleCov** gating branch coverage at 100% on a whole test run (set up in the starter [`test/support/coverage.rb`](templates/ruby/test/support/coverage.rb)). `bin/ci` also prints a report of tests out of order inside a `describe` ([`test/support/test_order.rb`](templates/ruby/test/support/test_order.rb)), without failing.
-- **RuboCop** through [`rubocop-bottrall`](ruby/README.md), the shared style plus the `Bottrall/` cops.
+- **Minitest**, with the spec DSL (`describe` / `it`), and **SimpleCov** gating branch coverage at 100% on a whole test run (set up in the reference [`test/support/coverage.rb`](references/ruby/test/support/coverage.rb)). `bin/ci` also prints a report of tests out of order inside a `describe` ([`test/support/test_order.rb`](references/ruby/test/support/test_order.rb)), without failing.
+- **RuboCop** through [`rubocop-bottrall`](packages/rubocop-bottrall/README.md), the shared style plus the `Bottrall/` cops.
 - **Steep** with every diagnostic as an error, over **rbs-inline** annotations (`--opt-out`, so every file is annotated). Signatures live in `sig/generated` (written by `bin/generate`), `sig/manual` (hand-written, mirroring `lib/`, and declaring any other gem's type a shipped signature names) and `sig/_private` (stubs for other gems' gaps: shipped in the gem, but RBS skips `_` directories, so they never reach a project that installs it).
 - **gem_rbs_collection**, pinned to one revision in `rbs_collection.yaml` so an upstream push can't break `bin/typecheck` with no gem change, for other gems' signatures.
 - **Guard** to regenerate signatures on save (`bin/generate --watch`).
@@ -30,33 +30,34 @@ How to set up a bottrall project, or bring an existing one in line: the technolo
 
 - **Node**, pinned in `.nvmrc`. **pnpm** through corepack, pinned by `packageManager`. `pnpm-workspace.yaml` exempts bottrall's own packages (`@bottrall/*`) from pnpm's minimum release age, so a fresh release of one can be used at once; everything else waits.
 - `package.json` has **no `scripts`**: `bin/` is the interface.
-- **TypeScript**, strict, extending the shared `tsconfig` from [`@bottrall/oxlint-config`](typescript/README.md).
+- **TypeScript**, strict, extending the shared `tsconfig` from [`@bottrall/oxlint-config`](packages/oxlint-config/README.md).
 - **oxlint** and **oxfmt** through `@bottrall/oxlint-config`.
-- **Vitest** with coverage enforced per file (the thresholds are in the starter [`vitest.config.ts`](templates/typescript/vitest.config.ts)), and **Testing Library**. `bin/test` measures coverage only on a whole run, with no paths or flags, since a run of some files would fail every file it didn't reach. Tests sit beside the source as `*.test.ts(x)`.
+- **Vitest** with coverage enforced per file (the thresholds are in the reference [`vitest.config.ts`](references/typescript/vitest.config.ts)), and **Testing Library**. `bin/test` measures coverage only on a whole run, with no paths or flags, since a run of some files would fail every file it didn't reach. Tests sit beside the source as `*.test.ts(x)`.
 - **Playwright** for end-to-end tests, run against the production build.
 - **Vite** for builds and the dev server, and **mprocs** when `bin/dev` runs more than one process.
 - **Preact** (not React), **@preact/signals** for state, **preact-iso** for routing, **Tailwind** with design tokens in `@theme`, and **valibot** to parse anything from outside.
 
-## Starter files
+## Reference files
 
-| Folder                                           | For              | What's in it                                                                         |
-| ------------------------------------------------ | ---------------- | ------------------------------------------------------------------------------------ |
-| [`templates/common/`](templates/common/)         | every repo       | The `bin/` scripts, the shared workflows, the Renovate config and the repo docs      |
-| [`templates/ruby/`](templates/ruby/)             | Ruby repos       | The CI and release workflows, release-please, and the Bundler, lint and type configs |
-| [`templates/typescript/`](templates/typescript/) | TypeScript repos | The CI workflow, `package.json`, and the lint, format, build and test configs        |
+| Folder                                             | For              | What's in it                                                                                             |
+| -------------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------- |
+| [`references/common/`](references/common/)         | every repo       | `AGENTS.md`, the shared workflows, the Renovate config and the repo docs                                 |
+| [`references/ruby/`](references/ruby/)             | Ruby repos       | The `bin/` scripts, the CI and release workflows, release-please, and the Bundler, lint and type configs |
+| [`references/typescript/`](references/typescript/) | TypeScript repos | The `bin/` scripts, the CI workflow, `package.json`, and the lint, format, build and test configs        |
 
-Copy `common/` and the stack's folder into the new repo. A private repo leaves out `CODE_OF_CONDUCT.md` and `SECURITY.md` until it goes public. Then:
+Start a new repo from `common/` and the stack's folder, adapting each file to the project. For an existing repo, they're the source of an idea to bring across, adapted to that repo, not files to copy. A private repo leaves out `CODE_OF_CONDUCT.md` and `SECURITY.md` until it goes public. Then:
 
 - **Fill in the placeholders**, then check none are left (`grep -rn '{{[a-z_]*}}' .`):
   - `{{name}}`: the project's name, e.g. `riffer-rig`;
   - `{{module}}`: the Ruby constant, e.g. `Riffer::Rig`;
   - `{{require_path}}`: the entry point under `lib/`, e.g. `riffer/rig`;
   - `{{description}}`: one sentence, with no single quotes, since the gemspec quotes it;
-  - `{{year}}`: the year, for `LICENSE`.
+  - `{{year}}`: the year, for `LICENSE`;
+  - `{{layout}}`: `AGENTS.md`'s `## Layout` section, as below.
 
   GitHub Actions expressions (`${{ … }}`) aren't placeholders.
 
-- **Delete what the project doesn't use:** starter files, and `bin/` scripts with their rows in `CONTRIBUTING.md`.
+- **Delete what the project doesn't use:** reference files, and `bin/` scripts with their rows in `CONTRIBUTING.md` and `AGENTS.md`.
 - **Rename** `gem.gemspec` to `<name>.gemspec` if the project keeps it.
 - **Make the scripts executable** (`chmod +x bin/*`).
 
@@ -77,7 +78,7 @@ Copy `common/` and the stack's folder into the new repo. A private repo leaves o
   end
   ```
 
-  The starter gemspec reads the version out of that file rather than requiring it, since the namespace doesn't exist yet when the gemspec loads. Reopening the namespace instead (`module Riffer::Rig; VERSION = '0.1.0'; end`) fails Steep's `MethodDefinitionMissing` when the namespace has methods, and `Style/StaticClass` when it's a class.
+  The reference gemspec reads the version out of that file rather than requiring it, since the namespace doesn't exist yet when the gemspec loads. Reopening the namespace instead (`module Riffer::Rig; VERSION = '0.1.0'; end`) fails Steep's `MethodDefinitionMissing` when the namespace has methods, and `Style/StaticClass` when it's a class.
 - **Tests.** `test/` mirrors `lib/`; fixtures go in `test/fixtures/<topic>/` and shared test helpers in `test/support/`.
 - **Signatures.** Create `sig/generated/`, `sig/manual/` and `sig/_private/`, each with a `.keep` until it has files.
 
@@ -93,14 +94,11 @@ Copy `common/` and the stack's folder into the new repo. A private repo leaves o
 
 ## AGENTS.md and README.md
 
-Assemble `AGENTS.md` in this order, so every repo's reads the same way:
+Start `AGENTS.md` from [`references/common/AGENTS.md`](references/common/AGENTS.md):
 
-1. `# <name>`, then the one-sentence description.
-2. [`agents/commands.md`](agents/commands.md), with the rows for `bin/` scripts the repo doesn't have deleted.
-3. `## Layout`, specific to the repo: where things go, as in the layout sections above. Then the repo's own rules, such as `## Releasing` when it publishes (release-please opens the release PR; never edit the version or `CHANGELOG.md` by hand).
-4. Verbatim, each heading included: [`agents/code-style.md`](agents/code-style.md), [`agents/testing.md`](agents/testing.md), [`agents/ruby-typing.md`](agents/ruby-typing.md) (Ruby repos only), then [`agents/comments.md`](agents/comments.md), then [`agents/changes.md`](agents/changes.md).
-
-A repo's own rules go in its own sections, never inside a shared one.
+- fill in the name and description;
+- write `## Layout` for the repo: where things go, as in the layout sections above, then the repo's own rules, such as `## Releasing` when it publishes (release-please opens the release PR; never edit the version or `CHANGELOG.md` by hand);
+- delete the rows for `bin/` scripts the repo doesn't have, and `## Ruby typing` in a repo without Ruby.
 
 `README.md` holds:
 
@@ -231,13 +229,12 @@ A project that publishes releases through release-please and `release.yml`:
 
 Report what differs from this file, worst first, and fix it through PRs only when the user asks.
 
-1. **Shared files.** Everything in `templates/common/` matches byte for byte, after placeholders, for the scripts and files the repo uses.
-2. **Stack files.** These follow the stack's starter files in intent, not to the letter:
+1. **Reference files.** The repo follows `references/` in intent, not to the letter:
    - CI runs only `bin/*` scripts;
    - the release flow builds in an unprivileged job, publishes that file from `release`, and doesn't re-run CI;
    - the Rakefile's task names match;
    - `package.json` has no `scripts`.
-3. **Shared configs.** The repo uses `rubocop-bottrall` or `@bottrall/oxlint-config` at the latest release, with no local copies of their cops or rules.
-4. **Exemptions.** The code fits the rules: `bin/lint` passes, so no inline suppression is left. Each config exemption (a cop's `Exclude:` or `AllowedMethods` entry, `Enabled: false`, an oxlint override, a Steepfile `ignore`, a coverage exclude) is as narrow as it will go, has a comment beside it saying why, and is there because the rule is genuinely wrong for that code. Report one that a refactor could replace, and one whose rule is wrong for every repo, which belongs as a fix in blueprint.
-5. **AGENTS.md.** It's assembled as above, with the shared sections verbatim.
-6. **Settings.** They match [GitHub settings](#github-settings).
+2. **Shared configs.** The repo uses `rubocop-bottrall` or `@bottrall/oxlint-config` at the latest release, with no local copies of their cops or rules.
+3. **Exemptions.** The code fits the rules: `bin/lint` passes, so no inline suppression is left. Each config exemption (a cop's `Exclude:` or `AllowedMethods` entry, `Enabled: false`, an oxlint override, a Steepfile `ignore`, a coverage exclude) is as narrow as it will go, has a comment beside it saying why, and is there because the rule is genuinely wrong for that code. Report one that a refactor could replace, and one whose rule is wrong for every repo, which belongs as a fix in blueprint.
+4. **AGENTS.md.** It has the sections of `references/common/AGENTS.md`, saying the same things, adapted to the repo.
+5. **Settings.** They match [GitHub settings](#github-settings).

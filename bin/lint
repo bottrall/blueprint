@@ -3,8 +3,5 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=lib/each.sh
 source bin/lib/each.sh
-status=0
-run_in_each_package lint "$@" || status=1
-echo "==> outside the packages: inline directives"
-check_directives_outside_packages || status=1
-exit "$status"
+
+run_in_each_package lint "$@"

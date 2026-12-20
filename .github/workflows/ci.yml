@@ -19,14 +19,14 @@ jobs:
         check: [lint, typecheck, build]
     defaults:
       run:
-        working-directory: ruby
+        working-directory: packages/rubocop-bottrall
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
-          working-directory: ruby
+          working-directory: packages/rubocop-bottrall
           bundler-cache: true
       - run: bin/setup
       - run: bin/${{ matrix.check }}
@@ -40,14 +40,14 @@ jobs:
         ruby: ["3.3", "3.4", "4.0"]
     defaults:
       run:
-        working-directory: ruby
+        working-directory: packages/rubocop-bottrall
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
-          working-directory: ruby
+          working-directory: packages/rubocop-bottrall
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
       - run: bin/test
@@ -61,28 +61,27 @@ jobs:
         check: [lint, test, build]
     defaults:
       run:
-        working-directory: typescript
+        working-directory: packages/oxlint-config
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          package_json_file: typescript/package.json
+          package_json_file: packages/oxlint-config/package.json
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version-file: typescript/.nvmrc
+          node-version-file: packages/oxlint-config/.nvmrc
           cache: pnpm
-          cache-dependency-path: typescript/pnpm-lock.yaml
+          cache-dependency-path: packages/oxlint-config/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: bin/${{ matrix.check }}
 
-  templates:
-    name: templates
+  shellcheck:
+    name: shellcheck
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: test/bin-scripts/run
-      - run: find bin templates/common/bin -type f -print0 | xargs -0 shellcheck -x
+      - run: find bin packages/rubocop-bottrall/bin packages/oxlint-config/bin references/*/bin -type f -print0 | xargs -0 shellcheck -x

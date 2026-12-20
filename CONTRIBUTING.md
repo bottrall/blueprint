@@ -14,18 +14,18 @@ bin/setup
 
 Everything runs through `bin/`, never a tool directly.
 
-| Script                     | Does                                                                                                                                                                                                         |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `bin/setup`                | installs dependencies on a fresh checkout                                                                                                                                                                    |
-| `bin/test`                 | runs both packages' tests, the Ruby starter's with `rakelib/` and `test/support/` gated at 100% branch coverage, then the starter `bin/` script tests, and fails on an inline directive outside the packages |
-| `bin/lint [--fix] [paths]` | checks lint and formatting, and fails on an inline directive anywhere in the repo; `--fix` fixes what it can                                                                                                 |
-| `bin/typecheck`            | type-checks the gem                                                                                                                                                                                          |
-| `ruby/bin/generate`        | regenerates the gem's signatures in `ruby/sig/generated`                                                                                                                                                     |
-| `bin/build`                | builds what the repo ships                                                                                                                                                                                   |
-| `bin/check`                | `bin/lint --fix`, then `bin/typecheck`, then `bin/test`: run it before calling a change done                                                                                                                 |
-| `bin/ci`                   | runs exactly what CI runs, without fixing anything: run it before you push                                                                                                                                   |
+| Script                                   | Does                                                                                         |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `bin/setup`                              | installs dependencies on a fresh checkout                                                    |
+| `bin/test`                               | runs both packages' tests                                                                    |
+| `bin/lint [--fix] [paths]`               | checks lint and formatting, and fails on an inline directive; `--fix` fixes what it can      |
+| `bin/typecheck`                          | type-checks the gem                                                                          |
+| `packages/rubocop-bottrall/bin/generate` | regenerates the gem's signatures in `packages/rubocop-bottrall/sig/generated`                |
+| `bin/build`                              | builds what the repo ships                                                                   |
+| `bin/check`                              | `bin/lint --fix`, then `bin/typecheck`, then `bin/test`: run it before calling a change done |
+| `bin/ci`                                 | runs exactly what CI runs, without fixing anything: run it before you push                   |
 
-Each script runs `ruby/` then `typescript/`, always both, except `bin/typecheck` and `ruby/bin/generate`, which cover only the gem.
+Each script runs `packages/rubocop-bottrall/` then `packages/oxlint-config/`, always both, except `bin/typecheck` and `packages/rubocop-bottrall/bin/generate`, which cover only the gem.
 
 ## Pull requests
 

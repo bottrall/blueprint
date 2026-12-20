@@ -1,0 +1,68 @@
+{
+  "name": "@bottrall/oxlint-config",
+  "version": "0.3.1",
+  "description": "Shared oxlint configs, custom oxlint rules and tsconfig for bottrall's JavaScript and TypeScript projects.",
+  "keywords": [
+    "oxlint",
+    "oxlint-config",
+    "oxlint-plugin",
+    "preact",
+    "tailwindcss"
+  ],
+  "homepage": "https://github.com/bottrall/blueprint/tree/main/packages/oxlint-config#readme",
+  "bugs": "https://github.com/bottrall/blueprint/issues",
+  "license": "MIT",
+  "author": "Jake Bottrall",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bottrall/blueprint.git",
+    "directory": "packages/oxlint-config"
+  },
+  "files": [
+    "plugin/",
+    "oxlint/",
+    "tsconfig/"
+  ],
+  "type": "module",
+  "exports": {
+    "./plugin": "./plugin/index.js",
+    "./oxlint/base.json": "./oxlint/base.json",
+    "./oxlint/app.json": "./oxlint/app.json",
+    "./tsconfig/app.json": "./tsconfig/app.json",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "dependencies": {
+    "oxc-parser": "^0.162.0"
+  },
+  "devDependencies": {
+    "eslint-plugin-better-tailwindcss": "^4.11.0",
+    "eslint-plugin-jest-dom": "^5.10.2",
+    "eslint-plugin-testing-library": "^7.16.2",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "tailwindcss": "^4.3.5"
+  },
+  "peerDependencies": {
+    "eslint-plugin-better-tailwindcss": "^4.11.0",
+    "eslint-plugin-jest-dom": "^5.10.2",
+    "eslint-plugin-testing-library": "^7.16.2",
+    "oxfmt": "~0.78.0 || ~0.80.0 || ~0.81.0 || ~0.82.0",
+    "oxlint": "^1.96.0"
+  },
+  "peerDependenciesMeta": {
+    "eslint-plugin-better-tailwindcss": {
+      "optional": true
+    },
+    "eslint-plugin-jest-dom": {
+      "optional": true
+    },
+    "eslint-plugin-testing-library": {
+      "optional": true
+    }
+  },
+  "packageManager": "pnpm@12.29.0"
+}

@@ -39,7 +39,7 @@ jobs:
         run: |
           for number in $(jq '.[].number | select(. > 0)' <<<"$PRS"); do
             gh pr view "$number" --repo "$GITHUB_REPOSITORY" --json files,headRefName \
-              --jq 'select(any(.files[]; .path | startswith("ruby/"))) | "branch=\(.headRefName)"' >> "$GITHUB_OUTPUT"
+              --jq 'select(any(.files[]; .path | startswith("packages/rubocop-bottrall/"))) | "branch=\(.headRefName)"' >> "$GITHUB_OUTPUT"
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.gem-pr.outputs.branch != ''
@@ -48,9 +48,9 @@ jobs:
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         if: steps.gem-pr.outputs.branch != ''
         with:
-          working-directory: ruby
+          working-directory: packages/rubocop-bottrall
       - if: steps.gem-pr.outputs.branch != ''
-        working-directory: ruby
+        working-directory: packages/rubocop-bottrall
         run: bundle lock
       - if: steps.gem-pr.outputs.branch != ''
         run: |
@@ -67,14 +67,14 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ruby
+        working-directory: packages/rubocop-bottrall
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
-          working-directory: ruby
+          working-directory: packages/rubocop-bottrall
           bundler-cache: true
       - run: bin/ci
 
@@ -88,14 +88,14 @@ jobs:
       id-token: write
     defaults:
       run:
-        working-directory: ruby
+        working-directory: packages/rubocop-bottrall
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
-          working-directory: ruby
+          working-directory: packages/rubocop-bottrall
           bundler-cache: false
       - run: gem build --quiet rubocop-bottrall.gemspec
       - name: Exchange the OIDC token for a RubyGems API key, naming the gem's owner
@@ -124,19 +124,19 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: typescript
+        working-directory: packages/oxlint-config
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          package_json_file: typescript/package.json
+          package_json_file: packages/oxlint-config/package.json
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version-file: typescript/.nvmrc
+          node-version-file: packages/oxlint-config/.nvmrc
           cache: pnpm
-          cache-dependency-path: typescript/pnpm-lock.yaml
+          cache-dependency-path: packages/oxlint-config/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: bin/ci
 
@@ -150,14 +150,14 @@ jobs:
       id-token: write
     defaults:
       run:
-        working-directory: typescript
+        working-directory: packages/oxlint-config
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version-file: typescript/.nvmrc
+          node-version-file: packages/oxlint-config/.nvmrc
           registry-url: https://registry.npmjs.org
       - name: Install an npm that exchanges the OIDC token itself
         run: npm install --global npm@^11.5.1

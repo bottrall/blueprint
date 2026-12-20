@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+if (($#)); then
+  pnpm exec vitest run "$@"
+else
+  pnpm exec vitest run --coverage
+fi
