@@ -1,5 +1,4 @@
 import ambientState from "./rules/ambient-state.js";
-import noArgumentMutation from "./rules/no-argument-mutation.js";
 import noComments from "./rules/no-comments.js";
 import noExplicitReturnTypes from "./rules/no-explicit-return-types.js";
 import noInheritance from "./rules/no-inheritance.js";
@@ -13,7 +12,6 @@ export default {
   meta: { name: "bottrall" },
   rules: {
     "ambient-state": ambientState,
-    "no-argument-mutation": noArgumentMutation,
     "no-comments": noComments,
     "no-explicit-return-types": noExplicitReturnTypes,
     "no-inheritance": noInheritance,
