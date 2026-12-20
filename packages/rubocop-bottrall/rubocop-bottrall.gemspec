@@ -9,14 +9,14 @@ Gem::Specification.new do |spec|
   spec.summary = 'The shared RuboCop style and custom cops for bottrall projects.'
   spec.description = 'A RuboCop plugin bundling a shared style (config/base.yml), an rbs-inline layer ' \
                      '(config/rbs-inline.yml), and the custom Bottrall/ cops.'
-  spec.homepage = 'https://github.com/bottrall/blueprint/tree/main/packages/rubocop-bottrall#readme'
+  spec.homepage = 'https://github.com/bottrall/workshop/tree/main/packages/rubocop-bottrall#readme'
   spec.license = 'MIT'
   spec.required_ruby_version = '>= 3.3'
 
   spec.metadata['homepage_uri'] = spec.homepage
-  spec.metadata['source_code_uri'] = 'https://github.com/bottrall/blueprint/tree/main/packages/rubocop-bottrall'
-  spec.metadata['changelog_uri'] = 'https://github.com/bottrall/blueprint/blob/main/packages/rubocop-bottrall/CHANGELOG.md'
-  spec.metadata['bug_tracker_uri'] = 'https://github.com/bottrall/blueprint/issues'
+  spec.metadata['source_code_uri'] = 'https://github.com/bottrall/workshop/tree/main/packages/rubocop-bottrall'
+  spec.metadata['changelog_uri'] = 'https://github.com/bottrall/workshop/blob/main/packages/rubocop-bottrall/CHANGELOG.md'
+  spec.metadata['bug_tracker_uri'] = 'https://github.com/bottrall/workshop/issues'
   spec.metadata['rubygems_mfa_required'] = 'true'
   spec.metadata['default_lint_roller_plugin'] = 'RuboCop::Bottrall::Plugin'
 

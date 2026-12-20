@@ -1,4 +1,4 @@
-# blueprint
+# workshop
 
 bottrall's project conventions in one place: how code is styled and checked, how a repo is laid out, how everything is run, and how a project is set up.
 
@@ -12,7 +12,7 @@ bottrall's project conventions in one place: how code is styled and checked, how
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Changes to a rule or a reference file follow [Changing blueprint](AGENTS.md#changing-blueprint).
+See [CONTRIBUTING.md](CONTRIBUTING.md). Changes to a rule or a reference file follow [Changing workshop](AGENTS.md#changing-workshop).
 
 ## License
 
