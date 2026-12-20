@@ -1,6 +1,6 @@
 # blueprint
 
-The single source of bottrall's project conventions: the `rubocop-bottrall` gem (`packages/rubocop-bottrall/`), the `@bottrall/oxlint-config` npm package (`packages/oxlint-config/`), and the reference files (`references/`). [`SETUP.md`](SETUP.md) says how to set up a project, or check an existing one, the way the user wants it. This file covers working on blueprint itself. The conventions in [`references/common/AGENTS.md`](references/common/AGENTS.md), from Code style on, apply to this repo's own code too.
+The single source of bottrall's project conventions: the `rubocop-bottrall` gem (`packages/rubocop-bottrall/`), the `@bottrall/oxlint-config` npm package (`packages/oxlint-config/`), and the reference files (`references/`). [`SETUP.md`](SETUP.md) says how to set up a new project the way the user wants it. This file covers working on blueprint itself. The conventions in [`references/common/AGENTS.md`](references/common/AGENTS.md), from Code style on, apply to this repo's own code too.
 
 ## Commands
 
@@ -16,9 +16,9 @@ Everything runs through `bin/`, never a tool directly. Each package also has its
 | `bin/check`        | fixes lint, type-checks the gem, then tests, in both packages: run it before calling a change done       |
 | `bin/ci`           | runs what CI runs, without fixing anything: run it before you push                                       |
 
-## Setting up or checking a project
+## Setting up a project
 
-Follow [`SETUP.md`](SETUP.md). It lists the technologies, the reference files in `references/`, the GitHub settings, onboarding onto deps, releases, and what to compare when checking an existing repo.
+Follow [`SETUP.md`](SETUP.md). It lists the technologies, the reference files in `references/`, the GitHub settings, onboarding onto deps, and releases.
 
 ## Changing blueprint
 

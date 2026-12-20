@@ -8,7 +8,7 @@ bottrall's project conventions in one place: how code is styled and checked, how
 | [`packages/oxlint-config/`](packages/oxlint-config/README.md)       | `@bottrall/oxlint-config`: shared oxlint configs, the `bottrall/` rules and a `tsconfig` base | An npm package, kept current by Renovate |
 | [`references/`](references/)                                        | Reference files for each kind of project: AGENTS.md, `bin/` scripts, CI, tool configs, docs   | A starting point, adapted to the project |
 
-[`SETUP.md`](SETUP.md) explains how to set up a project and check an existing one: technologies, reference files, GitHub settings, deps and releases. Point Claude at this repo and ask.
+[`SETUP.md`](SETUP.md) explains how to set up a new project: technologies, reference files, GitHub settings, deps and releases. Point Claude at this repo and ask.
 
 ## Contributing
 
