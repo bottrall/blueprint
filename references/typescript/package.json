@@ -11,7 +11,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.28.0",
-    "@bottrall/oxlint-config": "^0.2.1",
+    "@bottrall/oxlint-config": "^0.4.0",
     "@playwright/test": "^1.65.0",
     "@preact/preset-vite": "^2.10.6",
     "@tailwindcss/vite": "^4.3.5",
@@ -25,7 +25,7 @@
     "eslint-plugin-testing-library": "^7.16.2",
     "happy-dom": "^21.0.4",
     "mprocs": "^0.9.6",
-    "oxfmt": "^0.82.0",
+    "oxfmt": "^0.83.0",
     "oxlint": "^1.96.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
