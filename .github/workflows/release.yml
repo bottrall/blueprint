@@ -16,8 +16,8 @@ jobs:
       issues: write
       pull-requests: write
     outputs:
-      gem: ${{ steps.release.outputs['ruby--release_created'] }}
-      npm: ${{ steps.release.outputs['typescript--release_created'] }}
+      gem: ${{ steps.release.outputs['packages/rubocop-bottrall--release_created'] }}
+      npm: ${{ steps.release.outputs['packages/oxlint-config--release_created'] }}
       prs: ${{ steps.release.outputs.prs }}
     steps:
       - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
