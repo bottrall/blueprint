@@ -1,0 +1,59 @@
+# Self-hosted Renovate for the repos listed in the RENOVATE_REPOSITORIES
+# variable (comma-separated owner/name). An explicit list rather than
+# autodiscovery, because this repo's logs are public and autodiscovery logs
+# every repo the App can see.
+#
+# Runs every two hours because Renovate merges a green branch on the run after
+# the one that pushed it; the preset's schedule limits new branches to Monday
+# mornings.
+
+name: renovate
+
+on:
+  workflow_dispatch:
+    inputs:
+      log-level:
+        description: Renovate log level
+        type: choice
+        options: [info, debug]
+        default: info
+
+concurrency: renovate
+
+jobs:
+  renovate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        id: app
+        with:
+          client-id: ${{ secrets.DEPS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DEPS_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+
+      - uses: renovatebot/github-action@a63d9a7bc606f7336fd20b47f2f32259a35e6213 # v46.3.9
+        with:
+          token: ${{ steps.app.outputs.token }}
+        env:
+          LOG_LEVEL: ${{ inputs.log-level || 'info' }}
+          RENOVATE_REPOSITORIES: ${{ vars.RENOVATE_REPOSITORIES }}
+          RENOVATE_ONBOARDING: "false"
+          RENOVATE_REQUIRE_CONFIG: required
+          # The fixer's scripted commits (upkeep/scripts/lib.sh); its agent commits are
+          # left out on purpose so Renovate hands those branches to merge.sh.
+          RENOVATE_GIT_IGNORED_AUTHORS: '["deps-mechanical@bottrall-deps.invalid"]'
+          # The post-upgrade tasks default.json runs: refreshing Gemfile.lock
+          # after a gemspec constraint changes, bumping its Bundler during
+          # lock file maintenance, and relocking rubocop-bottrall without the
+          # cooldown below. Also a repo's bin/fetch-schema, which uses only bash
+          # and curl, so no gem code runs next to the App token. Anything else
+          # is refused.
+          RENOVATE_ALLOWED_COMMANDS: '["^bundle lock --update [A-Za-z0-9_][A-Za-z0-9_.-]*$", "^bundle update --bundler$", "^bundle lock --update rubocop-bottrall --conservative --cooldown 0$", "^bin/fetch-schema$"]'
+          # Renovate can't hold lock file maintenance's indirect updates to the
+          # 3-day wait, so Bundler (cooldown, whole days; needs 4.0.13+ in a
+          # repo's lockfile) and pnpm (minimumReleaseAge, minutes) enforce it in
+          # every command Renovate runs. trust_lockfile stops pnpm failing on
+          # young entries already in a lockfile; new resolutions still honour
+          # the age.
+          RENOVATE_CUSTOM_ENV_VARIABLES: '{"BUNDLE_COOLDOWN":"3","pnpm_config_minimum_release_age":"4320","pnpm_config_trust_lockfile":"true"}'

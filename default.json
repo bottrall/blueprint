@@ -1,0 +1,99 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Shared Renovate preset for bottrall's repos. Extend with \"github>bottrall/workshop\".",
+  "extends": ["config:recommended", ":semanticCommits", "helpers:pinGitHubActionDigests"],
+  "timezone": "America/Vancouver",
+  "schedule": ["before 9am on monday"],
+  "minimumReleaseAge": "3 days",
+  "labels": ["dependencies"],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 9am on monday"],
+    "description": "Merges itself once CI passes; the package managers' cooldown (set in renovate.yml) enforces the 3-day wait",
+    "automerge": true,
+    "minimumReleaseAge": null
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Gem dependencies declared in gemspecs, which the bundler manager doesn't read",
+      "managerFilePatterns": ["/\\.gemspec$/"],
+      "matchStrings": [
+        "\\.add_(?:runtime_|development_)?dependency\\s*\\(?\\s*['\"](?<depName>[^'\"]+)['\"]\\s*,\\s*['\"](?<currentValue>[^'\"]+)['\"]"
+      ],
+      "datasourceTemplate": "rubygems",
+      "versioningTemplate": "hex"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "One PR for every non-major update, merged automatically once the repo's required checks pass",
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "groupName": "all non-major dependencies",
+      "groupSlug": "all-minor-patch",
+      "automerge": true,
+      "automergeType": "pr"
+    },
+    {
+      "description": "Majors get their own PRs and are never merged automatically",
+      "matchUpdateTypes": ["major"],
+      "addLabels": ["major"],
+      "automerge": false
+    },
+    {
+      "description": "Linter and formatter releases, including bottrall/workshop's rubocop-bottrall and @bottrall/* packages, can change what CI accepts (new cops or rules, different formatting), so they get their own PR instead of holding up the weekly grouped one",
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchPackageNames": ["oxlint", "oxfmt", "eslint-plugin-*", "rubocop", "rubocop-*", "@bottrall/*"],
+      "groupName": "linters and formatters",
+      "groupSlug": "lint"
+    },
+    {
+      "description": "A new gemspec constraint stales the PATH section of Gemfile.lock, which frozen installs in CI reject, so regenerate it in the same commit",
+      "matchFileNames": ["**/*.gemspec"],
+      "postUpgradeTasks": {
+        "commands": ["bundle lock --update {{{depName}}}"],
+        "workingDirTemplate": "{{{packageFileDir}}}",
+        "fileFilters": ["**/Gemfile.lock"],
+        "installTools": { "ruby": {}, "bundler": {} }
+      }
+    },
+    {
+      "description": "Lock file maintenance regenerates Gemfile.lock with the Bundler it already records, so BUNDLED WITH never moves on its own; bump it in the same weekly PR. The cooldown doesn't cover this Bundler self-update, so a Bundler release under 3 days old can still arrive through it",
+      "matchManagers": ["bundler"],
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "postUpgradeTasks": {
+        "commands": ["bundle update --bundler"],
+        "workingDirTemplate": "{{{packageFileDir}}}",
+        "fileFilters": ["**/Gemfile.lock"],
+        "installTools": { "ruby": {}, "bundler": {} }
+      }
+    },
+    {
+      "description": "Repos call workshop's fix workflow on main on purpose: its Anthropic federation rule only accepts job_workflow_ref fix.yml@refs/heads/main",
+      "matchPackageNames": ["bottrall/workshop"],
+      "pinDigests": false
+    },
+    {
+      "description": "ruby/setup-ruby's v1 is a branch rather than a tag, so github-tags can't resolve its digest and the pin would be dropped. Only a bare v1 needs this: a pin to a release tag (# v1.338.0) stays on github-tags, because exact versioning on github-digest never offers it a newer release",
+      "matchPackageNames": ["ruby/setup-ruby"],
+      "matchCurrentValue": "v1",
+      "overrideDatasource": "github-digest",
+      "versioning": "exact"
+    },
+    {
+      "description": "bottrall's own packages (@bottrall/* and the rubocop-bottrall gem) are exempt from the minimum release age, so a fresh release reaches every repo in the next run",
+      "matchPackageNames": ["@bottrall/**", "rubocop-bottrall"],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Bundler's cooldown (set in renovate.yml) can't exempt one gem, so Renovate's own lock leaves a fresh rubocop-bottrall out; relock it with the cooldown off. --conservative keeps its dependencies, rubocop included, on the 3-day wait",
+      "matchPackageNames": ["rubocop-bottrall"],
+      "postUpgradeTasks": {
+        "commands": ["bundle lock --update {{{depName}}} --conservative --cooldown 0"],
+        "workingDirTemplate": "{{{packageFileDir}}}",
+        "fileFilters": ["**/Gemfile.lock"],
+        "installTools": { "ruby": {}, "bundler": {} }
+      }
+    }
+  ]
+}

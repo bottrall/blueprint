@@ -6,11 +6,11 @@ How to set up a new bottrall project: the technologies to use, the reference fil
 
 ### Every repo
 
-- **GitHub**, under `bottrall`, with **GitHub Actions** for CI and releases. Third-party Actions are pinned to commit hashes, with the version in a comment, and Renovate keeps them current; `bottrall/deps`'s fix workflow stays on `@main`.
+- **GitHub**, under `bottrall`, with **GitHub Actions** for CI and releases. Third-party Actions are pinned to commit hashes, with the version in a comment, and Renovate keeps them current; `bottrall/workshop`'s fix workflow stays on `@main`.
 - **`bin/` scripts** for every task (setup, test, lint, typecheck, build, …). People, CI and agents run the same commands, so a local pass means a CI pass: `bin/ci` runs each `run: bin/...` line of `.github/workflows/ci.yml` in order, so a check added to CI runs locally too.
 - **Conventional Commits** PR titles, squash-merged, so each title becomes the commit on `main`.
 - **release-please** for anything that publishes: it turns those titles into the version bump and changelog. Publishing uses the registry's **trusted publishing**, so no API key is stored anywhere.
-- **Renovate**, configured centrally in `bottrall/deps`, for weekly dependency updates.
+- **Renovate**, configured and run centrally from `bottrall/workshop`, for weekly dependency updates.
 - **AGENTS.md** for the conventions, started from [`references/common/AGENTS.md`](references/common/AGENTS.md). No `CLAUDE.md` and no `.claude/` directory.
 - **MIT** license.
 
@@ -41,7 +41,7 @@ How to set up a new bottrall project: the technologies to use, the reference fil
 
 | Folder                                             | For              | What's in it                                                                                             |
 | -------------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------- |
-| [`references/common/`](references/common/)         | every repo       | `AGENTS.md`, the shared workflows, the Renovate config and the repo docs                                 |
+| [`references/common/`](references/common/)         | every repo       | `AGENTS.md`, the shared workflows and the repo docs                                                      |
 | [`references/ruby/`](references/ruby/)             | Ruby repos       | The `bin/` scripts, the CI and release workflows, release-please, and the Bundler, lint and type configs |
 | [`references/typescript/`](references/typescript/) | TypeScript repos | The `bin/` scripts, the CI workflow, `package.json`, and the lint, format, build and test configs        |
 
@@ -203,15 +203,15 @@ Once the first PR's CI has run, require every check CI shows (`gh pr checks <n>`
 
 ## Dependencies
 
-`renovate.json` extends `github>bottrall/deps`, which holds the whole Renovate setup. When CI finishes on a Renovate branch, `deps.yml` hands it to `bottrall/deps`'s fix workflow, which fixes and merges it. To onboard a repo:
+`renovate.json` extends `github>bottrall/workshop`, whose `default.json` holds the whole Renovate setup, and workshop's [`renovate.yml`](.github/workflows/renovate.yml) runs Renovate for every enrolled repo. When CI finishes on a Renovate branch, `deps.yml` hands it to workshop's fix workflow, which fixes and merges it. [`upkeep/README.md`](upkeep/README.md) explains how.
 
-1. Append `bottrall/<name>` to the `RENOVATE_REPOSITORIES` variable on `bottrall/deps` (`gh variable get` / `gh variable set`).
-2. The deps app is installed on every repo, but its two secrets can't be set from here. Ask the user to run these on their MacBook:
+To onboard a repo, ask the user to run this on their MacBook, from a clone of workshop, since it needs the App's credentials in `~/.config/bottrall-deps`:
 
-   ```sh
-   gh secret set DEPS_APP_CLIENT_ID --repo bottrall/<name> --body "$(jq -r .client_id ~/.config/bottrall-deps/app.json)"
-   gh secret set DEPS_APP_PRIVATE_KEY --repo bottrall/<name> < ~/.config/bottrall-deps/app.pem
-   ```
+```sh
+upkeep/scripts/onboard.sh <name>
+```
+
+It sets the App's two secrets, opens a PR adding `renovate.json` and `.github/workflows/deps.yml`, and adds the repo to `RENOVATE_REPOSITORIES` on workshop. Pass the CI workflow's file name as a second argument if it isn't `ci.yml`.
 
 ## Releases
 
