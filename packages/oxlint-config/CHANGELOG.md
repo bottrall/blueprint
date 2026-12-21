@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.0](https://github.com/bottrall/workshop/compare/oxlint-config-v0.3.1...oxlint-config-v0.4.0) (2026-12-21)
+
+
+### ⚠ BREAKING CHANGES
+
+* Bottrall/NoArgumentMutation and bottrall/no-argument-mutation are gone: delete any mention of them from .rubocop.yml and .oxlintrc.json.
+
+### Features
+
+* remove Bottrall/NoArgumentMutation and bottrall/no-argument-mutation ([#158](https://github.com/bottrall/workshop/issues/158)) ([8fc0021](https://github.com/bottrall/workshop/commit/8fc0021c53cb1e504e90f8c7b83b234cc73f5296)), closes [#152](https://github.com/bottrall/workshop/issues/152)
+
 ## [0.3.1](https://github.com/bottrall/blueprint/compare/oxlint-config-v0.3.0...oxlint-config-v0.3.1) (2026-12-19)
 
 
