@@ -1,7 +1,8 @@
 import { fileURLToPath } from "node:url";
 
-import preact from "@preact/preset-vite";
+import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
+import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 export default defineConfig({
@@ -10,5 +11,9 @@ export default defineConfig({
   },
   server: { port: 5173, strictPort: true },
   preview: { port: 4173, strictPort: true },
-  plugins: [preact(), tailwindcss()],
+  plugins: [
+    react(),
+    !process.env.VITEST && babel({ presets: [reactCompilerPreset()] }),
+    tailwindcss(),
+  ],
 });

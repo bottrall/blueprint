@@ -56,7 +56,7 @@ describe("oxlint/base.json, extended by a plain consumer", () => {
   });
 });
 
-describe("oxlint/app.json, extended by a Preact app consumer", () => {
+describe("oxlint/app.json, extended by a React app consumer", () => {
   const diagnostics = lintConsumer("app");
 
   it("requires colocated tests inside the consumer's source override", () => {

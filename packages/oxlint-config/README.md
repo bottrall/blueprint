@@ -5,9 +5,9 @@ Shared [oxlint](https://oxc.rs/docs/guide/usage/linter) configs, custom oxlint r
 | Export              | What it is                                                                                                                                                                                  |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `oxlint/base.json`  | What every JS/TS repo gets: every category at `error`, every `@ts-` directive comment banned, the core, import, unicorn and TypeScript rule settings, and the universal `bottrall/*` rules. |
-| `oxlint/app.json`   | `base.json` plus what a Preact + Tailwind app gets: React rules, the Tailwind rules, and the vitest / Testing Library / jest-dom rules for `*.test.ts(x)` files.                            |
+| `oxlint/app.json`   | `base.json` plus what a React + Tailwind app gets: the React and React Compiler rules, the Tailwind rules, and the vitest / Testing Library / jest-dom rules for `*.test.ts(x)` files.      |
 | `plugin`            | The oxlint JS plugin (`bottrall`) that defines the custom rules below. Both configs load it for you.                                                                                        |
-| `tsconfig/app.json` | Shared `compilerOptions` for a Preact app (strict, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, bundler resolution, Preact JSX).                                                     |
+| `tsconfig/app.json` | Shared `compilerOptions` for a React app (strict, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, bundler resolution, React JSX).                                                       |
 
 ## A plain JS/TS repo
 
@@ -40,7 +40,7 @@ pnpm add -D @bottrall/oxlint-config oxlint oxfmt
 }
 ```
 
-## A Preact app
+## A React app
 
 ```sh
 pnpm add -D @bottrall/oxlint-config oxlint oxfmt \
@@ -76,10 +76,10 @@ The three `eslint-plugin-*` packages are optional peer dependencies: `app.json` 
 - `settings` is required for the Tailwind rules: without `entryPoint`, `better-tailwindcss` cannot see your theme and reports `No tailwind css entry point found`. Only `entryPoint` goes here; the class selectors (`class`, `className`, `cx()`, and variables named like `buttonClasses`) are already set in `app.json`'s rule options, so name your class-joining helper `cx`.
 - The `overrides` entry is where the source-only rules live, because only you know where your source is. Add more globs to `files` (for example `"world/**/*.ts"`) or more entries for project-specific rules such as `no-restricted-imports` boundaries.
 - The unit-test rules are already scoped to `**/*.test.{ts,tsx}`. Name Playwright specs `*.spec.ts` (Playwright's default) so they stay out of that block.
-- `app.json` turns off `react/immutability`. It reports every write to a value a hook returned, and writing `signal.value` from a `useSignal` is how Preact signals hold state.
+- `app.json` turns on oxlint's React Compiler rules, including `react/unsupported-syntax`, which oxlint leaves off by default. They report code that breaks the Rules of React or uses syntax the compiler will never support, both of which stop it optimising a component. The other compiler rules oxlint leaves off stay off, such as `react/todo`, which reports valid code the compiler can't handle yet.
+- `app.json` turns on `react/no-unknown-property`, so write `className`, not `class`.
 - `app.json` turns off the `vitest/padding-around-*` rules, which require blank lines around test blocks and `expect` groups. Blank lines are layout, which oxfmt owns, not lint.
-- `app.json` turns away `react` and `react-dom` imports with `no-restricted-imports`. If you set `no-restricted-imports` yourself for some files, your options replace these for those files, so repeat the two `paths` entries.
-- `app.json` turns away `vi.mock`, `vi.doMock` and `vi.spyOn` in unit tests with `no-restricted-properties`. If you set `no-restricted-properties` yourself for test files, repeat the three `vi` entries for the same reason.
+- `app.json` turns away `vi.mock`, `vi.doMock` and `vi.spyOn` in unit tests with `no-restricted-properties`. If you set `no-restricted-properties` yourself for test files, your options replace these for those files, so repeat the three `vi` entries.
 
 `.oxfmtrc.json` — oxfmt sorts Tailwind classes in `class`, `className` and `cx()` calls, which is why `app.json` only enforces class order on class-named variables:
 

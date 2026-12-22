@@ -6,7 +6,7 @@
     "oxlint",
     "oxlint-config",
     "oxlint-plugin",
-    "preact",
+    "react",
     "tailwindcss"
   ],
   "homepage": "https://github.com/bottrall/workshop/tree/main/packages/oxlint-config#readme",

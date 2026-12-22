@@ -33,9 +33,10 @@ How to set up a new bottrall project: the technologies to use, the reference fil
 - **TypeScript**, strict, extending the shared `tsconfig` from [`@bottrall/oxlint-config`](packages/oxlint-config/README.md).
 - **oxlint** and **oxfmt** through `@bottrall/oxlint-config`.
 - **Vitest** with coverage enforced per file (the thresholds are in the reference [`vitest.config.ts`](references/typescript/vitest.config.ts)), and **Testing Library**. `bin/test` measures coverage only on a whole run, with no paths or flags, since a run of some files would fail every file it didn't reach. Tests sit beside the source as `*.test.ts(x)`.
+- **React Compiler**, through Babel, for the dev server and builds, so components don't need `useMemo`, `useCallback` or `memo`. Vitest runs without it, because the branches it adds would count against coverage; the end-to-end tests cover the compiled build.
 - **Playwright** for end-to-end tests, run against the production build.
 - **Vite** for builds and the dev server, and **mprocs** when `bin/dev` runs more than one process.
-- **Preact** (not React), **@preact/signals** for state, **preact-iso** for routing, **Tailwind** with design tokens in `@theme`, and **valibot** to parse anything from outside.
+- **React**, with its own hooks for state, **TanStack Router** for routing, **Tailwind** with design tokens in `@theme`, and **valibot** to parse anything from outside.
 
 ## Reference files
 
@@ -86,7 +87,7 @@ Start a new repo from `common/` and the stack's folder, adapting each file to th
 
 - **`index.html`** loads `src/main.tsx`.
 - **`src/main.tsx`** is the composition root. It's the only file that touches browser globals or builds real collaborators.
-- **`src/app.tsx`** holds the shell and the preact-iso routes.
+- **`src/app.tsx`** holds the shell and the TanStack Router route tree, defined in code (`createRoute`) rather than generated from files.
 - **`src/styles.css`** holds Tailwind, with the design tokens in `@theme` and their dark values under `prefers-color-scheme: dark`.
 - **`src/lib/`** holds code that knows nothing about the project.
 - **`src/modules/<feature>/`** holds one flat folder per feature, imported from outside only through its `index.ts`.
