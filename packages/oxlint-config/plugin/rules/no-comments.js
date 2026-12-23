@@ -56,14 +56,17 @@ export default {
   },
   create(context) {
     return {
-      Program: () =>
-        groupWrappedLines(
+      Program: () => {
+        const disallowed = groupWrappedLines(
           context.sourceCode.getAllComments().filter((comment) => !isMachineInstruction(comment)),
           context.sourceCode.lines,
         )
           .filter((lines) => !linksIssue(lines))
-          .flat()
-          .forEach((comment) => context.report({ loc: comment.loc, message })),
+          .flat();
+        for (const comment of disallowed) {
+          context.report({ loc: comment.loc, message });
+        }
+      },
     };
   },
 };

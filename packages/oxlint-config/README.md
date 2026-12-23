@@ -2,12 +2,12 @@
 
 Shared [oxlint](https://oxc.rs/docs/guide/usage/linter) configs, custom oxlint rules and a shared `tsconfig` for bottrall's JavaScript and TypeScript projects.
 
-| Export              | What it is                                                                                                                                                                                  |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `oxlint/base.json`  | What every JS/TS repo gets: every category at `error`, every `@ts-` directive comment banned, the core, import, unicorn and TypeScript rule settings, and the universal `bottrall/*` rules. |
-| `oxlint/app.json`   | `base.json` plus what a React + Tailwind app gets: the React and React Compiler rules, the Tailwind rules, and the vitest / Testing Library / jest-dom rules for `*.test.ts(x)` files.      |
-| `plugin`            | The oxlint JS plugin (`bottrall`) that defines the custom rules below. Both configs load it for you.                                                                                        |
-| `tsconfig/app.json` | Shared `compilerOptions` for a React app (strict, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, bundler resolution, React JSX).                                                       |
+| Export              | What it is                                                                                                                                                                                                                                                                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `oxlint/base.json`  | What every JS/TS repo gets: the correctness, suspicious, pedantic, perf and style categories at `error`, every rule oxlint has from unicorn's `unopinionated` preset, a few more `restriction` rules, every `@ts-` directive comment banned, the core, import, unicorn and TypeScript rule settings, and the universal `bottrall/*` rules. |
+| `oxlint/app.json`   | `base.json` plus what a React + Tailwind app gets: the React and React Compiler rules, the Tailwind rules, and the vitest / Testing Library / jest-dom rules for `*.test.ts(x)` files.                                                                                                                                                     |
+| `plugin`            | The oxlint JS plugin (`bottrall`) that defines the custom rules below. Both configs load it for you.                                                                                                                                                                                                                                       |
+| `tsconfig/app.json` | Shared `compilerOptions` for a React app (strict, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, bundler resolution, React JSX).                                                                                                                                                                                                      |
 
 ## A plain JS/TS repo
 
