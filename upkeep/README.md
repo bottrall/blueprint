@@ -22,6 +22,7 @@ Renovate (every 2h, new PRs Monday mornings, auto-merge on)
 | `renovate.json` (repo root) | workshop's own Renovate config: the shared preset, except that GitHub Actions updates get their own PR and never merge themselves, because these workflows hold the App's write token and mint Anthropic tokens, and every repo runs `fix.yml` from `main` |
 | `.github/workflows/fix.yml` | Reusable workflow each repo calls when its CI finishes on a `renovate/*` branch |
 | `upkeep/scripts/` | `attempt.sh` and `publish.sh` (the two halves of a fix), `merge.sh`, and `onboard.sh` for adding a repo |
+| `upkeep/lib/` | The decisions those scripts act on, reached through `upkeep/scripts/decide.rb`: whether an attempt's result is usable, whether its patch is refused, needs review or can merge itself, whether a PR can merge, and which repos Renovate runs for |
 | `upkeep/prompts/fix.md` | What the agent is asked to do |
 | `upkeep/riffer/models.json` | Haiku 5.5 prices, so each run's cost shows up in the PR comment |
 | `upkeep/riffer/rig.rb` | Installed as `~/.riffer/rig.rb` for the agent: sends each request with the current federated Anthropic token |

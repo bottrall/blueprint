@@ -6,7 +6,6 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 MECHANICAL_NAME="deps-mechanical"
 MECHANICAL_EMAIL="deps-mechanical@bottrall-deps.invalid"
 FIXER_NAME="riffer-rig fixer"
-RIFFER_EXIT_STEP_LIMIT=3
 
 meta=$IN/meta.json
 patch=$IN/patch.diff
@@ -37,33 +36,13 @@ staged_changes() {
   git diff --cached --no-renames --ignore-submodules=none "$@"
 }
 
-apply_patch_of_regular_files() {
-  local header path
+apply_and_review_patch() {
+  local kind=$1 decision
   git apply --index "$patch" || refuse "the patch doesn't apply to ${BRANCH}"
-  staged_changes --raw -z >"$work/raw"
-  while IFS= read -r -d '' header && IFS= read -r -d '' path; do
-    [[ $header =~ ^:(100644|100755|000000)\ (100644|100755|000000)\ [0-9a-f]+\ [0-9a-f]+\ [AMD]$ ]] ||
-      refuse "the patch makes ${path@Q} something other than a regular file"
-  done <"$work/raw"
-}
-
-checked_changed_files() {
-  local files
-  files=$(staged_changes --name-only)
-  grep -q '^"' <<<"$files" && refuse "the patch uses unusual file names"
-  grep -qE '^\.github/' <<<"$files" && refuse "the patch touches .github/"
-  [[ $REPO == bottrall/workshop ]] && grep -qE '^upkeep/|^default\.json$' <<<"$files" &&
-    refuse "the patch touches workshop's upkeep/ or default.json"
-  printf '%s\n' "$files"
-}
-
-adds_executable() {
-  grep -qz '^:[0-7]* 100755 ' "$work/raw"
-}
-
-needs_review() {
-  local unsafe=$1
-  [[ -n $unsafe ]] || adds_executable
+  staged_changes --raw -z >"$work/changes"
+  decision=$(decide "${kind}-patch" "$work/changes")
+  [[ $decision != refuse\ * ]] || refuse "${decision#* }"
+  printf '%s' "$decision"
 }
 
 ensure_pr() {
@@ -107,11 +86,7 @@ report() {
 }
 
 publish_mechanical() {
-  local files
-  apply_patch_of_regular_files
-  files=$(checked_changed_files)
-  [[ $files == rbs_collection.lock.yaml ]] || refuse "a scripted fix may only change rbs_collection.lock.yaml"
-  adds_executable && refuse "a scripted fix may not make files executable"
+  apply_and_review_patch mechanical >/dev/null
   commit_as "$MECHANICAL_NAME" "$MECHANICAL_EMAIL" "chore(deps): update rbs collection lockfile"
   push_branch
   summary "Pushed a scripted fix: updated rbs_collection.lock.yaml."
@@ -124,29 +99,14 @@ give_up() {
 }
 
 publish_agent() {
-  local pr files unsafe attempt agent_exit
-  pr=$(ensure_pr)
-  attempt=$(($(fixer_attempts) + 1))
-  if ((attempt > MAX_ATTEMPTS)); then
-    give_up "$pr"
-    return 0
-  fi
-  agent_exit=$(jq -e '.agent_exit | select(. == floor)' "$meta") || refuse "agent_exit isn't an integer"
-
-  if [[ ! -s $patch || ($agent_exit != 0 && $agent_exit != "$RIFFER_EXIT_STEP_LIMIT") ]]; then
-    hand_to_human "$pr"
-    report "$pr" "Fixer attempt ${attempt}: no usable changes"
-    return 0
-  fi
-
-  apply_patch_of_regular_files
-  files=$(checked_changed_files)
-  unsafe=$(unsafe_files <<<"$files")
-  needs_review "$unsafe" && turn_off_auto_merge_or_stop "$pr"
+  local pr=$1 attempt=$2 decision files
+  decision=$(apply_and_review_patch agent)
+  files=$(staged_changes --name-only)
+  [[ $decision != review ]] || turn_off_auto_merge_or_stop "$pr"
   commit_as "$FIXER_NAME" "$FIXER_EMAIL" "chore(deps): fix CI after dependency updates"
   push_branch
 
-  if needs_review "$unsafe"; then
+  if [[ $decision == review ]]; then
     add_label "$pr" deps-review 1d76db "The deps fixer changed code; review before merging"
     report "$pr" "Fixer attempt ${attempt}: changed code, so this needs your review once CI is green" "$files"
   else
@@ -155,7 +115,7 @@ publish_agent() {
 }
 
 main() {
-  local kind pr
+  local pr attempts decision
   if [[ $ATTEMPT_RESULT != success ]]; then
     pr=$(ensure_pr)
     hand_to_human "$pr"
@@ -164,22 +124,29 @@ main() {
     return 0
   fi
 
-  kind=$(jq -r '.kind' "$meta") || refuse "meta.json is unreadable"
-
-  case $kind in
-    mechanical) publish_mechanical ;;
-    agent) publish_agent ;;
-    gave-up)
-      pr=$(ensure_pr)
-      give_up "$pr"
+  attempts=$(fixer_attempts)
+  decision=$(decide attempt "$meta" "$patch" "$attempts")
+  case $decision in
+    refuse\ *) refuse "${decision#* }" ;;
+    mechanical)
+      publish_mechanical
+      return 0
       ;;
+  esac
+
+  pr=$(ensure_pr)
+  case $decision in
+    agent) publish_agent "$pr" "$((attempts + 1))" ;;
+    unusable)
+      hand_to_human "$pr"
+      report "$pr" "Fixer attempt $((attempts + 1)): no usable changes"
+      ;;
+    gave-up) give_up "$pr" ;;
     no-credentials)
-      pr=$(ensure_pr)
       hand_to_human "$pr"
       gh pr comment "$pr" --repo "$REPO" --body "CI failed and the fixer can't run its agent: $(jq -r '.reason' "$meta" | head -c 500)" >/dev/null
       summary "Skipped the agent; labelled #${pr} needs-human."
       ;;
-    *) refuse "unknown result kind: ${kind@Q}" ;;
   esac
 }
 

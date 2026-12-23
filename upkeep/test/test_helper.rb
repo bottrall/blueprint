@@ -1,10 +1,11 @@
 # frozen_string_literal: true
 
+$LOAD_PATH.unshift(File.expand_path('../lib', __dir__))
+
+require 'json'
 require 'minitest/autorun'
 require 'minitest/spec'
-require 'support/git_repo'
-require 'support/script_runner'
 require 'support/workflow'
-require 'tempfile'
+require 'upkeep'
 
 Minitest::Spec.parallelize_me!

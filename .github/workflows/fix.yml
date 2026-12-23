@@ -180,6 +180,13 @@ jobs:
         if: steps.current.outputs.ok == 'true'
         run: bash -c "$FETCH_TOOLING"
 
+      - name: Set up a Ruby without the repo's gems or Bundler
+        if: steps.current.outputs.ok == 'true'
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: "4.0"
+          bundler: none
+
       - name: Publish
         if: steps.current.outputs.ok == 'true'
         run: bash "$TOOLING/scripts/publish.sh"
@@ -231,6 +238,13 @@ jobs:
       - name: Fetch tooling
         if: steps.current.outputs.ok == 'true'
         run: bash -c "$FETCH_TOOLING"
+
+      - name: Set up a Ruby without the repo's gems or Bundler
+        if: steps.current.outputs.ok == 'true'
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: "4.0"
+          bundler: none
 
       - name: Merge
         if: steps.current.outputs.ok == 'true'

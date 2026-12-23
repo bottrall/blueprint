@@ -2,7 +2,9 @@ plugins:
   - rubocop-bottrall
 
 inherit_gem:
-  rubocop-bottrall: config/base.yml
+  rubocop-bottrall:
+    - config/base.yml
+    - config/rbs-inline.yml
 
 AllCops:
   TargetRubyVersion: 4.0

@@ -57,7 +57,6 @@ Onboards this repo onto [$owner/workshop](https://github.com/$owner/workshop)'s 
 EOF
 gh pr create --repo "$repo" --base main --head "$branch" --title "chore: onboard onto $owner/workshop" --body-file "$tmp/body.md"
 
-current=$(gh variable list --repo "$owner/workshop" --json name,value --jq '.[] | select(.name == "RENOVATE_REPOSITORIES") | .value')
-if [[ ",${current}," != *",${repo},"* ]]; then
-  gh variable set RENOVATE_REPOSITORIES --repo "$owner/workshop" --body "${current:+${current},}${repo}"
-fi
+variables=$(gh variable list --repo "$owner/workshop" --json name,value)
+repositories=$(ruby "$(dirname "$0")/decide.rb" repositories "$variables" "$repo")
+gh variable set RENOVATE_REPOSITORIES --repo "$owner/workshop" --body "$repositories"

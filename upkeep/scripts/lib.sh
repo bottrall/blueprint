@@ -11,12 +11,8 @@ fixer_attempts() {
   git log --fixed-strings --author="$FIXER_EMAIL" --format=%H "origin/${BASE}..HEAD" | wc -l | tr -d ' '
 }
 
-fixer_files() {
-  git log --fixed-strings --author="$FIXER_EMAIL" --name-only --no-renames --ignore-submodules=none --format= "origin/${BASE}..HEAD" | sort -u | sed '/^$/d'
-}
-
-unsafe_files() {
-  grep --invert-match --extended-regexp --file=<(printf '%s\n' "$SAFE_PATHS" | sed '/^[[:space:]]*$/d') || (($? == 1))
+decide() {
+  ruby "$(dirname "${BASH_SOURCE[0]}")/decide.rb" "$@"
 }
 
 summary() {

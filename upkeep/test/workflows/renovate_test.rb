@@ -5,7 +5,7 @@ require 'test_helper'
 describe 'renovate.yml' do
   let(:env) { Workflow.load('renovate').dig('jobs', 'renovate', 'steps').last.fetch('env') }
   let(:package_manager_settings) { JSON.parse(env.fetch('RENOVATE_CUSTOM_ENV_VARIABLES')) }
-  let(:preset) { JSON.parse(File.read(File.join(ScriptRunner::UPKEEP, '../default.json'))) }
+  let(:preset) { JSON.parse(File.read(File.expand_path('../../../default.json', __dir__))) }
   let(:minimum_release_age_days) { preset.fetch('minimumReleaseAge')[/\A(\d+) days\z/, 1].to_i }
 
   def allowed?(command) = JSON.parse(env.fetch('RENOVATE_ALLOWED_COMMANDS')).any? { |pattern| command.match?(pattern) }
@@ -15,7 +15,7 @@ describe 'renovate.yml' do
   end
 
   it "ignores only the fixer's scripted commits, because it stops managing a branch with other commits" do
-    scripted_author = File.read(File.join(ScriptRunner::SCRIPTS, 'publish.sh'))[/^MECHANICAL_EMAIL="(.+)"$/, 1]
+    scripted_author = File.read(File.expand_path('../../scripts/publish.sh', __dir__))[/^MECHANICAL_EMAIL="(.+)"$/, 1]
 
     assert_equal [scripted_author], JSON.parse(env.fetch('RENOVATE_GIT_IGNORED_AUTHORS'))
   end

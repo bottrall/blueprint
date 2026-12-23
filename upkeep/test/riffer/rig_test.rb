@@ -1,10 +1,12 @@
 # frozen_string_literal: true
 
 require 'test_helper'
+require 'open3'
+require 'tempfile'
 
 describe 'rig.rb' do
   def run_ruby(code, env)
-    fake, rig = %w[test/support/fake_riffer.rb riffer/rig.rb].map { |path| File.join(ScriptRunner::UPKEEP, path) }
+    fake, rig = %w[test/support/fake_riffer.rb riffer/rig.rb].map { |path| File.expand_path("../../#{path}", __dir__) }
     Open3.capture2e(env, 'ruby', '-r', fake, '-e', code, rig)
   end
 

@@ -1,4 +1,0 @@
-#!/usr/bin/env bash
-env >"$FAKE_STATE/riffer_env"
-cat >"$FAKE_STATE/riffer_context"
-bash -c "${FAKE_RIFFER:-true}"

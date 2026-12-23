@@ -5,5 +5,5 @@ require 'yaml'
 module Workflow
   extend self
 
-  def load(name) = YAML.load_file(File.join(ScriptRunner::UPKEEP, "../.github/workflows/#{name}.yml"))
+  def load(name) = YAML.load_file(File.expand_path("../../../.github/workflows/#{name}.yml", __dir__))
 end

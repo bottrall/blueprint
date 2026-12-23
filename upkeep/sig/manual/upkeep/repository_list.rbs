@@ -1,0 +1,3 @@
+module Upkeep::RepositoryList
+  extend Upkeep::RepositoryList
+end

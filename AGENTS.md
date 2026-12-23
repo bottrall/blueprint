@@ -4,16 +4,16 @@ The single source of bottrall's project conventions: the `rubocop-bottrall` gem 
 
 ## Commands
 
-Everything runs through `bin/`, never a tool directly. Each package also has its own `bin/` with the same names, run from inside the package; only `packages/rubocop-bottrall/` has `bin/typecheck`, and `bin/generate` for the gem's signatures. `upkeep/` has its own `bin/lint`, `bin/test`, `bin/check` and `bin/ci`, which run on the gem's bundle. These scripts are workshop's own: a repo's `bin/` starts from `references/ruby/bin/` or `references/typescript/bin/`.
+Everything runs through `bin/`, never a tool directly. Each package also has its own `bin/` with the same names, run from inside the package; only `packages/rubocop-bottrall/` has `bin/typecheck`, and `bin/generate` for the gem's signatures. `upkeep/` has its own `bin/lint`, `bin/typecheck`, `bin/test`, `bin/check` and `bin/ci`, which run on the gem's bundle. These scripts are workshop's own: a repo's `bin/` starts from `references/ruby/bin/` or `references/typescript/bin/`.
 
 | Script             | Does                                                                                                     |
 | ------------------ | -------------------------------------------------------------------------------------------------------- |
 | `bin/setup`        | installs both packages' dependencies                                                                     |
 | `bin/test`         | runs both packages' tests and upkeep's                                                                   |
 | `bin/lint [--fix]` | checks lint, formatting and inline directives in both packages and `upkeep/`; `--fix` fixes what it can  |
-| `bin/typecheck`    | type-checks the gem                                                                                      |
+| `bin/typecheck`    | type-checks the gem and upkeep                                                                           |
 | `bin/build`        | builds and verifies both packages                                                                        |
-| `bin/check`        | fixes lint, type-checks the gem, then tests everything: run it before calling a change done              |
+| `bin/check`        | fixes lint, type-checks the gem and upkeep, then tests everything: run it before calling a change done   |
 | `bin/ci`           | runs what CI runs, without fixing anything: run it before you push                                       |
 
 ## Setting up a project

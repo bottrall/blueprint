@@ -1,0 +1,3 @@
+module Upkeep::SafePaths
+  extend Upkeep::SafePaths
+end
