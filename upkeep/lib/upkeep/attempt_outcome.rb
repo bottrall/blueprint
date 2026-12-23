@@ -3,7 +3,7 @@
 module Upkeep::AttemptOutcome
   extend self
 
-  RIFFER_EXIT_STEP_LIMIT = 3
+  EXIT_CODE_WHEN_OUT_OF_STEPS = 3
 
   # @rbs kind: untyped
   # @rbs agent_exit: untyped
@@ -28,6 +28,6 @@ module Upkeep::AttemptOutcome
   def decide_agent(agent_exit, patch_empty)
     return "refuse agent_exit isn't an integer" unless agent_exit.is_a?(Integer)
 
-    !patch_empty && [0, RIFFER_EXIT_STEP_LIMIT].include?(agent_exit) ? 'agent' : 'unusable'
+    !patch_empty && [0, EXIT_CODE_WHEN_OUT_OF_STEPS].include?(agent_exit) ? 'agent' : 'unusable'
   end
 end
