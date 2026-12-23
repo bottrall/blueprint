@@ -22,7 +22,8 @@ done
 
 files=$(fixer_files)
 [[ -n $files ]] || skip "#${pr} has no fixer commits; Renovate merges it."
-[[ -z $(unsafe_files <<<"$files") ]] || skip "#${pr}'s fixer changes go beyond the safe paths."
+unsafe=$(unsafe_files <<<"$files")
+[[ -z $unsafe ]] || skip "#${pr}'s fixer changes go beyond the safe paths."
 
 mapfile -t paths <<<"$files"
 modes=$(git --literal-pathspecs ls-tree -r --format='%(objectmode)' HEAD -- "${paths[@]}")

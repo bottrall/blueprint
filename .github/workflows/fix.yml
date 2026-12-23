@@ -67,7 +67,7 @@ env:
   # CI's completion often arrives after Renovate has merged and deleted the
   # branch, or after a newer push; either way there's nothing to do.
   CURRENT_CHECK: |
-    head=$(gh api "repos/${REPO}/branches/${BRANCH}" --jq .commit.sha 2>/dev/null) || head=""
+    head=$(gh api "repos/${REPO}/git/matching-refs/heads/${BRANCH}" --jq '.[] | select(.ref == "refs/heads/" + env.BRANCH) | .object.sha') || exit 1
     if [[ $head == "$HEAD_SHA" ]]; then
       echo ok=true >>"$GITHUB_OUTPUT"
     else

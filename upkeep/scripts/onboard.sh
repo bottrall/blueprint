@@ -17,12 +17,13 @@ tmp=$(mktemp -d)
 
 put() {
   local path=$1 file=$2 message=$3 sha
-  sha=$(gh api "repos/$repo/contents/$path?ref=$branch" --jq .sha 2>/dev/null || true)
+  sha=$(gh api "repos/$repo/git/trees/$base_sha?recursive=1" --jq ".tree[] | select(.path == \"$path\") | .sha")
   gh api -X PUT "repos/$repo/contents/$path" -f message="$message" -f branch="$branch" \
     -f content="$(base64 <"$file")" ${sha:+-f sha="$sha"} --silent
 }
 
-gh secret set DEPS_APP_CLIENT_ID --repo "$repo" --body "$(jq -r .client_id "$config/app.json")"
+client_id=$(jq -r .client_id "$config/app.json")
+gh secret set DEPS_APP_CLIENT_ID --repo "$repo" --body "$client_id"
 gh secret set DEPS_APP_PRIVATE_KEY --repo "$repo" <"$config/app.pem"
 
 base_sha=$(gh api "repos/$repo/git/ref/heads/main" --jq .object.sha)
@@ -65,7 +66,7 @@ Onboards this repo onto [$owner/workshop](https://github.com/$owner/workshop)'s 
 EOF
 gh pr create --repo "$repo" --base main --head "$branch" --title "chore: onboard onto $owner/workshop" --body-file "$tmp/body.md"
 
-current=$(gh variable get RENOVATE_REPOSITORIES --repo "$owner/workshop" 2>/dev/null || true)
+current=$(gh variable list --repo "$owner/workshop" --json name,value --jq '.[] | select(.name == "RENOVATE_REPOSITORIES") | .value')
 if [[ ",${current}," != *",${repo},"* ]]; then
   gh variable set RENOVATE_REPOSITORIES --repo "$owner/workshop" --body "${current:+${current},}${repo}"
 fi
