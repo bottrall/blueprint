@@ -1,21 +1,4 @@
 #!/usr/bin/env bash
-# The untrusted half of the fixer: runs everything that executes the repo's
-# (freshly updated) dependencies, and holds no write credential. It writes its
-# result to OUT for publish.sh, which runs in a separate job.
-#
-# 1. Scripted fixes (free): a stale rbs collection lockfile.
-# 2. Otherwise, regenerate the repo's generated files (bin/generate), then
-#    riffer-rig headless, up to MAX_ATTEMPTS fixer commits per branch.
-#
-# OUT gets `meta.json` ({kind, agent_exit, usage, reason}),
-# `patch.diff` (the files changed since the post-setup baseline, diffed against
-# the branch), `reply.md` and `riffer.stderr`.
-#
-# Env: OUT, ACTIONS_TOKEN (read-only GITHUB_TOKEN, for logs), REPO, BRANCH,
-# BASE, RUN_ID, MODEL, REASONING, MAX_STEPS, MAX_ATTEMPTS, TOOLING (workshop's
-# upkeep/ folder), and either the ANTHROPIC_* federation variables
-# (organization, rule and service account IDs, optional workspace) or
-# ANTHROPIC_API_KEY.
 set -euo pipefail
 
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -28,9 +11,6 @@ github_identity_token() {
     "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https://api.anthropic.com" | jq -r '.value // empty'
 }
 
-# The claims the federation rule matches on, for comparing against it when an
-# exchange is refused. Reads the identity token on stdin and prints only the
-# decoded payload: the token itself is a credential.
 summarize_identity_claims() {
   local claims
   claims=$(jq -rR 'split(".")[1] | gsub("-"; "+") | gsub("_"; "/") | @base64d | fromjson
@@ -39,10 +19,7 @@ summarize_identity_claims() {
   printf 'Identity token claims: %s\n' "$(jq -c . <<<"$claims")" >&2
 }
 
-# Reads the identity token on stdin and prints the RFC 7523 exchange request.
-# Unset IDs are left out: the workspace is needed only when the rule covers
-# more than one, and the service account only has to match the rule's.
-token_request() {
+token_exchange_request() {
   jq -Rc '{
     grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
     assertion: .,
@@ -53,17 +30,13 @@ token_request() {
   } | with_entries(select(.value != null and .value != ""))'
 }
 
-# Exchanges a fresh GitHub identity token for an Anthropic access token,
-# writes it to ANTHROPIC_TOKEN_FILE, and prints its lifetime in seconds.
-# Each identity token can be exchanged only once, so every exchange mints one.
-# With --summarize, the identity token's claims go in the step summary first.
 exchange_anthropic_token() {
   local identity response
   identity=$(github_identity_token) && [[ -n $identity ]] || return 1
   if [[ ${1:-} == --summarize ]]; then
     summarize_identity_claims <<<"$identity"
   fi
-  response=$(token_request <<<"$identity" |
+  response=$(token_exchange_request <<<"$identity" |
     curl -fsS https://api.anthropic.com/v1/oauth/token -H 'content-type: application/json' --data-binary @-) || return 1
   jq -j '.access_token // empty' <<<"$response" >"${ANTHROPIC_TOKEN_FILE}.next"
   [[ -s ${ANTHROPIC_TOKEN_FILE}.next ]] || return 1
@@ -71,20 +44,13 @@ exchange_anthropic_token() {
   jq -r '(.expires_in // 60) | floor' <<<"$response" 2>/dev/null || echo 60
 }
 
-# Re-exchanges when half the current token's life has gone, or after 30
-# seconds when an exchange fails, leaving the previous token in place.
-refresh_anthropic_token() {
-  local lifetime=$1
-  while sleep $((lifetime / 2 > 30 ? lifetime / 2 : 30)); do
-    lifetime=$(exchange_anthropic_token) || lifetime=60
+keep_anthropic_token_fresh() {
+  local lifetime=$1 minimum_wait=30 lifetime_after_failure=60
+  while sleep $((lifetime / 2 > minimum_wait ? lifetime / 2 : minimum_wait)); do
+    lifetime=$(exchange_anthropic_token) || lifetime=$lifetime_after_failure
   done
 }
 
-# riffer sends only a static key, and the access token lasts at most twice
-# the identity token's remaining life (about 10 minutes), less than a run can
-# take. So the exchange happens here and is repeated for as long as the agent
-# runs; riffer/rig.rb sends each request with the token in the file at the
-# time.
 anthropic_credentials() {
   local name lifetime
   for name in ANTHROPIC_ORGANIZATION_ID ANTHROPIC_FEDERATION_RULE_ID ANTHROPIC_SERVICE_ACCOUNT_ID ANTHROPIC_WORKSPACE_ID ANTHROPIC_API_KEY; do
@@ -101,10 +67,9 @@ anthropic_credentials() {
       credentials_problem="Couldn't exchange a GitHub identity token for an Anthropic token; the Console's authentication history for the federation rule says why."
       return 1
     }
-    refresh_anthropic_token "$lifetime" >/dev/null 2>&1 &
-    trap "kill $! 2>/dev/null || true" EXIT
-    # riffer-rig won't start without an Anthropic key, but rig.rb's client
-    # replaces the one riffer would build from it, so this is never sent.
+    keep_anthropic_token_fresh "$lifetime" >/dev/null 2>&1 &
+    refresher=$!
+    trap 'kill "$refresher" 2>/dev/null || true' EXIT
     agent_env+=(ANTHROPIC_API_KEY=unused-see-ANTHROPIC_TOKEN_FILE)
     return 0
   fi
@@ -115,20 +80,11 @@ anthropic_credentials() {
   }
 }
 
-# Setup's installs never belong in a patch. They go in the checkout's own
-# exclude file rather than as `git add` pathspecs, because naming a path the
-# repo already gitignores (node_modules) makes `git add` fail.
-exclude_installs() {
+keep_installs_out_of_the_patch() {
   printf '%s\n' /vendor/ /node_modules/ /.riffer/ /tmp/ >>"$(git rev-parse --git-path info/exclude)"
 }
 
-# Setup rewrites tracked files (setup-ruby changes a committed .bundle/config;
-# bin/setup's `rbs collection install` can re-resolve rbs_collection.lock.yaml),
-# so a local commit of the post-setup tree marks which files the fix changed.
-# publish.sh applies the patch to the branch as pushed, though, so those files
-# are diffed against the branch's commit: diffed against the baseline, a file
-# setup had already rewritten wouldn't apply.
-commit_baseline() {
+commit_setup_changes() {
   branch_commit=$(git rev-parse HEAD)
   git add --all
   git -c user.name=baseline -c user.email=baseline@invalid commit --quiet --allow-empty --no-verify --message baseline
@@ -146,18 +102,18 @@ write_patch() {
 }
 
 write_context() {
+  local fence='```'
+  git diff "origin/${BASE}...origin/${BRANCH}" -- Gemfile Gemfile.lock '*.gemspec' package.json >"$work/dependencies.diff"
   {
-    printf '## Failed CI log\n\n```\n'
+    printf '## Failed CI log\n\n%s\n' "$fence"
     GH_TOKEN=$ACTIONS_TOKEN gh run view "$RUN_ID" --repo "$REPO" --log-failed | tail -c 60000
-    printf '\n```\n\n## Dependency changes\n\n```\n'
+    printf '\n%s\n\n## Dependency changes\n\n%s\n' "$fence" "$fence"
     git diff --stat "origin/${BASE}...origin/${BRANCH}"
-    git diff "origin/${BASE}...origin/${BRANCH}" -- Gemfile Gemfile.lock '*.gemspec' package.json | head -c 40000
-    printf '\n```\n'
+    head -c 40000 "$work/dependencies.diff"
+    printf '\n%s\n' "$fence"
   } >"$work/context.md"
 }
 
-# riffer talks to Anthropic without an SDK gem. Any ~/.riffer/rig.rb already
-# there (setup ran the repo's code) is replaced.
 install_riffer() {
   gem install riffer-rig --no-document --silent
   mkdir -p ~/.riffer
@@ -197,8 +153,8 @@ main() {
   : >"$OUT/reply.md"
 
   [[ -x bin/setup ]] && bin/setup
-  exclude_installs
-  commit_baseline
+  keep_installs_out_of_the_patch
+  commit_setup_changes
 
   if [[ -f rbs_collection.yaml ]] && bundle exec rbs collection update && ! git diff --quiet "$branch_commit" -- rbs_collection.lock.yaml; then
     write_patch
@@ -226,7 +182,4 @@ main() {
   finish agent "$agent_end_reason"
 }
 
-# Sourcing (for tests) defines the functions without running.
-if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
-  main "$@"
-fi
+main "$@"

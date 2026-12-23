@@ -1,15 +1,8 @@
 #!/usr/bin/env bash
-# Onboards one of your repos, run locally: sets the App secrets, opens a PR
-# adding renovate.json and deps.yml, and adds the repo to
-# RENOVATE_REPOSITORIES. Needs the App credentials in ~/.config/bottrall-deps
-# (written when the App was created). For GitHub to merge Renovate's PRs
-# itself, the repo needs "Allow auto-merge" and required status checks.
-#
-# Usage: upkeep/scripts/onboard.sh <repo> [ci-workflow-file]   (default ci.yml)
 set -euo pipefail
 
 owner=bottrall
-repo=$owner/$1
+repo=$owner/${1:?usage: onboard.sh <repo> [ci-workflow-file]}
 ci_file=.github/workflows/${2:-ci.yml}
 branch=chore/renovate
 config=~/.config/bottrall-deps
@@ -29,15 +22,13 @@ gh secret set DEPS_APP_PRIVATE_KEY --repo "$repo" <"$config/app.pem"
 base_sha=$(gh api "repos/$repo/git/ref/heads/main" --jq .object.sha)
 gh api "repos/$repo/git/refs" -f ref="refs/heads/$branch" -f sha="$base_sha" --silent
 
-printf '{\n  "$schema": "https://docs.renovatebot.com/renovate-schema.json",\n  "extends": ["github>%s/workshop"]\n}\n' "$owner" >"$tmp/renovate.json"
+jq -n --arg preset "github>$owner/workshop" \
+  '{"$schema": "https://docs.renovatebot.com/renovate-schema.json", extends: [$preset]}' >"$tmp/renovate.json"
 put renovate.json "$tmp/renovate.json" "chore: add renovate config"
 
-ci_name=$(gh api "repos/$repo/contents/$ci_file" --jq .content | base64 -d | ruby -ryaml -e 'puts YAML.load($stdin.read).fetch("name")')
+ci_name=$(gh api "repos/$repo/contents/$ci_file" --jq .content | base64 -d | ruby -ryaml -e 'puts YAML.load(ARGF.read).fetch("name")')
 
 cat >"$tmp/deps.yml" <<EOF
-# Fixes and merges Renovate's branches when CI finishes on them; the logic
-# lives in $owner/workshop.
-
 name: deps
 
 on:
@@ -66,7 +57,6 @@ Onboards this repo onto [$owner/workshop](https://github.com/$owner/workshop)'s 
 EOF
 gh pr create --repo "$repo" --base main --head "$branch" --title "chore: onboard onto $owner/workshop" --body-file "$tmp/body.md"
 
-current=$(gh variable list --repo "$owner/workshop" --json name,value --jq '.[] | select(.name == "RENOVATE_REPOSITORIES") | .value')
-if [[ ",${current}," != *",${repo},"* ]]; then
-  gh variable set RENOVATE_REPOSITORIES --repo "$owner/workshop" --body "${current:+${current},}${repo}"
-fi
+variables=$(gh variable list --repo "$owner/workshop" --json name,value)
+repositories=$(ruby "$(dirname "$0")/decide.rb" repositories "$variables" "$repo")
+gh variable set RENOVATE_REPOSITORIES --repo "$owner/workshop" --body "$repositories"

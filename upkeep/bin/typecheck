@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+export BUNDLE_GEMFILE=../packages/rubocop-bottrall/Gemfile
+
+rm -rf tmp/sig
+bundle exec rbs-inline --opt-out --output=tmp/sig lib
+exec bundle exec steep check

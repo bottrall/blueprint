@@ -1,0 +1,10 @@
+# frozen_string_literal: true
+
+target :lib do
+  signature 'tmp/sig'
+  signature 'sig/manual'
+
+  check 'lib'
+
+  configure_code_diagnostics(Steep::Diagnostic::Ruby.all_error)
+end

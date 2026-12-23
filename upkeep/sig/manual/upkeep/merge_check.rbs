@@ -1,0 +1,3 @@
+module Upkeep::MergeCheck
+  extend Upkeep::MergeCheck
+end

@@ -1,0 +1,3 @@
+module Upkeep::RawDiff
+  extend Upkeep::RawDiff
+end
