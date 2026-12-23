@@ -4,7 +4,7 @@
 
 ## Setup
 
-You need the Ruby in `.ruby-version` and the Node in `.nvmrc` (with pnpm through `corepack enable`), for whichever of the two the repo has. Then, on a fresh checkout:
+You need the Ruby in `.ruby-version` and the Node in `.nvmrc` (with pnpm through `corepack enable`), for whichever of the two the repo has, and [ShellCheck](https://www.shellcheck.net/) to lint `upkeep/`'s scripts. Then, on a fresh checkout:
 
 ```sh
 bin/setup
@@ -25,7 +25,7 @@ Everything runs through `bin/`, never a tool directly.
 | `bin/check`                              | `bin/lint --fix`, then `bin/typecheck`, then `bin/test`: run it before calling a change done |
 | `bin/ci`                                 | runs exactly what CI runs, without fixing anything: run it before you push                   |
 
-Each script runs `packages/rubocop-bottrall/` then `packages/oxlint-config/`, always both, except `bin/typecheck` and `packages/rubocop-bottrall/bin/generate`, which cover only the gem. `bin/test`, `bin/check` and `bin/ci` then run `upkeep/`'s.
+Each script runs `packages/rubocop-bottrall/` then `packages/oxlint-config/`, always both, except `bin/typecheck` and `packages/rubocop-bottrall/bin/generate`, which cover only the gem. `bin/lint`, `bin/test`, `bin/check` and `bin/ci` then run `upkeep/`'s.
 
 ## Pull requests
 

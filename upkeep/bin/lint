@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+export BUNDLE_GEMFILE=../packages/rubocop-bottrall/Gemfile
+
+status=0
+bundle exec rubocop --ignore-disable-comments "${@/#--fix/-a}" || status=1
+git grep --untracked --name-only -E '^#!/usr/bin/env bash$' | xargs shellcheck --external-sources --source-path=SCRIPTDIR || status=1
+if git grep --untracked -n -E '# *shellcheck +disable'; then
+  echo "bin/lint: a ShellCheck rule can't be switched off with a comment" >&2
+  status=1
+fi
+exit "$status"

@@ -1,15 +1,13 @@
 # frozen_string_literal: true
 
 require 'test_helper'
-require 'yaml'
 
 describe 'fix.yml' do
   describe 'CURRENT_CHECK' do
     def current_check(refs: {}, status: 0)
-      workflow = YAML.load_file(File.join(ScriptRunner::UPKEEP, '../.github/workflows/fix.yml'))
       ScriptRunner.run_bash(
         '-c',
-        workflow.dig('env', 'CURRENT_CHECK'),
+        Workflow.load('fix').dig('env', 'CURRENT_CHECK'),
         env: { 'REPO' => 'bottrall/example', 'BRANCH' => 'renovate/lint', 'HEAD_SHA' => 'head' },
         gh_responses: {
           'api repos/bottrall/example/git/matching-refs/heads/renovate/lint' => {
@@ -34,6 +32,21 @@ describe 'fix.yml' do
 
     it 'is true when the branch is still at the commit CI ran on' do
       assert_equal "ok=true\n", current_check(refs: { 'refs/heads/renovate/lint' => 'head' }).outputs
+    end
+  end
+
+  describe 'the token that merges' do
+    let(:permissions) do
+      token_step = Workflow.load('fix').dig('jobs', 'merge', 'steps').find { |step| step['id'] == 'app' }
+      token_step.fetch('with')
+    end
+
+    it 'can write workflows, because GitHub refuses to let an App merge a change to one without it' do
+      assert_equal 'write', permissions['permission-workflows']
+    end
+
+    it "can read Actions, because gh's check rollup reads each check run's workflow name" do
+      assert_equal 'read', permissions['permission-actions']
     end
   end
 end

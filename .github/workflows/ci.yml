@@ -52,9 +52,13 @@ jobs:
           bundler-cache: true
       - run: bin/test
 
-  upkeep-test:
-    name: upkeep test
+  upkeep:
+    name: upkeep ${{ matrix.check }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [lint, test]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -63,7 +67,7 @@ jobs:
         with:
           working-directory: packages/rubocop-bottrall
           bundler-cache: true
-      - run: upkeep/bin/test
+      - run: upkeep/bin/${{ matrix.check }}
 
   oxlint-config:
     name: oxlint-config ${{ matrix.check }}

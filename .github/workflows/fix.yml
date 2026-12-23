@@ -1,18 +1,3 @@
-# Reusable: called from each repo's deps.yml on `workflow_run` of its CI for
-# renovate/** branches. A red run gets a fix attempt; a green run on a branch
-# the fixer has taken over gets merged when the fixer's changes are safe.
-#
-# A fix is split across two jobs on separate machines so the App's write token
-# never sits next to the freshly updated dependencies' code: `attempt` runs
-# that code and the agent with read-only credentials and hands over a patch;
-# `publish` holds the token, runs none of the repo's code, checks the patch
-# and pushes it.
-#
-# Secrets (via `secrets: inherit`): DEPS_APP_CLIENT_ID, DEPS_APP_PRIVATE_KEY.
-# The agent authenticates to Anthropic with Workload Identity Federation (the
-# caller must grant `id-token: write`), or with an ANTHROPIC_API_KEY secret
-# when the federation inputs are empty.
-
 name: deps-fix
 
 on:
@@ -30,9 +15,6 @@ on:
       max-attempts:
         type: number
         default: 2
-      # The workshop-fixer rule and bottrall-bot service account in the
-      # "GitHub automation" workspace. Not secret: the rule only accepts
-      # identity tokens from this workflow on main.
       anthropic-organization-id:
         type: string
         default: b72f8de6-2562-4a56-89a9-19b7ac8b021e
@@ -63,8 +45,6 @@ env:
   SAFE_PATHS: ${{ inputs.safe-paths }}
   MODEL: ${{ inputs.model }}
   REASONING: ${{ inputs.reasoning }}
-  # CI's completion often arrives after Renovate has merged and deleted the
-  # branch, or after a newer push; either way there's nothing to do.
   CURRENT_CHECK: |
     head=$(gh api "repos/${REPO}/git/matching-refs/heads/${BRANCH}" --jq '.[] | select(.ref == "refs/heads/" + env.BRANCH) | .object.sha') || exit 1
     if [[ $head == "$HEAD_SHA" ]]; then
@@ -111,14 +91,13 @@ jobs:
         if: steps.current.outputs.ok == 'true'
         run: bash -c "$FETCH_TOOLING"
 
-      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+      - name: Set up the repo's Ruby and gems
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         if: steps.current.outputs.ok == 'true' && hashFiles('Gemfile.lock') != ''
         with:
           bundler-cache: true
-      # The fixer itself runs on Ruby (riffer-rig), so a repo without Ruby
-      # still needs one: on the runner's system Ruby, riffer wasn't found
-      # (exit 127) in the TypeScript repos.
-      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+      - name: Set up a Ruby for riffer-rig in a repo without one
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         if: steps.current.outputs.ok == 'true' && hashFiles('Gemfile.lock') == ''
         with:
           ruby-version: "4.0"
@@ -157,9 +136,6 @@ jobs:
 
   publish:
     needs: attempt
-    # Also runs when the attempt crashed (setup can't install a lockfile
-    # Renovate failed to update, say), so the PR is handed to a human rather
-    # than left red with no word; publish.sh then ignores the attempt's output.
     if: >-
       always() &&
       needs.attempt.outputs.current == 'true' &&
@@ -233,10 +209,7 @@ jobs:
           private-key: ${{ secrets.DEPS_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
-          # Renovate's branches bump actions in .github/workflows/, and GitHub
-          # won't let an App merge those changes without it.
           permission-workflows: write
-          # gh's check rollup reads each check run's workflow name.
           permission-actions: read
           permission-checks: read
           permission-statuses: read

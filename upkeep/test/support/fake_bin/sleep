@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+echo "$1" >>"$FAKE_STATE/sleeps"
+command -p sleep 0.05

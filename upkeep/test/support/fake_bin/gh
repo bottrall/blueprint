@@ -5,11 +5,12 @@ require 'json'
 require 'open3'
 
 command = ARGV.join(' ')
-File.open(ENV.fetch('FAKE_GH_LOG'), 'a') { |log| log.puts(JSON.generate(ARGV)) }
+logged = [nil, *ARGV].each_cons(2).map { |option, arg| option == '--body-file' ? File.read(arg) : arg }
+File.open(ENV.fetch('FAKE_GH_LOG'), 'a') { |log| log.puts(JSON.generate(logged)) }
 
 responses = JSON.parse(File.read(ENV.fetch('FAKE_GH_RESPONSES')))
 response = responses.find { |prefix, _reply| command.start_with?(prefix) }&.last || {}
-body = response.key?('json') ? JSON.generate(response['json']) : ''
+body = response.key?('json') ? JSON.generate(response['json']) : response.fetch('text', '')
 status = response.fetch('status', 0)
 filter = ARGV[ARGV.index('--jq') + 1] if ARGV.include?('--jq')
 

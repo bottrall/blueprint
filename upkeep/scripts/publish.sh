@@ -1,14 +1,12 @@
 #!/usr/bin/env bash
-# The trusted half of the fixer: holds the App token and never runs the repo's
-# code. It treats attempt.sh's output (in IN) as untrusted data: it checks the
-# patch before applying it, then commits, pushes, labels and comments.
-#
-# Env: GH_TOKEN (App token), IN, REPO, BRANCH, BASE, SAFE_PATHS, MAX_ATTEMPTS,
-# MODEL, REASONING, ATTEMPT_RESULT (the attempt job's result; anything but
-# `success` means it crashed and IN is empty) and RUN_URL.
 set -euo pipefail
 
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
+MECHANICAL_NAME="deps-mechanical"
+MECHANICAL_EMAIL="deps-mechanical@bottrall-deps.invalid"
+FIXER_NAME="riffer-rig fixer"
+RIFFER_EXIT_STEP_LIMIT=3
 
 meta=$IN/meta.json
 patch=$IN/patch.diff
@@ -20,35 +18,45 @@ refuse() {
   exit 1
 }
 
-# Prints the patch's paths, refusing renames, unusual names and workflows. In
-# workshop the fixer also runs on its own Renovate branches, so it can't touch
-# its own tooling (upkeep/) or the preset every repo extends (default.json).
-patch_files() {
-  local files
-  files=$(git apply --numstat "$patch" | cut -f3) || refuse "the patch is malformed"
-  grep -qE '=>|^"' <<<"$files" && refuse "the patch renames files or uses unusual file names"
-  grep -qE '^\.github/' <<<"$files" && refuse "the patch touches .github/"
-  [[ $REPO == bottrall/workshop ]] && grep -qE '^upkeep/|^default\.json$' <<<"$files" &&
-    refuse "the patch touches workshop's upkeep/ or default.json"
-  printf '%s\n' "$files"
+commit_as() {
+  local name=$1 email=$2 message=$3
+  git -c user.name="$name" -c user.email="$email" commit --quiet --message "$message"
 }
 
-# Refuses anything the patch leaves in the index other than a regular file
-# added, modified or deleted (symlinks, submodules, type changes), checked
-# after applying because a patch can spell a mode many ways.
-apply_patch() {
+push_branch() {
+  git push --quiet "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "HEAD:refs/heads/${BRANCH}"
+}
+
+add_label() {
+  local pr=$1 label=$2 color=$3 description=$4
+  gh label create "$label" --repo "$REPO" --color "$color" --description "$description" --force >/dev/null
+  gh pr edit "$pr" --repo "$REPO" --add-label "$label" >/dev/null
+}
+
+staged_changes() {
+  git diff --cached --no-renames --ignore-submodules=none "$@"
+}
+
+apply_patch_of_regular_files() {
   local header path
-  git apply --check --index "$patch" || refuse "the patch doesn't apply to ${BRANCH}"
-  git apply --index "$patch"
-  git diff --cached --raw -z --no-renames >"$work/raw"
+  git apply --index "$patch" || refuse "the patch doesn't apply to ${BRANCH}"
+  staged_changes --raw -z >"$work/raw"
   while IFS= read -r -d '' header && IFS= read -r -d '' path; do
     [[ $header =~ ^:(100644|100755|000000)\ (100644|100755|000000)\ [0-9a-f]+\ [0-9a-f]+\ [AMD]$ ]] ||
       refuse "the patch makes ${path@Q} something other than a regular file"
   done <"$work/raw"
 }
 
-# Paths are grepped along with headers, but one that looks like a header only
-# errs towards review.
+checked_changed_files() {
+  local files
+  files=$(staged_changes --name-only)
+  grep -q '^"' <<<"$files" && refuse "the patch uses unusual file names"
+  grep -qE '^\.github/' <<<"$files" && refuse "the patch touches .github/"
+  [[ $REPO == bottrall/workshop ]] && grep -qE '^upkeep/|^default\.json$' <<<"$files" &&
+    refuse "the patch touches workshop's upkeep/ or default.json"
+  printf '%s\n' "$files"
+}
+
 adds_executable() {
   grep -qz '^:[0-7]* 100755 ' "$work/raw"
 }
@@ -70,15 +78,12 @@ ensure_pr() {
   printf '%s' "$number"
 }
 
-needs_human() {
+hand_to_human() {
   add_label "$1" needs-human d93f0b "The deps fixer couldn't get this green"
-  hold "$1"
+  turn_off_auto_merge_or_stop "$1"
 }
 
-# Renovate turns on GitHub's auto-merge when it opens a PR, which would merge
-# a labelled PR as soon as CI passes; a PR waiting for a human must not. If
-# it's still on, nothing more is pushed.
-hold() {
+turn_off_auto_merge_or_stop() {
   gh pr merge "$1" --repo "$REPO" --disable-auto >/dev/null 2>&1 || true
   [[ $(gh pr view "$1" --repo "$REPO" --json autoMergeRequest --jq '.autoMergeRequest == null') == true ]] && return 0
   add_label "$1" needs-human d93f0b "The deps fixer couldn't get this green"
@@ -93,8 +98,8 @@ report() {
     printf '### %s\n\n' "$heading"
     head -c 50000 "$IN/reply.md"
     printf '\n\n'
-    [[ -n $files ]] && printf '**Files changed:**\n\n%s\n\n' "$(sed 's/^/- `/; s/$/`/' <<<"$files")"
-    printf '<sub>%s · reasoning %s · riffer exit %s · usage `%s`</sub>\n' \
+    [[ -n $files ]] && printf '**Files changed:**\n\n%s\n\n' "$(jq -rR '"- `\(.)`"' <<<"$files")"
+    printf '<sub>%s · reasoning %s · riffer exit %s · usage <code>%s</code></sub>\n' \
       "$MODEL" "$REASONING" "$(jq -r '.agent_exit // "-"' "$meta")" "$(jq -c '.usage // {}' "$meta")"
   } >"$work/comment.md"
   gh pr comment "$pr" --repo "$REPO" --body-file "$work/comment.md" >/dev/null
@@ -103,9 +108,9 @@ report() {
 
 publish_mechanical() {
   local files
-  files=$(patch_files)
+  apply_patch_of_regular_files
+  files=$(checked_changed_files)
   [[ $files == rbs_collection.lock.yaml ]] || refuse "a scripted fix may only change rbs_collection.lock.yaml"
-  apply_patch
   adds_executable && refuse "a scripted fix may not make files executable"
   commit_as "$MECHANICAL_NAME" "$MECHANICAL_EMAIL" "chore(deps): update rbs collection lockfile"
   push_branch
@@ -113,7 +118,7 @@ publish_mechanical() {
 }
 
 give_up() {
-  needs_human "$1"
+  hand_to_human "$1"
   gh pr comment "$1" --repo "$REPO" --body "CI is still failing after $(fixer_attempts) fixer attempts, so this needs a human." >/dev/null
   summary "Gave up; labelled #${1} needs-human."
 }
@@ -126,21 +131,18 @@ publish_agent() {
     give_up "$pr"
     return 0
   fi
-  agent_exit=$(jq -e '.agent_exit | select(type == "number" and . == floor)' "$meta") || refuse "agent_exit isn't an integer"
+  agent_exit=$(jq -e '.agent_exit | select(. == floor)' "$meta") || refuse "agent_exit isn't an integer"
 
-  # A riffer run that errored (exit 1 or 2) leaves nothing worth committing;
-  # one that hit its step limit (3) may have made progress the next attempt
-  # can build on.
-  if [[ ! -s $patch || ($agent_exit != 0 && $agent_exit != 3) ]]; then
-    needs_human "$pr"
+  if [[ ! -s $patch || ($agent_exit != 0 && $agent_exit != "$RIFFER_EXIT_STEP_LIMIT") ]]; then
+    hand_to_human "$pr"
     report "$pr" "Fixer attempt ${attempt}: no usable changes"
     return 0
   fi
 
-  files=$(patch_files)
+  apply_patch_of_regular_files
+  files=$(checked_changed_files)
   unsafe=$(unsafe_files <<<"$files")
-  apply_patch
-  needs_review "$unsafe" && hold "$pr"
+  needs_review "$unsafe" && turn_off_auto_merge_or_stop "$pr"
   commit_as "$FIXER_NAME" "$FIXER_EMAIL" "chore(deps): fix CI after dependency updates"
   push_branch
 
@@ -156,7 +158,7 @@ main() {
   local kind pr
   if [[ $ATTEMPT_RESULT != success ]]; then
     pr=$(ensure_pr)
-    needs_human "$pr"
+    hand_to_human "$pr"
     gh pr comment "$pr" --repo "$REPO" --body "CI failed and the fix attempt crashed before the agent could finish ([run](${RUN_URL})), so this needs a human." >/dev/null
     summary "The attempt crashed; labelled #${pr} needs-human."
     return 0
@@ -173,7 +175,7 @@ main() {
       ;;
     no-credentials)
       pr=$(ensure_pr)
-      needs_human "$pr"
+      hand_to_human "$pr"
       gh pr comment "$pr" --repo "$REPO" --body "CI failed and the fixer can't run its agent: $(jq -r '.reason' "$meta" | head -c 500)" >/dev/null
       summary "Skipped the agent; labelled #${pr} needs-human."
       ;;
@@ -181,7 +183,4 @@ main() {
   esac
 }
 
-# Sourcing (for tests) defines the functions without running.
-if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
-  main "$@"
-fi
+main "$@"
