@@ -1,6 +1,7 @@
 # Reusable: called from each repo's deps.yml on `workflow_run` of its CI for
-# renovate/** branches. A red run gets a fix attempt; a green run on a branch
-# the fixer has taken over gets merged when the fixer's changes are safe.
+# renovate/** branches. A red run gets a fix attempt unless its PR is labelled
+# needs-human; a green run on a branch the fixer has taken over gets merged
+# when the fixer's changes are safe.
 #
 # A fix is split across two jobs on separate machines so the App's write token
 # never sits next to the freshly updated dependencies' code: `attempt` runs
@@ -78,11 +79,39 @@ env:
     echo "TOOLING=$RUNNER_TEMP/workshop-main/upkeep" >>"$GITHUB_ENV"
 
 jobs:
-  attempt:
+  check-label:
     if: >-
       github.event.workflow_run.conclusion == 'failure' &&
       github.event.workflow_run.head_repository.full_name == github.repository &&
       startsWith(github.event.workflow_run.head_branch, 'renovate/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    outputs:
+      needs-human: ${{ steps.label.outputs.needs-human }}
+    steps:
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: app
+        with:
+          client-id: ${{ secrets.DEPS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DEPS_APP_PRIVATE_KEY }}
+          permission-pull-requests: read
+
+      - name: Look for the needs-human label
+        id: label
+        run: |
+          needs_human=$(gh pr list --repo "$REPO" --head "$BRANCH" --state open --json labels \
+            --jq 'any(.[].labels[]; .name == "needs-human")')
+          echo "needs-human=${needs_human}" >>"$GITHUB_OUTPUT"
+          if [[ $needs_human == true ]]; then
+            echo "Skipping: ${BRANCH}'s PR is labelled needs-human." >>"$GITHUB_STEP_SUMMARY"
+          fi
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+
+  attempt:
+    needs: check-label
+    if: needs.check-label.outputs.needs-human == 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
