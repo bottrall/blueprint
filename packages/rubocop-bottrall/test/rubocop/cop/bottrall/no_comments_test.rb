@@ -27,7 +27,12 @@ describe RuboCop::Cop::Bottrall::NoComments do
     'a release-please major marker' => "MAJOR = 1 # x-release-please-major\n",
     'a frozen_string_literal magic comment' => "# frozen_string_literal: true\n",
     'an encoding magic comment' => "# encoding: utf-8\n",
-    'an rbs_inline magic comment' => "# rbs_inline: enabled\n"
+    'an rbs_inline magic comment' => "# rbs_inline: enabled\n",
+    'a comment linking a URL' => "# The API rejects an empty list: https://github.com/example/api/issues/1\nrun\n",
+    'a trailing comment linking a URL' => "run # http://example.com/issues/1\n",
+    'every line of a comment that links a URL on one of them' =>
+      "# The API rejects an empty list:\n# https://github.com/example/api/issues/1\n# Skip the call.\nrun\n",
+    'a =begin block linking a URL' => "=begin\nhttps://github.com/example/api/issues/1\n=end\nrun\n"
   }.each do |exemption, source|
     it "leaves #{exemption} alone" do
       assert_empty offenses(source)
@@ -62,6 +67,26 @@ describe RuboCop::Cop::Bottrall::NoComments do
     assert_equal [1], offense_lines("# @param value [String]\ndef run(value) = value\n")
   end
 
+  it 'flags a comment that a blank line separates from a linked one' do
+    assert_equal [1], offense_lines("# Skip it.\n\n# https://example.com/issues/1\nrun\n")
+  end
+
+  it 'flags a comment below a trailing linked one' do
+    assert_equal [2], offense_lines("run # https://example.com/issues/1\n# Skip it.\nrun\n")
+  end
+
+  it 'flags a trailing comment below a linked one' do
+    assert_equal [2], offense_lines("# https://example.com/issues/1\nrun # the slow path\n")
+  end
+
+  it 'flags only the suppression below a linked comment' do
+    assert_equal [2], offense_lines("# https://example.com/issues/1\n# rubocop:disable Style/Foo\nrun\n")
+  end
+
+  it 'flags a URL with no host' do
+    assert_equal [1], offense_lines("# See https://\nrun\n")
+  end
+
   {
     'a rubocop:disable directive' => "run # rubocop:disable Style/Foo -- the API demands it\n",
     'a rubocop:todo directive' => "run # rubocop:todo Style/Foo\n",
@@ -74,6 +99,14 @@ describe RuboCop::Cop::Bottrall::NoComments do
     it "flags #{suppression}" do
       assert_equal [1], offense_lines(source)
     end
+
+    it "flags #{suppression} that links a URL" do
+      assert_equal [1], offense_lines("#{source.chomp} https://example.com/issues/1\n")
+    end
+  end
+
+  it 'flags a rubocop:disable directive after a linked URL' do
+    assert_equal [1], offense_lines("run # https://example.com/issues/1 # rubocop:disable Style/Foo\n")
   end
 
   it 'flags prose after a release-please marker' do
@@ -86,7 +119,9 @@ describe RuboCop::Cop::Bottrall::NoComments do
 
   it 'says what to do instead' do
     assert_equal ["Delete the comment and make the code obvious: rename what's unclear, or redesign what needs " \
-                  'explaining. Pin a why in a test only as a last resort.'],
+                  'explaining. Pin a why in a test only as a last resort. The one exception is a workaround for an ' \
+                  "actual issue in third-party code we don't control: say why it's needed and link the issue's URL. " \
+                  'Never add a URL just to keep a comment.'],
                  offenses("# The API rejects an empty list.\n").map(&:message)
   end
 end

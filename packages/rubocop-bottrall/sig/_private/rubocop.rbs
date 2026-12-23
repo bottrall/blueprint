@@ -17,6 +17,12 @@ module RuboCop
     def valid?: () -> bool
   end
 
+  class DirectiveComment
+    def initialize: (Parser::Source::Comment comment) -> void
+
+    def mode: () -> String?
+  end
+
   module PathUtil
     def self.smart_path: (String path) -> String
   end
