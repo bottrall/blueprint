@@ -97,11 +97,9 @@ export default {
         if (!isCxCall(node)) {
           return;
         }
-        for (const argument of node.arguments) {
-          if (!isVisibleArgument(argument)) {
-            context.report({ node: argument, message: argumentMessage });
-          }
-        }
+        node.arguments
+          .filter((argument) => !isVisibleArgument(argument))
+          .forEach((argument) => context.report({ node: argument, message: argumentMessage }));
       },
     };
   },

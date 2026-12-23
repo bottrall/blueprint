@@ -63,11 +63,11 @@ export default {
     schema: [],
   },
   create(context) {
-    const filename = context.physicalFilename ?? context.filename;
+    const filename = context.physicalFilename;
 
     return {
       Program: (node) => {
-        if (!filename || isTestOrDeclaration(filename)) {
+        if (isTestOrDeclaration(filename)) {
           return;
         }
         if (!exportsBehavior(node.body)) {

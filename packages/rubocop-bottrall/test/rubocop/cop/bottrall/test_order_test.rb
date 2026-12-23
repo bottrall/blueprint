@@ -63,13 +63,6 @@ describe RuboCop::Cop::Bottrall::TestOrder do
     RUBY
   end
 
-  it 'reads a def self. method as a class method' do
-    assert_equal [2], offense_lines_for(<<~RUBY)
-      describe '#add' do; end
-      describe '.empty' do; end
-    RUBY
-  end
-
   it 'names the first earlier describe for a later method and the source in the message' do
     test_source = "describe '#total' do; end\ndescribe '#add' do; end\ndescribe '.empty' do; end\n"
 

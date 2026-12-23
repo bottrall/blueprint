@@ -5,6 +5,10 @@ require 'minitest/spec'
 require 'rubocop/bottrall'
 require 'fileutils'
 require 'tmpdir'
+require 'support/test_order'
+require 'support/test_order_reporter'
+
+Minitest.register_plugin(TestOrder) if ENV.key?('TEST_ORDER_REPORT')
 
 module CopHelper
   def offenses(...)

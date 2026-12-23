@@ -6,9 +6,13 @@ require 'rubocop/rake_task'
 require 'rbconfig'
 require 'tmpdir'
 
+requested_tests = ENV.delete('TEST')&.split(',')
+whole_suite = requested_tests.nil? && !ENV.key?('TESTOPTS')
+
 Rake::TestTask.new(:test) do |t|
   t.libs << 'test' << 'lib'
-  t.test_files = FileList['test/**/*_test.rb']
+  t.test_files = FileList[*(requested_tests || 'test/**/*_test.rb')]
+  t.ruby_opts << '-rsupport/coverage' if whole_suite
   t.warning = false
 end
 
@@ -44,6 +48,6 @@ task :build do
 end
 
 desc 'Run everything CI runs'
-task ci: %i[test lint typecheck build]
+task ci: %i[lint typecheck build test]
 
 task default: :ci

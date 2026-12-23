@@ -47,7 +47,7 @@ export default {
     },
   },
   create(context) {
-    const source = sourceOf(context.physicalFilename ?? context.filename);
+    const source = sourceOf(context.physicalFilename);
     if (!source) {
       return {};
     }
