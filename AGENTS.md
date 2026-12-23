@@ -31,7 +31,7 @@ Follow [`SETUP.md`](SETUP.md). It lists the technologies, the reference files in
 
 ## Code style
 
-- Prefer functional style: enumerable / array methods (`map`, `filter`, `reduce`) over manual loops for building a value.
+- Prefer functional style: enumerable / array methods (`map`, `filter`, and `reduce` in Ruby) over manual loops for building a value.
 - Favor immutability: return new values rather than mutating arguments.
 - Write pure functions where possible; isolate side effects (I/O, DB, network) behind clear boundaries.
 - Use a class only when an instance has identity, lifecycle, or mutable state. Otherwise use a module of pure functions.
