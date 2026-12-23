@@ -1,6 +1,0 @@
-#!/usr/bin/env bash
-set -euo pipefail
-cd "$(dirname "$0")/.."
-
-export BUNDLE_GEMFILE=../packages/rubocop-bottrall/Gemfile
-exec bundle exec minitest "$@"
