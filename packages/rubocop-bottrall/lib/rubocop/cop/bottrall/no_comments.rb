@@ -1,10 +1,8 @@
 # frozen_string_literal: true
 
 class RuboCop::Cop::Bottrall::NoComments < RuboCop::Cop::Base
-  MSG = "Delete the comment and make the code obvious: rename what's unclear, or redesign what needs " \
-        'explaining. Pin a why in a test only as a last resort. The one exception is a workaround for an ' \
-        "actual issue in third-party code we don't control: say why it's needed and link the issue's URL. " \
-        'Never add a URL just to keep a comment.'
+  MSG = 'Delete the comment: rename or redesign until the code is obvious. The only exception is a ' \
+        'workaround for a third-party issue, with its URL. Never add a URL just to keep a comment.'
 
   ANNOTATION = /\A#(?:[\[|]|:(?!nocov:)|\s*@(?:rbs|dynamic|type|implements)\b)/
   ANNOTATION_CONTINUATION = /\A#(?:\s{2,}\S|\s*\z)/
