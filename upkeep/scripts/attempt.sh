@@ -9,7 +9,7 @@
 #
 # OUT gets `meta.json` ({kind, agent_exit, usage, reason}),
 # `patch.diff` (the files changed since the post-setup baseline, diffed against
-# the branch) and `reply.md`.
+# the branch), `reply.md` and `riffer.stderr`.
 #
 # Env: OUT, ACTIONS_TOKEN (read-only GITHUB_TOKEN, for logs), REPO, BRANCH,
 # BASE, RUN_ID, MODEL, REASONING, MAX_STEPS, MAX_ATTEMPTS, TOOLING (workshop's
@@ -170,14 +170,16 @@ run_agent() {
   "${agent_env[@]}" \
     riffer -p --no-save --json \
       --model "anthropic/${MODEL}" --reasoning "$REASONING" --max-steps "$MAX_STEPS" \
-      "$(cat "$TOOLING/prompts/fix.md")" <"$work/context.md" >"$work/riffer.ndjson" 2>"$work/riffer.stderr"
+      "$(cat "$TOOLING/prompts/fix.md")" <"$work/context.md" >"$work/riffer.ndjson" 2>"$OUT/riffer.stderr"
   agent_exit=$?
   set -e
 
   jq -rs '
     ([.[] | select(.type == "text_done")] | last | .content)
-    // ([.[] | select(.type == "error")] | last | select(.) | "riffer failed: \(.message)")
     // "(no reply)"' "$work/riffer.ndjson" >"$OUT/reply.md"
+  agent_end_reason=$(jq -rs '
+    [.[] | select(.type == "turn_end" or .type == "error" or .type == "notify")] | last
+    | .stop_reason // .message // "none given"' "$work/riffer.ndjson")
   agent_usage=$(jq -cs '[.[] | select(.type == "turn_end")] | last | .usage // {}' "$work/riffer.ndjson")
 }
 
@@ -221,7 +223,7 @@ main() {
   install_riffer
   run_agent
   write_patch
-  finish agent
+  finish agent "$agent_end_reason"
 }
 
 # Sourcing (for tests) defines the functions without running.
