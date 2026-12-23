@@ -74,8 +74,6 @@ Code should be obvious on its own. When it isn't, fix the code: first a better n
 
 The one comment allowed in code documents a workaround for an actual issue in a third party we don't control: a bug, limitation or quirk in a library, API, browser or tool. No name or design of ours can carry that why. Say why the workaround is needed and link the URL of the issue, or of the page that documents the behaviour, never a homepage or general docs. Delete the comment with the workaround once the issue is fixed.
 
-This isn't a way around the rule. The linter only sees that a URL is there, so whether the comment earns its place is on you: never add a URL to keep a comment that explains our own code, and never link our own repos, issues or PRs.
-
 Documentation lives in the guides, not in comments. What a signature can't express (what a method raises, ordering guarantees, what an implementer must honour) is documented there.
 
 ## Making a change
