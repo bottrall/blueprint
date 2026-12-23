@@ -20,6 +20,10 @@ Everything runs through `bin/`, never a tool directly. Each package also has its
 
 Follow [`SETUP.md`](SETUP.md). It lists the technologies, the reference files in `references/`, the GitHub settings, onboarding onto Renovate, and releases.
 
+## Testing
+
+Test only our own code, never a third party's. In the lint packages that means the `bottrall/*` rules, the `Bottrall/*` cops and the plugins and helpers around them: never a rule or cop from oxlint, RuboCop or one of their plugins, nor that a shared config turns one on.
+
 ## Changing workshop
 
 - **A rule** (a cop, an oxlint rule, a config setting): change the package and its README in one PR with a `feat:` or `fix:` title. release-please opens a release PR per package; merging it publishes. Repos then get the new version through Renovate's "linters and formatters" PR, where a rule that breaks their CI stops for review.

@@ -42,25 +42,11 @@ describe("oxlint/base.json, extended by a plain consumer", () => {
     );
   });
 
-  it("accepts a type-only import beside a value import from the same module", () => {
+  it("applies the bottrall TypeScript rules to TypeScript files", () => {
     assert.deepEqual(
-      [
-        "eslint(no-duplicate-imports)",
-        "import(consistent-type-specifier-style)",
-        "import(no-duplicates)",
-        "typescript(consistent-type-imports)",
-      ].filter((rule) => rulesIn(diagnostics, "typed.ts").has(rule)),
-      [],
-    );
-  });
-
-  it("applies the TypeScript rules to TypeScript files", () => {
-    assert.deepEqual(
-      [
-        "typescript(no-explicit-any)",
-        "bottrall(no-explicit-return-types)",
-        "bottrall(no-type-casts)",
-      ].filter((rule) => !rulesIn(diagnostics, "typed.ts").has(rule)),
+      ["bottrall(no-explicit-return-types)", "bottrall(no-type-casts)"].filter(
+        (rule) => !rulesIn(diagnostics, "typed.ts").has(rule),
+      ),
       [],
     );
   });
@@ -68,77 +54,17 @@ describe("oxlint/base.json, extended by a plain consumer", () => {
   it("orders a unit test's describes by its source's exports", () => {
     assert.ok(rulesIn(diagnostics, "typed.test.ts").has("bottrall(test-order)"));
   });
-
-  it("bans every @ts- directive comment, described or not", () => {
-    assert.ok(rulesIn(diagnostics, "typed.ts").has("typescript(ban-ts-comment)"));
-  });
 });
 
 describe("oxlint/app.json, extended by a Preact app consumer", () => {
   const diagnostics = lintConsumer("app");
 
-  it("applies the consumer's source override to files it covers", () => {
-    assert.ok(rulesIn(diagnostics, "src/badge.tsx").has("import(no-default-export)"));
-  });
-
-  it("leaves files outside the consumer's source override alone", () => {
-    assert.equal(rulesIn(diagnostics, "vite.config.ts").has("import(no-default-export)"), false);
-  });
-
   it("requires colocated tests inside the consumer's source override", () => {
     assert.ok(rulesIn(diagnostics, "src/untested.ts").has("bottrall(require-colocated-test)"));
   });
 
-  it("turns away imports from react", () => {
-    assert.ok(rulesIn(diagnostics, "src/badge.tsx").has("eslint(no-restricted-imports)"));
-  });
-
-  it("lints Tailwind classes in class, className and cx()", () => {
-    assert.deepEqual(
-      [
-        "better-tailwindcss(no-conflicting-classes)",
-        "better-tailwindcss(no-unknown-classes)",
-        "better-tailwindcss(no-duplicate-classes)",
-      ].filter((rule) => !rulesIn(diagnostics, "src/badge.tsx").has(rule)),
-      [],
-    );
-  });
-
-  it("reads the Tailwind entry point from the consumer's settings", () => {
-    assert.equal(
-      diagnostics.some(({ message }) => message.includes("brand-glow")),
-      false,
-    );
-  });
-
   it("flags class values Tailwind lint cannot see", () => {
     assert.ok(rulesIn(diagnostics, "src/badge.tsx").has("bottrall(no-unlintable-classes)"));
-  });
-
-  it("applies the vitest, Testing Library and jest-dom rules to unit tests", () => {
-    assert.deepEqual(
-      [
-        "eslint(no-restricted-properties)",
-        "vitest(no-restricted-matchers)",
-        "vitest(max-expects)",
-        "testing-library(prefer-screen-queries)",
-        "jest-dom(prefer-to-have-attribute)",
-      ].filter((rule) => !rulesIn(diagnostics, "src/badge.test.tsx").has(rule)),
-      [],
-    );
-  });
-
-  it("leaves blank lines in unit tests to the formatter", () => {
-    assert.deepEqual(
-      [...rulesIn(diagnostics, "src/blank-lines.test.ts")].filter((rule) =>
-        rule.startsWith("vitest(padding-around-"),
-      ),
-      [],
-    );
-  });
-
-  it("keeps the unit-test rules off Playwright specs", () => {
-    assert.deepEqual([...rulesIn(diagnostics, "e2e/smoke.spec.ts")], []);
   });
 });
 
