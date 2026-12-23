@@ -1,0 +1,23 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'json'
+require 'open3'
+
+command = ARGV.join(' ')
+File.open(ENV.fetch('FAKE_GH_LOG'), 'a') { |log| log.puts(JSON.generate(ARGV)) }
+
+responses = JSON.parse(File.read(ENV.fetch('FAKE_GH_RESPONSES')))
+response = responses.find { |prefix, _reply| command.start_with?(prefix) }&.last || {}
+body = response.key?('json') ? JSON.generate(response['json']) : ''
+status = response.fetch('status', 0)
+filter = ARGV[ARGV.index('--jq') + 1] if ARGV.include?('--jq')
+
+if filter && status.zero?
+  output, jq_status = Open3.capture2('jq', '-r', filter, stdin_data: body)
+  print output
+  exit jq_status.exitstatus
+end
+
+print body
+exit status

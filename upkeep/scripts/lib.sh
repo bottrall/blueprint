@@ -1,6 +1,8 @@
 # Shared helpers for fix.sh and merge.sh. Expects GH_TOKEN, REPO, BRANCH and
 # BASE in the environment.
 
+shopt -s inherit_errexit
+
 # Renovate is told to ignore MECHANICAL_EMAIL (see renovate.yml), so it keeps
 # managing a branch that only has scripted fixes. FIXER_EMAIL is deliberately
 # not ignored: an agent commit hands the branch over from Renovate to merge.sh.
@@ -32,7 +34,7 @@ fixer_files() {
 
 # Prints the files that don't match any SAFE_PATHS regex (one per line).
 unsafe_files() {
-  grep --invert-match --extended-regexp --file=<(printf '%s\n' "$SAFE_PATHS" | sed '/^[[:space:]]*$/d') || true
+  grep --invert-match --extended-regexp --file=<(printf '%s\n' "$SAFE_PATHS" | sed '/^[[:space:]]*$/d') || (($? == 1))
 }
 
 add_label() {

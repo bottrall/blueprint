@@ -54,14 +54,15 @@ adds_executable() {
 }
 
 needs_review() {
-  [[ -n $(unsafe_files <<<"$1") ]] || adds_executable
+  local unsafe=$1
+  [[ -n $unsafe ]] || adds_executable
 }
 
 ensure_pr() {
   local number title
   number=$(open_pr_number)
   if [[ -z $number ]]; then
-    title=$(git log --reverse --format=%s "origin/${BASE}..HEAD" | head -n 1)
+    title=$(git log --reverse --format=%s "origin/${BASE}..HEAD" | sed -n 1p)
     gh pr create --repo "$REPO" --base "$BASE" --head "$BRANCH" --title "$title" \
       --body "Renovate's update failed CI, so the deps fixer opened this PR to work on it." >/dev/null
     number=$(open_pr_number)
@@ -118,7 +119,7 @@ give_up() {
 }
 
 publish_agent() {
-  local pr files attempt agent_exit
+  local pr files unsafe attempt agent_exit
   pr=$(ensure_pr)
   attempt=$(($(fixer_attempts) + 1))
   if ((attempt > MAX_ATTEMPTS)); then
@@ -137,12 +138,13 @@ publish_agent() {
   fi
 
   files=$(patch_files)
+  unsafe=$(unsafe_files <<<"$files")
   apply_patch
-  needs_review "$files" && hold "$pr"
+  needs_review "$unsafe" && hold "$pr"
   commit_as "$FIXER_NAME" "$FIXER_EMAIL" "chore(deps): fix CI after dependency updates"
   push_branch
 
-  if needs_review "$files"; then
+  if needs_review "$unsafe"; then
     add_label "$pr" deps-review 1d76db "The deps fixer changed code; review before merging"
     report "$pr" "Fixer attempt ${attempt}: changed code, so this needs your review once CI is green" "$files"
   else
