@@ -119,7 +119,7 @@ describe RuboCop::Cop::Bottrall::NoComments do
 
   it 'says what to do instead' do
     assert_equal ['Delete the comment: rename or redesign until the code is obvious. The only exception is a ' \
-                  'workaround for a third-party issue, with its URL. Never add a URL just to keep a comment.'],
+                  'workaround for a third-party issue, with its URL.'],
                  offenses("# The API rejects an empty list.\n").map(&:message)
   end
 end

@@ -2,7 +2,7 @@
 
 class RuboCop::Cop::Bottrall::NoComments < RuboCop::Cop::Base
   MSG = 'Delete the comment: rename or redesign until the code is obvious. The only exception is a ' \
-        'workaround for a third-party issue, with its URL. Never add a URL just to keep a comment.'
+        'workaround for a third-party issue, with its URL.'
 
   ANNOTATION = /\A#(?:[\[|]|:(?!nocov:)|\s*@(?:rbs|dynamic|type|implements)\b)/
   ANNOTATION_CONTINUATION = /\A#(?:\s{2,}\S|\s*\z)/

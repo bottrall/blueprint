@@ -1,5 +1,5 @@
 const message =
-  "Delete the comment: rename or redesign until the code is obvious. The only exception is a workaround for a third-party issue, with its URL. Never add a URL just to keep a comment.";
+  "Delete the comment: rename or redesign until the code is obvious. The only exception is a workaround for a third-party issue, with its URL.";
 
 const tripleSlashReference = /^\/\s*<reference\b/u;
 const licenseNotice = /^[\s*]*(?:SPDX-License-Identifier:|Copyright\b)/u;
