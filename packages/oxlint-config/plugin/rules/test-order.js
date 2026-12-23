@@ -62,9 +62,9 @@ export default {
         }
       },
       "Program:exit": () => {
-        misplaced(describes).forEach((offence) => {
+        for (const offence of misplaced(describes)) {
           context.report({ node: offence.describe.node, message: message(offence, source) });
-        });
+        }
       },
     };
   },
