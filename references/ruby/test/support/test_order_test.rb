@@ -2,23 +2,10 @@
 
 require 'test_helper'
 require 'stringio'
-require_relative '../fixtures/test_order/lib/test_order_example'
+require 'support/test_order_helper'
 
 describe TestOrder do
-  def fixtures = File.expand_path('../fixtures/test_order', __dir__)
-
-  def spec_name(index, name) = format('test_%<index>04d_%<name>s', index:, name:)
-
-  def describe_class(
-    desc,
-    names = ['adds the prices'],
-    file: "#{fixtures}/test/test_order_example_test.rb",
-    superclass: Object
-  )
-    tests = names.map.with_index(1) { |name, index| "define_method(#{spec_name(index, name).inspect}) {}" }
-    header = ["def self.desc = #{desc.inspect}", "def self.name = #{"TestOrderExample::#{desc}".inspect}"]
-    Class.new(superclass).tap { |klass| klass.class_eval((header + tests).join("\n"), file, 1) }
-  end
+  include TestOrderHelper
 
   def located(**fields)
     TestOrder::Test.new(
@@ -151,7 +138,7 @@ describe TestOrder do
       assert_includes report(*runs), 'by the furthest line of #total in lib/till.rb'
     end
 
-    it 'passes over a method of the same name with an empty body' do
+    it 'passes over a method with an empty body' do
       empty = "#{total}module Other\n  def self.total; end\nend\n"
 
       assert_empty report(reach(1, [3]), reach(2, [3, 5]), source: empty)
@@ -181,48 +168,6 @@ describe TestOrder do
         rescuing = size.sub("    end\n  end\n", "    end\n  rescue TypeError\n    :none\n  end\n")
 
         assert_empty report(reach(1, [3, 5, 7]), reach(2, [3, 5, 6]), source: rescuing)
-      end
-    end
-  end
-
-  describe TestOrder::Reporter do
-    let(:io) { StringIO.new }
-
-    let(:reporter) { TestOrder::Reporter.new(io, fixtures) }
-
-    def report_on(describe, tests)
-      tests.each.with_index(1) do |(name, body), index|
-        reporter.prerecord(describe, spec_name(index, name))
-        body.call
-        reporter.record(nil)
-      end
-      reporter.report
-      io.string
-    end
-
-    describe '#prerecord' do
-      it 'traces nothing for a test it cannot locate' do
-        assert_empty report_on(describe_class('totals'), 'adds the prices' => -> { TestOrderExample.total([1]) })
-      end
-    end
-
-    describe '#report' do
-      it 'passes over a test that never reaches its method' do
-        assert_empty report_on(describe_class('.total'), 'adds the prices' => -> {})
-      end
-
-      it 'prints the order the tests it traced should follow' do
-        tests = { 'adds the prices' => -> { TestOrderExample.total([1, 2]) },
-                  'returns 0 for no prices' => -> { TestOrderExample.total([]) } }
-
-        assert_includes report_on(describe_class('.total', tests.keys), tests),
-                        "  line 7: returns 0 for no prices\n  line 9: adds the prices\n"
-      end
-    end
-
-    describe '#passed?' do
-      it 'never fails the run' do
-        assert_predicate reporter, :passed?
       end
     end
   end

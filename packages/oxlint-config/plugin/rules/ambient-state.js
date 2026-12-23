@@ -48,7 +48,7 @@ export default {
     ],
   },
   create(context) {
-    const filename = context.physicalFilename ?? context.filename;
+    const filename = context.physicalFilename;
     const entryPoints = context.options[0]?.entryPoints ?? [];
     if (configFile.test(filename) || endsWithPath(filename, entryPoints)) {
       return {};
