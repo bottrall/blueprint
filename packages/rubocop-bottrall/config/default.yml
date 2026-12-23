@@ -51,9 +51,10 @@ Bottrall/NoComments:
     No comments except machine instructions and license notices: magic
     comments, a shebang, rbs-inline and Steep type annotations,
     release-please markers (`x-release-please-version` and the others), and a
-    line starting with `SPDX-License-Identifier:` or `Copyright`. A directive that
-    switches a check off (`rubocop:`, `steep:`, `simplecov:`, `:nocov:`) is
-    a comment like any other.
+    line starting with `SPDX-License-Identifier:` or `Copyright`. The one
+    exception is a comment that links a URL, for a workaround for an actual
+    issue in third-party code. A directive that switches a check off
+    (`rubocop:`, `steep:`, `simplecov:`, `:nocov:`) is flagged even with a URL.
   Enabled: true
   VersionAdded: '0.3'
 

@@ -39,21 +39,17 @@ export function describeRule(rule, { messages }) {
   }).filter((diagnostic) => diagnostic.rule === `bottrall(${rule})`);
 
   describe(`bottrall/${rule}`, () => {
-    fixtureFiles(rule)
-      .filter((file) => isInvalid(file))
-      .forEach((file) => {
-        it(`reports exactly the marked lines in ${file}`, () => {
-          assert.deepEqual(reportedLines(diagnostics, file), markedLines(file));
-        });
+    for (const file of fixtureFiles(rule).filter((name) => isInvalid(name))) {
+      it(`reports exactly the marked lines in ${file}`, () => {
+        assert.deepEqual(reportedLines(diagnostics, file), markedLines(file));
       });
+    }
 
-    fixtureFiles(rule)
-      .filter((file) => !isInvalid(file))
-      .forEach((file) => {
-        it(`reports nothing in ${file}`, () => {
-          assert.deepEqual(reportedLines(diagnostics, file), []);
-        });
+    for (const file of fixtureFiles(rule).filter((name) => !isInvalid(name))) {
+      it(`reports nothing in ${file}`, () => {
+        assert.deepEqual(reportedLines(diagnostics, file), []);
       });
+    }
 
     it("reports only with the rule's messages", () => {
       assert.deepEqual(

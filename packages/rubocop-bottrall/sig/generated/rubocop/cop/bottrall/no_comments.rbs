@@ -15,6 +15,10 @@ class RuboCop::Cop::Bottrall::NoComments < RuboCop::Cop::Base
 
   MACHINE_INSTRUCTION: Regexp
 
+  SUPPRESSION: ::Regexp
+
+  URL: ::Regexp
+
   # @rbs return: void
   def on_new_investigation: () -> void
 
@@ -24,6 +28,23 @@ class RuboCop::Cop::Bottrall::NoComments < RuboCop::Cop::Base
   # @rbs below: Parser::Source::Comment
   # @rbs return: bool
   def continues_annotation?: (Parser::Source::Comment above, Parser::Source::Comment below) -> bool
+
+  # @rbs above: Parser::Source::Comment
+  # @rbs below: Parser::Source::Comment
+  # @rbs return: bool
+  def continues_comment?: (Parser::Source::Comment above, Parser::Source::Comment below) -> bool
+
+  # @rbs comment: Parser::Source::Comment
+  # @rbs return: bool
+  def wrappable?: (Parser::Source::Comment comment) -> bool
+
+  # @rbs comment: Parser::Source::Comment
+  # @rbs return: bool
+  def suppression?: (Parser::Source::Comment comment) -> bool
+
+  # @rbs lines: Array[Parser::Source::Comment]
+  # @rbs return: bool
+  def links_issue?: (Array[Parser::Source::Comment] lines) -> bool
 
   # @rbs text: String
   # @rbs return: bool

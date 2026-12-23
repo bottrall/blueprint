@@ -83,6 +83,16 @@ describe RuboCop::Cop::Bottrall::NoMocking do
     assert_equal [2], offense_lines_in_test(source)
   end
 
+  it 'flags a singleton method defined on a local built from an owned constant after a multiple assignment' do
+    source = <<~RUBY
+      host, io = build_pair
+      host = Riffer::Rig::Hosts::Null.new
+      host.define_singleton_method(:notify) { |*| nil }
+    RUBY
+
+    assert_equal [3], offense_lines_in_test(source)
+  end
+
   it 'allows a singleton method defined on a local built from another constant' do
     assert_empty offenses_in_test("io = StringIO.new\nio.define_singleton_method(:tty?) { true }\n")
   end

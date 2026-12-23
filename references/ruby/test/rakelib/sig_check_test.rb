@@ -98,6 +98,10 @@ describe SigCheck do
       assert_empty untyped('def call: (untyped out) -> void', '@rbs out: untyped -- anything')
     end
 
+    it 'passes a return tag beside an untyped block' do
+      assert_empty untyped('def call: () ?{ (?) -> untyped } -> void', '@rbs return: void')
+    end
+
     it 'passes an untyped parameter that has no tag' do
       assert_empty untyped('def call: (untyped out) -> void', '@rbs other: String')
     end
@@ -112,10 +116,6 @@ describe SigCheck do
 
     it 'passes a block its tag types `(?) -> untyped`, as rbs-inline generated it' do
       assert_empty untyped('def call: () ?{ (?) -> untyped } -> void', '@rbs &out: ? (?) -> untyped')
-    end
-
-    it 'passes a return tag beside an untyped block' do
-      assert_empty untyped('def call: () ?{ (?) -> untyped } -> void', '@rbs return: void')
     end
 
     it 'flags an untyped block with a typed block tag' do

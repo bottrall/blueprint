@@ -41,7 +41,7 @@ module TestOrder
     programs = sources.transform_values { |code| Prism.parse(code).value }
     reached.group_by { |test, _lines| test.describe }.values.filter_map do |runs|
       first = runs.first.first
-      cases = final_cases(programs.fetch(first.source), first.method_name)
+      cases = final_cases(programs.fetch(first.source))
       written = runs.map { |test, lines| [test, furthest(lines, cases)] }
                     .sort_by { |test, _line| [test.line, test.name] }
       expected = written.sort_by.with_index { |(_test, line), index| [line, index] }
@@ -55,9 +55,8 @@ module TestOrder
     DESCRIBED_METHOD.match(ancestor.desc.to_s) if ancestor.respond_to?(:desc)
   end
 
-  def final_cases(program, name)
-    definitions = program.breadth_first_search_all { |node| node.is_a?(Prism::DefNode) && node.name == name }
-    definitions.filter_map do |definition|
+  def final_cases(program)
+    program.breadth_first_search_all { |node| node.is_a?(Prism::DefNode) }.filter_map do |definition|
       statement = final_statement(definition.body)
       next unless statement.is_a?(Prism::CaseNode) || statement.is_a?(Prism::CaseMatchNode)
 

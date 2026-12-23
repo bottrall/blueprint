@@ -11,8 +11,8 @@ export default {
     docs: { description: "Disallow SCREAMING_CASE value identifiers — values are camelCase." },
   },
   create(context) {
-    const filename = context.physicalFilename ?? context.filename;
-    if (filename?.endsWith(".d.ts")) {
+    const filename = context.physicalFilename;
+    if (filename.endsWith(".d.ts")) {
       return {};
     }
 

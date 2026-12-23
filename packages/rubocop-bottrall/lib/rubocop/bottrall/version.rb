@@ -2,4 +2,4 @@
 
 require_relative 'namespace'
 
-RuboCop::Bottrall::VERSION = '0.5.0'
+RuboCop::Bottrall::VERSION = '0.6.0'
