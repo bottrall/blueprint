@@ -65,6 +65,22 @@ describe RuboCop::Cop::Bottrall::MultipleAssertions do
     assert_equal [1], check("it 'x' do\n  if c\n    assert a\n    assert b\n  end\nend\n")
   end
 
+  it 'counts nothing for an empty branch' do
+    assert_equal [1], check("it 'x' do\n  assert a\n  assert b\n  if c\n  end\nend\n")
+  end
+
+  it 'counts only the larger branch of a rescue' do
+    assert_empty check("it 'x' do\n  run\nrescue A\n  assert a\nrescue B\n  refute b\nend\n")
+  end
+
+  it 'counts the body of a rescue alongside its larger branch' do
+    assert_equal [1], check("it 'x' do\n  assert a\nrescue A\n  refute b\nend\n")
+  end
+
+  it 'leaves the assertions of a nested test block to that block' do
+    assert_empty check("it 'x' do\n  assert a\n  it 'y' do\n    assert b\n  end\nend\n")
+  end
+
   it 'counts an assertion inside a block an assertion takes' do
     assert_equal [1], check("it 'x' do\n  assert_raises(E) do\n    assert a\n  end\nend\n")
   end

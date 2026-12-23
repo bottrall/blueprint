@@ -47,7 +47,7 @@ export default {
     },
   },
   create(context) {
-    const source = sourceOf(context.physicalFilename ?? context.filename);
+    const source = sourceOf(context.physicalFilename);
     if (!source) {
       return {};
     }
@@ -62,9 +62,9 @@ export default {
         }
       },
       "Program:exit": () => {
-        misplaced(describes).forEach((offence) => {
+        for (const offence of misplaced(describes)) {
           context.report({ node: offence.describe.node, message: message(offence, source) });
-        });
+        }
       },
     };
   },

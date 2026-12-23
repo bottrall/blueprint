@@ -2,3 +2,4 @@
 /.bundle/
 /tmp/
 /.gem_rbs_collection/
+/coverage/

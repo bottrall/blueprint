@@ -126,14 +126,16 @@ run_agent() {
   "${agent_env[@]}" \
     riffer -p --no-save --json \
       --model "anthropic/${MODEL}" --reasoning "$REASONING" --max-steps "$MAX_STEPS" \
-      "$(cat "$TOOLING/prompts/fix.md")" <"$work/context.md" >"$work/riffer.ndjson" 2>"$work/riffer.stderr"
+      "$(cat "$TOOLING/prompts/fix.md")" <"$work/context.md" >"$work/riffer.ndjson" 2>"$OUT/riffer.stderr"
   agent_exit=$?
   set -e
 
   jq -rs '
     ([.[] | select(.type == "text_done")] | last | .content)
-    // ([.[] | select(.type == "error")] | last | select(.) | "riffer failed: \(.message)")
     // "(no reply)"' "$work/riffer.ndjson" >"$OUT/reply.md"
+  agent_end_reason=$(jq -rs '
+    [.[] | select(.type == "turn_end" or .type == "error" or .type == "notify")] | last
+    | .stop_reason // .message // "none given"' "$work/riffer.ndjson")
   agent_usage=$(jq -cs '[.[] | select(.type == "turn_end")] | last | .usage // {}' "$work/riffer.ndjson")
 }
 
@@ -177,7 +179,7 @@ main() {
   install_riffer
   run_agent
   write_patch
-  finish agent
+  finish agent "$agent_end_reason"
 }
 
 main "$@"

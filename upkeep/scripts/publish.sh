@@ -75,6 +75,9 @@ report() {
   local pr=$1 heading=$2 files=${3:-}
   {
     printf '### %s\n\n' "$heading"
+    [[ $(jq -r '.agent_exit' "$meta") == 0 ]] ||
+      printf '**The run ended before the agent finished.** riffer gave the reason: %s. The last message, which may be mid-thought:\n\n' \
+        "$(jq -r '.reason[:500]' "$meta")"
     head -c 50000 "$IN/reply.md"
     printf '\n\n'
     [[ -n $files ]] && printf '**Files changed:**\n\n%s\n\n' "$(jq -rR '"- `\(.)`"' <<<"$files")"

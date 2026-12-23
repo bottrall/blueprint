@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.0](https://github.com/bottrall/workshop/compare/oxlint-config-v0.4.0...oxlint-config-v0.5.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* `oxlint/app.json` and `tsconfig/app.json` now expect a React app. A Preact app must set `jsxImportSource` to `preact` itself, turn `react/immutability` off if it writes to signals, and turn `react/no-unknown-property` off if it uses `class`.
+
+### Features
+
+* allow a comment that links a third-party issue ([#172](https://github.com/bottrall/workshop/issues/172)) ([648f642](https://github.com/bottrall/workshop/commit/648f642ebc13e7b7b586c41f11e6c46b522abc88))
+* enable unopinionated unicorn and more restriction rules ([#178](https://github.com/bottrall/workshop/issues/178)) ([589e935](https://github.com/bottrall/workshop/commit/589e93518ce11bdfa34dfa49ac457a922521f1bd))
+* move the app stack to React with React Compiler ([#167](https://github.com/bottrall/workshop/issues/167)) ([c382c35](https://github.com/bottrall/workshop/commit/c382c35f5066086c495a2cae4469e7bb2ca01dd4))
+
 ## [0.4.0](https://github.com/bottrall/workshop/compare/oxlint-config-v0.3.1...oxlint-config-v0.4.0) (2026-12-21)
 
 

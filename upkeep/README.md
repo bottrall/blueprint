@@ -5,10 +5,12 @@ How workshop keeps bottrall's repos up to date. Dependency updates for bottrall'
 ```text
 Renovate (every 2h, new PRs Monday mornings, auto-merge on)
   └─ PR ── CI ──┬─ green ─────────────► merged: by GitHub where checks are required, otherwise by Renovate
-                └─ red ── deps-fix ─┬─ rbs lockfile stale ──► scripted fix, CI reruns
+                └─ red ── deps-fix ─┬─ labelled needs-human ─► nothing, until you remove the label
+                                    ├─ rbs lockfile stale ──► scripted fix, CI reruns
                                     ├─ otherwise ──► bin/generate + riffer-rig fix, CI reruns
                                     │     ├─ green, safe files only ─► merged
                                     │     ├─ code changed ───────────► auto-merge off, labelled deps-review
+                                    │     ├─ no usable changes ──────► auto-merge off, labelled needs-human
                                     │     └─ still red after 2 tries ► auto-merge off, labelled needs-human
                                     └─ attempt crashed ──────────────► auto-merge off, labelled needs-human
 ```
@@ -28,6 +30,12 @@ Renovate (every 2h, new PRs Monday mornings, auto-merge on)
 | `upkeep/riffer/rig.rb` | Installed as `~/.riffer/rig.rb` for the agent: sends each request with the current federated Anthropic token |
 
 A fix runs as two jobs on separate machines, because it executes freshly updated dependencies, any of which could be malicious. `attempt` runs them (setup, the rbs update, `bin/generate`, the agent) with only read-only GitHub credentials and a short-lived Anthropic token, and hands over a patch. `publish` holds the App's write token but runs none of the repo's code: it refuses patches that touch `.github/` or add symlinks or submodules, then commits and pushes. In workshop it also refuses patches to `upkeep/` and `default.json`, since the fixer runs on workshop's own Renovate branches too.
+
+A PR labelled `needs-human` gets no more attempts, even if a later update makes it fixable. To ask for another try, remove the label and re-run the failed CI; a branch that already has 2 fixer commits is labelled again instead. A separate `check-label` job looks for the label before `attempt` starts, because reading it takes a token minted from the App's private key, which must stay off the machine that runs the updated dependencies.
+
+When a run ends before the agent finishes (it reached `max-steps`, say), the PR comment says so and gives riffer's reason. The run's `deps-attempt` artifact, kept for 3 days, holds the attempt's output, including what riffer wrote to stderr.
+
+The agent has no GitHub token. When one update causes a flood of errors, it searches that dependency's issues through GitHub's public API, and if it finds a known bug it changes nothing and links the issue.
 
 The fixer's commits only merge without review when every file they touch matches the `safe-paths` input: by default `Gemfile.lock`, `pnpm-lock.yaml`, `rbs_collection.lock.yaml` and `.rbs` files under `sig/`. Anything else waits for you with the `deps-review` label, including tests and RuboCop config, since CI runs those as code.
 

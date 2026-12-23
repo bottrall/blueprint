@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/bottrall/workshop/compare/rubocop-bottrall/v0.5.0...rubocop-bottrall/v0.6.0) (2026-12-23)
+
+
+### Features
+
+* allow a comment that links a third-party issue ([#172](https://github.com/bottrall/workshop/issues/172)) ([648f642](https://github.com/bottrall/workshop/commit/648f642ebc13e7b7b586c41f11e6c46b522abc88))
+
 ## [0.5.0](https://github.com/bottrall/workshop/compare/rubocop-bottrall/v0.4.1...rubocop-bottrall/v0.5.0) (2026-12-21)
 
 
