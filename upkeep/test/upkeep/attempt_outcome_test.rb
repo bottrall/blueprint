@@ -5,8 +5,7 @@ require 'test_helper'
 describe Upkeep::AttemptOutcome do
   describe '.decide' do
     def decide(kind: 'agent', agent_exit: 0, patch_empty: false, previous_attempts: 0)
-      meta = { 'kind' => kind, 'agent_exit' => agent_exit }
-      Upkeep::AttemptOutcome.decide(meta:, patch_empty:, previous_attempts:, max_attempts: 2)
+      Upkeep::AttemptOutcome.decide(kind:, agent_exit:, patch_empty:, previous_attempts:, max_attempts: 2)
     end
 
     %w[mechanical gave-up no-credentials].each do |kind|

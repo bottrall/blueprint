@@ -4,4 +4,4 @@ cd "$(dirname "$0")/.."
 
 bin/lint
 bin/typecheck
-bin/test
+TEST_ORDER_REPORT=1 bin/test

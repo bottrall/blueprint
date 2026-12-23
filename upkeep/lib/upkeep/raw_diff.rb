@@ -3,6 +3,10 @@
 module Upkeep::RawDiff
   extend self
 
+  ABSENT = '000000'
+  REGULAR = '100644'
+  EXECUTABLE = '100755'
+
   Change = Data.define(
     :old_mode, #: String
     :new_mode, #: String

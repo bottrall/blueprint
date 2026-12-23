@@ -3,15 +3,16 @@
 module Upkeep::PatchReview
   extend self
 
-  ABSENT = '000000'
-  REGULAR = '100644'
-  EXECUTABLE = '100755'
+  FILE_MODES = [
+    Upkeep::RawDiff::ABSENT,
+    Upkeep::RawDiff::REGULAR,
+    Upkeep::RawDiff::EXECUTABLE
+  ].freeze #: Array[String]
 
   # @rbs changes: Array[Upkeep::RawDiff::Change]
-  # @rbs repo: String
   # @rbs return: String
-  def decide_mechanical(changes, repo:)
-    reason = refusal(changes, repo) || mechanical_refusal(changes)
+  def decide_mechanical(changes)
+    reason = mode_refusal(changes) || mechanical_refusal(changes)
     reason ? "refuse #{reason}" : 'push'
   end
 
@@ -20,22 +21,28 @@ module Upkeep::PatchReview
   # @rbs safe_paths: Array[Regexp]
   # @rbs return: String
   def decide_agent(changes, repo:, safe_paths:)
-    reason = refusal(changes, repo)
+    paths = changes.map(&:path)
+    reason = mode_refusal(changes) || path_refusal(paths, repo)
     return "refuse #{reason}" if reason
 
-    Upkeep::SafePaths.cover?(safe_paths, changes.map(&:path)) && !executable?(changes) ? 'push' : 'review'
+    Upkeep::SafePaths.cover?(safe_paths, paths) && !executable?(changes) ? 'push' : 'review'
   end
 
   private
 
   # @rbs changes: Array[Upkeep::RawDiff::Change]
+  # @rbs return: String?
+  def mode_refusal(changes)
+    return if changes.all? { |change| ([change.old_mode, change.new_mode] - FILE_MODES).empty? }
+
+    'the patch adds or changes something other than a regular file'
+  end
+
+  # @rbs paths: Array[String]
   # @rbs repo: String
   # @rbs return: String?
-  def refusal(changes, repo)
-    paths = changes.map(&:path)
-    if changes.any? { |change| ([change.old_mode, change.new_mode] - [ABSENT, REGULAR, EXECUTABLE]).any? }
-      'the patch adds or changes something other than a regular file'
-    elsif paths.any? { |path| Upkeep::SafePaths.unusual?(path) }
+  def path_refusal(paths, repo)
+    if paths.any? { |path| Upkeep::SafePaths.unusual?(path) }
       'the patch uses unusual file names'
     elsif paths.any? { |path| path.start_with?('.github/') }
       'the patch touches .github/'
@@ -56,5 +63,5 @@ module Upkeep::PatchReview
 
   # @rbs changes: Array[Upkeep::RawDiff::Change]
   # @rbs return: bool
-  def executable?(changes) = changes.any? { |change| change.new_mode == EXECUTABLE }
+  def executable?(changes) = changes.any? { |change| change.new_mode == Upkeep::RawDiff::EXECUTABLE }
 end

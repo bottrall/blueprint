@@ -7,9 +7,7 @@ describe Upkeep::MergeCheck do
     let(:passed) { { 'conclusion' => 'SUCCESS' } }
 
     def decide(labels: [], checks: [], fixer_files: ['Gemfile.lock'], modes: { 'Gemfile.lock' => '100644' })
-      labels = labels.map { |name| { 'name' => name } }
-      pull_request = { 'labels' => labels, 'statusCheckRollup' => checks }
-      Upkeep::MergeCheck.decide(pull_request:, fixer_files:, modes:, safe_paths: [/^Gemfile\.lock$/])
+      Upkeep::MergeCheck.decide(labels:, checks:, fixer_files:, modes:, safe_paths: [/^Gemfile\.lock$/])
     end
 
     %w[major needs-human deps-review].each do |label|

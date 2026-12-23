@@ -10,7 +10,7 @@ describe Upkeep::PatchReview do
   describe '.decide_mechanical' do
     let(:lockfile) { 'rbs_collection.lock.yaml' }
 
-    def decide(*changes) = Upkeep::PatchReview.decide_mechanical(changes, repo: 'bottrall/example')
+    def decide(*changes) = Upkeep::PatchReview.decide_mechanical(changes)
 
     it 'refuses a symlink' do
       assert_match(/\Arefuse .*regular file/, decide(change(lockfile, new_mode: '120000')))

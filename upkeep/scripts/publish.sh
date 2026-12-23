@@ -95,12 +95,6 @@ publish_mechanical() {
   summary "Pushed a scripted fix: updated rbs_collection.lock.yaml."
 }
 
-give_up() {
-  hand_to_human "$1"
-  gh pr comment "$1" --repo "$REPO" --body "CI is still failing after $(fixer_attempts) fixer attempts, so this needs a human." >/dev/null
-  summary "Gave up; labelled #${1} needs-human."
-}
-
 publish_agent() {
   local pr=$1 attempt=$2 decision files
   decision=$(apply_and_review_patch agent)
@@ -144,7 +138,11 @@ main() {
       hand_to_human "$pr"
       report "$pr" "Fixer attempt $((attempts + 1)): no usable changes"
       ;;
-    gave-up) give_up "$pr" ;;
+    gave-up)
+      hand_to_human "$pr"
+      gh pr comment "$pr" --repo "$REPO" --body "CI is still failing after ${attempts} fixer attempts, so this needs a human." >/dev/null
+      summary "Gave up; labelled #${pr} needs-human."
+      ;;
     no-credentials)
       hand_to_human "$pr"
       gh pr comment "$pr" --repo "$REPO" --body "CI failed and the fixer can't run its agent: $(jq -r '.reason' "$meta" | head -c 500)" >/dev/null

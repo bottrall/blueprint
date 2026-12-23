@@ -8,4 +8,10 @@ require 'minitest/spec'
 require 'support/workflow'
 require 'upkeep'
 
-Minitest::Spec.parallelize_me!
+if ENV.key?('TEST_ORDER_REPORT')
+  require_relative '../../packages/rubocop-bottrall/test/support/test_order'
+  require_relative '../../packages/rubocop-bottrall/test/support/test_order_reporter'
+  Minitest.register_plugin(TestOrder)
+else
+  Minitest::Spec.parallelize_me!
+end

@@ -7,19 +7,19 @@ require 'tempfile'
 describe 'rig.rb' do
   def run_ruby(code, env)
     fake, rig = %w[test/support/fake_riffer.rb riffer/rig.rb].map { |path| File.expand_path("../../#{path}", __dir__) }
-    Open3.capture2e(env, 'ruby', '-r', fake, '-e', code, rig)
+    Open3.capture2e(env, 'ruby', '-r', fake, '-e', code, rig).first
   end
 
   def client(token: 'one', env: {}, code: 'puts JSON.generate(Riffer.config.anthropic.client.call)')
     Tempfile.create('token') do |file|
       file.write("#{token}\n")
       file.close
-      run_ruby("load ARGV.first; #{code}", { 'ANTHROPIC_TOKEN_FILE' => file.path, **env }).first
+      run_ruby("load ARGV.first; #{code}", { 'ANTHROPIC_TOKEN_FILE' => file.path, **env })
     end
   end
 
   it "leaves riffer's own client in place without a token file" do
-    assert_equal "nil\n", run_ruby('load ARGV.first; p Riffer.config.anthropic.client', {}).first
+    assert_equal "nil\n", run_ruby('load ARGV.first; p Riffer.config.anthropic.client', {})
   end
 
   it 'fails a request when the token file is empty' do

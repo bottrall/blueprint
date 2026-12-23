@@ -5,16 +5,17 @@ module Upkeep::AttemptOutcome
 
   RIFFER_EXIT_STEP_LIMIT = 3
 
-  # @rbs meta: Hash[String, untyped]
+  # @rbs kind: untyped
+  # @rbs agent_exit: untyped
   # @rbs patch_empty: bool
   # @rbs previous_attempts: Integer
   # @rbs max_attempts: Integer
   # @rbs return: String
-  def decide(meta:, patch_empty:, previous_attempts:, max_attempts:)
-    case kind = meta['kind']
+  def decide(kind:, agent_exit:, patch_empty:, previous_attempts:, max_attempts:)
+    case kind
     when 'mechanical', 'gave-up', 'no-credentials' then kind
     when 'agent'
-      previous_attempts < max_attempts ? decide_agent(meta['agent_exit'], patch_empty) : 'gave-up'
+      previous_attempts < max_attempts ? decide_agent(agent_exit, patch_empty) : 'gave-up'
     else "refuse unknown result kind: #{kind.inspect}"
     end
   end
