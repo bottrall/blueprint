@@ -120,12 +120,12 @@ jobs:
         run: bash -c "$FETCH_TOOLING"
 
       - name: Set up the repo's Ruby and gems
-        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        uses: ruby/setup-ruby@f884dc15baee04711bdc8ba045734660bee089a8 # v1.350.0
         if: steps.current.outputs.ok == 'true' && hashFiles('Gemfile.lock') != ''
         with:
           bundler-cache: true
       - name: Set up a Ruby for riffer-rig in a repo without one
-        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        uses: ruby/setup-ruby@f884dc15baee04711bdc8ba045734660bee089a8 # v1.350.0
         if: steps.current.outputs.ok == 'true' && hashFiles('Gemfile.lock') == ''
         with:
           ruby-version: "4.1"
@@ -210,7 +210,7 @@ jobs:
 
       - name: Set up a Ruby without the repo's gems or Bundler
         if: steps.current.outputs.ok == 'true'
-        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        uses: ruby/setup-ruby@f884dc15baee04711bdc8ba045734660bee089a8 # v1.350.0
         with:
           ruby-version: "4.1"
           bundler: none
@@ -269,7 +269,7 @@ jobs:
 
       - name: Set up a Ruby without the repo's gems or Bundler
         if: steps.current.outputs.ok == 'true'
-        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        uses: ruby/setup-ruby@f884dc15baee04711bdc8ba045734660bee089a8 # v1.350.0
         with:
           ruby-version: "4.1"
           bundler: none
