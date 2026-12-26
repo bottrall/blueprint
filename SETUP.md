@@ -107,7 +107,7 @@ Start a new repo from `common/` and the stack's folder, or as [Web app layout](#
 - **`src/modules/<feature>/`** holds one flat folder per feature, imported from outside only through its `index.ts`.
 - **Imports** carry their `.ts` / `.tsx` extension and use `~/` for `src/`.
 
-In an app that calls an API, a test gives `apiServer` (from [`test/api-server.ts`](references/typescript/test/api-server.ts)) a handler for each request it makes, with `apiServer.use(…)`. A request nothing answers fails the test, even when the screen hides the error. [`test/setup.ts`](references/typescript/test/setup.ts) checks as each test ends, so a test has to wait for the requests it sets off. An app that calls no API deletes `test/api-server.ts`, `msw`, `@msw/data` and what `test/setup.ts` does with the server.
+In an app that calls an API, a test gives `apiServer` (from [`test/api-server.ts`](references/typescript/test/api-server.ts)) a handler for each request it makes, with `apiServer.use(…)`. A request with no handler fails the test, even when the screen hides the error. [`test/setup.ts`](references/typescript/test/setup.ts) checks as each test ends, so a test has to wait for any request that follows another. An app that calls no API deletes `test/api-server.ts`, `msw`, `@msw/data` and what `test/setup.ts` does with the server.
 
 Coverage leaves out only `src/main.tsx`, which can't run without a page and real collaborators. The end-to-end tests cover it.
 

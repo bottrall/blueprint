@@ -1,3 +1,5 @@
+import { setImmediate } from "node:timers/promises";
+
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, expect } from "vitest";
@@ -13,7 +15,8 @@ beforeAll(() => {
   apiServer.listen({ onUnhandledFrame: "error" });
 });
 
-afterEach(() => {
+afterEach(async () => {
+  await setImmediate();
   cleanup();
   apiServer.resetHandlers();
   expect(unhandledRequests.splice(0)).toStrictEqual([]);
