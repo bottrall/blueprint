@@ -1,0 +1,14 @@
+*
+!api
+!web
+api/.bundle
+api/.gem_rbs_collection
+api/coverage
+api/db/*.sqlite3*
+api/test
+api/tmp
+api/vendor
+web/coverage
+web/dist
+web/e2e
+web/node_modules

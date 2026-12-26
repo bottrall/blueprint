@@ -1,0 +1,6 @@
+procs:
+  api:
+    cwd: ../api
+    shell: bundle exec skyward serve
+  vite:
+    shell: pnpm exec vite

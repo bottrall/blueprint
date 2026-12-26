@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+status=0
+if [ "${1-}" = --fix ]; then
+  shift
+  pnpm exec oxlint --fix "$@" || status=1
+  pnpm exec oxfmt --write "$@" || status=1
+else
+  pnpm exec oxlint "$@" || status=1
+  pnpm exec oxfmt --check "$@" || status=1
+fi
+if git grep -n -E '(//|/\*) *(oxlint|eslint)-disable' -- '*.js' '*.jsx' '*.ts' '*.tsx' '*.mjs' '*.cjs' ':!src/api'; then
+  echo "bin/lint: a lint rule can't be switched off with a comment" >&2
+  status=1
+fi
+exit "$status"

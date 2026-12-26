@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+saved=$(mktemp -d)
+cp -R src/api "$saved/api"
+trap 'rm -rf src/api && mv "$saved/api" src/api && rmdir "$saved"' EXIT
+
+bin/generate
+if ! diff -ru "$saved/api" src/api; then
+  echo "src/api is out of date; run bin/generate and commit the result" >&2
+  exit 1
+fi

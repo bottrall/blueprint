@@ -1,0 +1,16 @@
+plugins:
+  - rubocop-bottrall
+
+inherit_gem:
+  rubocop-bottrall:
+    - config/base.yml
+    - config/rbs-inline.yml
+
+inherit_mode:
+  merge:
+    - Exclude
+
+Bottrall/NoInheritance:
+  AllowedParents:
+    - Skyward::API
+    - Skyward::ORM::Record

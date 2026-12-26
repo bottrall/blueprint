@@ -26,6 +26,8 @@ Everything runs through `bin/`, never a tool directly.
 | `bin/build`                | builds what the repo ships                                                                   |
 | `bin/check`                | `bin/lint --fix`, then `bin/typecheck`, then `bin/test`: run it before calling a change done |
 | `bin/ci`                   | runs exactly what CI runs, without fixing anything: run it before you push                   |
+| `bin/deploy`               | puts the latest release live                                                                 |
+| `bin/kamal <command>`      | runs any other Kamal command, such as `app logs` or `rollback <version>`                     |
 
 ## Pull requests
 

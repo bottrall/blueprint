@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+source bin/lib/each.sh
+
+status=0
+run_in_each_part ci || status=1
+bin/build || status=1
+exit "$status"

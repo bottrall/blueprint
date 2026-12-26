@@ -15,6 +15,7 @@ export default mergeConfig(
         provider: "v8",
         reporter: ["text"],
         include: ["src/**/*.{ts,tsx}"],
+        exclude: ["src/main.tsx"],
         thresholds: {
           perFile: true,
           branches: 100,

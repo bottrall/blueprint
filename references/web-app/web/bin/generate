@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+mkdir -p ../api/tmp
+(cd ../api && bundle exec skyward openapi > tmp/openapi.json)
+pnpm exec openapi-ts --silent
