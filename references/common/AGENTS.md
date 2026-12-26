@@ -18,6 +18,8 @@ Everything runs through its `bin/` script, never a tool directly (`rake`, `ruboc
 | `bin/build`                | Build what the repo ships                                                       |
 | `bin/check`                | `bin/lint --fix`, `bin/typecheck`, `bin/test`: run before calling a change done |
 | `bin/ci`                   | Run exactly what CI runs, without fixes: run before pushing                     |
+| `bin/deploy`               | Put the latest release live                                                     |
+| `bin/kamal <command>`      | Run any other Kamal command, such as `app logs` or `rollback <version>`         |
 
 ## Layout
 

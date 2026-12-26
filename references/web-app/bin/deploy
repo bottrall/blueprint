@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+tag=$(gh release view --json tagName --jq .tagName)
+release=$(mktemp -d)
+trap 'git worktree remove --force "$release"' EXIT
+git fetch origin tag "$tag" --no-tags
+git worktree add --detach "$release" "$tag"
+
+(cd "$release/api" && bundle install)
+"$release/bin/kamal" deploy --skip-push --version "${tag#v}"

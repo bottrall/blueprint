@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+database=${DATABASE_URL#sqlite://}
+snapshots=$(dirname "$database")/snapshots
+snapshot=$snapshots/$KAMAL_VERSION.sqlite3
+snapshots_kept=5
+
+if [[ -e $database && ! -e $snapshot ]]; then
+  mkdir -p "$snapshots"
+  rm -f "$snapshot.partial"
+  sqlite3 "$database" "VACUUM INTO '$snapshot.partial'"
+  mv "$snapshot.partial" "$snapshot"
+  ls -t "$snapshots"/*.sqlite3 | tail -n "+$((snapshots_kept + 1))" | xargs -r rm
+fi
+
+sqlite3 "$database" 'PRAGMA journal_mode = WAL'
+bundle exec skyward migrate
+exec bundle exec falcon serve --bind http://0.0.0.0:9292 --count 1

@@ -4,7 +4,7 @@ The single source of bottrall's project conventions: the `rubocop-bottrall` gem 
 
 ## Commands
 
-Everything runs through `bin/`, never a tool directly. Each package also has its own `bin/` with the same names, run from inside the package; only `packages/rubocop-bottrall/` has `bin/typecheck`, and `bin/generate` for the gem's signatures. `upkeep/` has its own `bin/lint`, `bin/typecheck`, `bin/test`, `bin/check` and `bin/ci`, which run on the gem's bundle. These scripts are workshop's own: a repo's `bin/` starts from `references/ruby/bin/` or `references/typescript/bin/`.
+Everything runs through `bin/`, never a tool directly. Each package also has its own `bin/` with the same names, run from inside the package; only `packages/rubocop-bottrall/` has `bin/typecheck`, and `bin/generate` for the gem's signatures. `upkeep/` has its own `bin/lint`, `bin/typecheck`, `bin/test`, `bin/check` and `bin/ci`, which run on the gem's bundle. These scripts are workshop's own: a repo's `bin/` starts from `references/ruby/bin/` or `references/typescript/bin/`, and in a web app with an API, the root's starts from `references/web-app/bin/`.
 
 | Script             | Does                                                                                                     |
 | ------------------ | -------------------------------------------------------------------------------------------------------- |

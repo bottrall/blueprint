@@ -1,0 +1,44 @@
+service: {{name}}
+image: bottrall/{{name}}
+
+servers:
+  web:
+    hosts:
+      - {{host}}
+
+ssh:
+  user: {{ssh_user}}
+
+registry:
+  server: ghcr.io
+  username: bottrall
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+builder:
+  arch: amd64
+  args:
+    SENTRY_RELEASE: <%= ENV["GITHUB_SHA"] %>
+    VITE_SENTRY_DSN: {{web_sentry_dsn}}
+  secrets:
+    - SENTRY_AUTH_TOKEN
+
+env:
+  clear:
+    DATABASE_URL: sqlite:///data/{{name}}.sqlite3
+    SENTRY_DSN: {{api_sentry_dsn}}
+
+volumes:
+  - /srv/{{name}}:/data
+
+proxy:
+  host: {{domain}}
+  app_port: 9292
+  ssl: false
+  healthcheck:
+    path: /api/up
+  run:
+    http_port: 8080
+    https_port: 8443
+    bind_ips:
+      - 127.0.0.1
