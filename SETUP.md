@@ -33,6 +33,7 @@ How to set up a new bottrall project: the technologies to use, the reference fil
 - **TypeScript**, strict, extending the shared `tsconfig` from [`@bottrall/oxlint-config`](packages/oxlint-config/README.md).
 - **oxlint** and **oxfmt** through `@bottrall/oxlint-config`.
 - **Vitest** with coverage enforced per file (the thresholds are in the reference [`vitest.config.ts`](references/typescript/vitest.config.ts)), and **Testing Library**. `bin/test` measures coverage only on a whole run, with no paths or flags, since a run of some files would fail every file it didn't reach. Tests sit beside the source as `*.test.ts(x)`.
+- **[MSW](https://mswjs.io)** to answer the requests an app's tests make, so they run the real code that calls the API. **[`@msw/data`](https://github.com/mswjs/data)** collections hold the test data when a screen reads back what it writes. An app that calls no API leaves both out.
 - **React Compiler**, through Babel, for the dev server and builds, so components don't need `useMemo`, `useCallback` or `memo`. Vitest runs without it, because the branches it adds would count against coverage; the end-to-end tests cover the compiled build.
 - **Playwright** for end-to-end tests, run against the production build.
 - **Vite** for builds and the dev server, and **mprocs** when `bin/dev` runs more than one process.
@@ -44,7 +45,7 @@ One repo with two parts, each a project of its own: a JSON API in `api/`, on the
 
 - **[skyward](https://github.com/bottrall/skyward)** for the API, on **Falcon**. The RBS signatures are the API contract: requests are checked against them, and the web app's client is generated from them.
 - **SQLite** in WAL mode, one file on the server's own disk.
-- **[hey-api](https://heyapi.dev)** to generate the web app's API client: a typed function, a valibot schema and a **TanStack Query** query or mutation for each endpoint. The client is committed, so an API change shows up in the PR, and one that breaks a screen fails `bin/typecheck`. It's pinned exactly, since it's pre-1.0.
+- **[hey-api](https://heyapi.dev)** to generate the web app's API client: a typed function, a valibot schema, a **TanStack Query** query or mutation and, for the tests, an MSW handler for each endpoint. The client is committed, so an API change shows up in the PR, and one that breaks a screen fails `bin/typecheck`. It's pinned exactly, since it's pre-1.0.
 - **TanStack Query** for everything that comes from the server. React's own hooks hold only what belongs to the browser.
 - **Docker** and **[Kamal](https://kamal-deploy.org)** to build, publish and deploy the image, through GitHub's container registry (GHCR).
 - **Sentry**, hosted, for errors and traces from both parts, with a project for each (`<name>-api` and `<name>-web`).
@@ -106,6 +107,8 @@ Start a new repo from `common/` and the stack's folder, or as [Web app layout](#
 - **`src/modules/<feature>/`** holds one flat folder per feature, imported from outside only through its `index.ts`.
 - **Imports** carry their `.ts` / `.tsx` extension and use `~/` for `src/`.
 
+In an app that calls an API, a test gives `apiServer` (from [`test/api-server.ts`](references/typescript/test/api-server.ts)) a handler for each request it makes, with `apiServer.use(…)`. A request nothing answers fails the test, even when the screen hides the error. [`test/setup.ts`](references/typescript/test/setup.ts) checks as each test ends, so a test has to wait for the requests it sets off. An app that calls no API deletes `test/api-server.ts`, `msw`, `@msw/data` and what `test/setup.ts` does with the server.
+
 Coverage leaves out only `src/main.tsx`, which can't run without a page and real collaborators. The end-to-end tests cover it.
 
 ### Web app layout
@@ -133,7 +136,7 @@ In `api/`, the Ruby layout applies, apart from its entry point and version:
 
 In `web/`, the TypeScript layout applies, with these additions:
 
-- **`src/api/`** is the generated client. After changing an endpoint, run `bin/generate` and commit the result; `web/bin/check-client` fails when the two differ. Coverage and the linters leave it out, since it's hey-api's code. Never write a `fetch` by hand.
+- **`src/api/`** is the generated client. After changing an endpoint, run `bin/generate` and commit the result; `web/bin/check-client` fails when the two differ. Coverage and the linters leave it out, since it's hey-api's code. Never write a `fetch` by hand. Tests answer requests with the handlers in `src/api/msw.gen.ts` and build their `@msw/data` collections on the schemas in `src/api/valibot.gen.ts`, so test data has to fit the API's types. To answer with an error, give the handler a function: a plain body can only be a success.
 - **`src/app.tsx`** exports the `router` that `src/main.tsx` renders.
 - **`src/lib/query-client.ts`** marks every query stale after any successful mutation, so nobody keeps a list of which screen depends on what.
 
