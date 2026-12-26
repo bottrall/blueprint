@@ -9,5 +9,6 @@ export default defineConfig({
     "valibot",
     "@tanstack/react-query",
     { name: "@hey-api/sdk", validator: { response: "valibot" } },
+    "msw",
   ],
 });
